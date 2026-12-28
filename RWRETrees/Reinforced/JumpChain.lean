@@ -6,6 +6,9 @@ public import RWRETrees.Reinforced.MixtureLaw
 /-! # The discrete-time process associated with the vertex-reinforced jump process
 
 * `vrjpCond T ℓ lam`: the conductances (61), `c(e) = ℓ_v ℓ_{v⁻¹} Λ_v ∏_{ρ < u < e} Λ_u^2` for `e = {v⁻¹, v}`.
+* `rateEnv`: the environment with transition probabilities proportional to the jump rates in Lemma 7.2.
+* `ratio_rateEnv`: the ratios `ω_{v⁻¹,v} / ω_{v⁻¹,v⁻²} = (ℓ_v / ℓ_{v⁻²}) Λ_v Λ_{v⁻¹}`.
+* `exists_cond_rateEnv_eq`, `hasConductance_rateEnv`: this environment has the conductances (61).
 * `condEnv T hT c hc`: the random environment defined by random conductances `c`.
 * `IsMixedJumpProcess.map_pos_eq_annealedLaw`: the sequence of the positions of the mixture of Markov jump processes
   has the annealed law of the random walk with the random conductances (61).
@@ -71,40 +74,102 @@ theorem vrjpCond_pos (hℓ : ∀ v, 0 < ℓ v) {lam : V → ℝ} (hlam : ∀ v, 
     0 < vrjpCond T ℓ lam v :=
   mul_pos (mul_pos (mul_pos (hℓ v) (hℓ _)) (hlam v)) (Finset.prod_pos fun u _ ↦ pow_pos (hlam u) 2)
 
-/-- The rates of the Markov jump process are proportional to the conductances (61). -/
-theorem edgeCond_vrjpCond (hℓ : ∀ v, 0 < ℓ v) {lam : V → ℝ} (hlam : ∀ v, 0 < lam v) {v u : V}
-    (hu : u ∈ T.nbrs v) : T.edgeCond (vrjpCond T ℓ lam) v u =
-      2 * ℓ v ^ 2 * (∏ w ∈ T.path v, lam w ^ 2) * mixRate T ℓ lam v u := by
-  have h1 := (hℓ v).ne'
-  have h2 := (hlam v).ne'
-  rcases T.mem_nbrs.1 hu with ⟨hv, rfl⟩ | h
-  · rw [T.edgeCond_parent, mixRate_parent, vrjpCond, T.prod_path_of_ne_root hv]
-    field_simp
-  · rw [T.edgeCond_of_mem_children _ h, mixRate_child h, vrjpCond, T.parent_of_mem_children h]
-    field_simp
+theorem sum_mixRate_pos (hT : ∀ v, (T.nbrs v).Nonempty) (hℓ : ∀ v, 0 < ℓ v) {lam : V → ℝ}
+    (hlam : ∀ v, 0 < lam v) (v : V) : 0 < ∑ w ∈ T.nbrs v, mixRate T ℓ lam v w :=
+  Finset.sum_pos (fun w _ ↦ mixRate_pos hℓ hlam v w) (hT v)
 
-/-- The transition probabilities of the walk with the conductances (61). -/
-theorem edgeCond_div_mass_vrjpCond (hℓ : ∀ v, 0 < ℓ v) {lam : V → ℝ} (hlam : ∀ v, 0 < lam v)
-    {v u : V} (hu : u ∈ T.nbrs v) :
-    T.edgeCond (vrjpCond T ℓ lam) v u / T.mass (vrjpCond T ℓ lam) v =
-      mixRate T ℓ lam v u / ∑ w ∈ T.nbrs v, mixRate T ℓ lam v w := by
-  have h1 : 2 * ℓ v ^ 2 * (∏ w ∈ T.path v, lam w ^ 2) ≠ 0 :=
-    (mul_pos (mul_pos two_pos (pow_pos (hℓ v) 2))
-      (Finset.prod_pos fun u _ ↦ pow_pos (hlam u) 2)).ne'
-  rw [RootedTree.mass, Finset.sum_congr rfl fun w hw ↦ edgeCond_vrjpCond hℓ hlam hw,
-    edgeCond_vrjpCond hℓ hlam hu, ← Finset.mul_sum, mul_div_mul_left _ _ h1]
+open scoped Classical in
+/-- The environment of the discrete-time process associated with the Markov jump process in Lemma 7.2, for given
+values of the random variables `Λ_v`: the transition probabilities are proportional to the jump rates. -/
+noncomputable def rateEnv (hT : ∀ v, (T.nbrs v).Nonempty) (hℓ : ∀ v, 0 < ℓ v) {lam : V → ℝ}
+    (hlam : ∀ v, 0 < lam v) : Env T where
+  prob v u := if u ∈ T.nbrs v then mixRate T ℓ lam v u / ∑ w ∈ T.nbrs v, mixRate T ℓ lam v w else 0
+  nonneg v u := by
+    split_ifs
+    exacts [div_nonneg (mixRate_pos hℓ hlam v u).le (sum_mixRate_pos hT hℓ hlam v).le, le_rfl]
+  eq_zero v u hu := if_neg hu
+  sum_eq_one v := by
+    rw [Finset.sum_congr rfl fun u hu ↦ if_pos hu, ← Finset.sum_div,
+      div_self (sum_mixRate_pos hT hℓ hlam v).ne']
 
-/-- The ratios of the transition probabilities: `ω_{v⁻¹,v} / ω_{v⁻¹,v⁻²} = ℓ_v / ℓ_{v⁻²} Λ_v Λ_{v⁻¹}` for `|v| ≥ 2`. -/
-theorem mixRate_div_mixRate (hℓ : ∀ v, 0 < ℓ v) {lam : V → ℝ} (hlam : ∀ v, 0 < lam v) {v : V}
-    (hv : T.parent v ≠ T.root) : mixRate T ℓ lam (T.parent v) v /
-      mixRate T ℓ lam (T.parent v) (T.parent (T.parent v)) =
-        ℓ v / ℓ (T.parent (T.parent v)) * lam v * lam (T.parent v) := by
+section RateEnv
+
+variable (hT : ∀ v, (T.nbrs v).Nonempty) (hℓ : ∀ v, 0 < ℓ v) {lam : V → ℝ} (hlam : ∀ v, 0 < lam v)
+
+theorem rateEnv_prob {v u : V} (hu : u ∈ T.nbrs v) : (rateEnv hT hℓ hlam).prob v u =
+    mixRate T ℓ lam v u / ∑ w ∈ T.nbrs v, mixRate T ℓ lam v w := by
+  classical
+  exact if_pos hu
+
+theorem rateEnv_pos : (rateEnv hT hℓ hlam).Pos := fun v u hu ↦ by
+  rw [rateEnv_prob hT hℓ hlam hu]
+  exact div_pos (mixRate_pos hℓ hlam v u) (sum_mixRate_pos hT hℓ hlam v)
+
+/-- **The ratios of the transition probabilities**: `ω_{v⁻¹,v} / ω_{v⁻¹,v⁻²} = (ℓ_v / ℓ_{v⁻²}) Λ_v Λ_{v⁻¹}` for
+`|v| ≥ 2`. -/
+theorem ratio_rateEnv {v : V} (hv : T.parent v ≠ T.root) : (rateEnv hT hℓ hlam).ratio v =
+    ℓ v / ℓ (T.parent (T.parent v)) * lam v * lam (T.parent v) := by
   have hv0 : v ≠ T.root := fun h ↦ hv (by rw [h, T.parent_root])
+  have hc := T.mem_children_parent hv0
   have h1 := (hℓ (T.parent v)).ne'
   have h2 := (hℓ (T.parent (T.parent v))).ne'
   have h3 := (hlam (T.parent v)).ne'
-  rw [mixRate_child (T.mem_children_parent hv0), mixRate_parent]
+  rw [Env.ratio_of_mem_children _ hv hc, rateEnv_prob hT hℓ hlam (T.mem_nbrs_of_mem_children hc),
+    rateEnv_prob hT hℓ hlam (T.parent_mem_nbrs hv),
+    div_div_div_cancel_right₀ (sum_mixRate_pos hT hℓ hlam _).ne', mixRate_child hc, mixRate_parent]
   field_simp
+
+/-- **The conductances (61).** By the formula for the ratios, (4), (9) and the jump rates at the root, the
+conductances of this environment are `c(e) = ℓ_v ℓ_{v⁻¹} Λ_v ∏_{ρ < u < e} Λ_u^2` for `e = {v⁻¹, v}`, up to a common
+factor. -/
+theorem exists_cond_rateEnv_eq : ∃ C : ℝ, 0 < C ∧ ∀ v, v ≠ T.root →
+    (rateEnv hT hℓ hlam).cond v = C * vrjpCond T ℓ lam v := by
+  refine ⟨(2 * ℓ T.root ^ 2 * ∑ w ∈ T.nbrs T.root, mixRate T ℓ lam T.root w)⁻¹, inv_pos.2 (mul_pos
+    (mul_pos two_pos (pow_pos (hℓ _) 2)) (sum_mixRate_pos hT hℓ hlam _)), fun v hv ↦ ?_⟩
+  induction v using T.induction with
+  | root => exact absurd rfl hv
+  | step v hv0 ih =>
+    have hc := T.mem_children_parent hv0
+    rw [Env.cond_of_mem_children _ hc]
+    by_cases hp : T.parent v = T.root
+    · -- the edges at the root, where `A_e = ω_{ρ,v}`
+      have hc' : v ∈ T.children T.root := hp ▸ hc
+      have h1 := (sum_mixRate_pos hT hℓ hlam T.root).ne'
+      have h2 := (hℓ T.root).ne'
+      rw [hp, Env.cond_root, one_mul, Env.ratio_of_mem_children_root _ hc',
+        rateEnv_prob hT hℓ hlam (T.mem_nbrs_of_mem_children hc'), mixRate_child hc', vrjpCond, hp,
+        T.path_root, Finset.prod_empty]
+      field_simp
+    · -- the other edges, by the formula for the ratios
+      have h2 := (hℓ (T.parent (T.parent v))).ne'
+      rw [ih hp, ratio_rateEnv hT hℓ hlam hp, vrjpCond, vrjpCond, T.prod_path_of_ne_root hp]
+      field_simp
+
+/-- By Proposition 2.1, the walk in this environment is the random walk with the conductances (61). -/
+theorem hasConductance_rateEnv : (rateEnv hT hℓ hlam).HasConductance (vrjpCond T ℓ lam) := by
+  classical
+  obtain ⟨C, hC, h1⟩ := exists_cond_rateEnv_eq hT hℓ hlam
+  have h2 := (Env.hasConductance_cond (rateEnv_pos hT hℓ hlam)).const_mul (inv_pos.2 hC).ne'
+  have h3 : ∀ v, v ≠ T.root → C⁻¹ * (rateEnv hT hℓ hlam).cond v = vrjpCond T ℓ lam v := fun v hv ↦ by
+    rw [h1 v hv, inv_mul_cancel_left₀ hC.ne']
+  have h4 : ∀ v, ∀ u ∈ T.nbrs v, T.edgeCond (fun v ↦ C⁻¹ * (rateEnv hT hℓ hlam).cond v) v u =
+      T.edgeCond (vrjpCond T ℓ lam) v u := fun v u hu ↦ by
+    rcases T.mem_nbrs.1 hu with ⟨hv, rfl⟩ | h
+    · rw [T.edgeCond_parent, T.edgeCond_parent, h3 v hv]
+    · rw [T.edgeCond_of_mem_children _ h, T.edgeCond_of_mem_children _ h,
+        h3 u (T.ne_root_of_mem_children h)]
+  intro v u hu
+  rw [h2 v u hu, h4 v u hu, Finset.sum_congr rfl fun w hw ↦ h4 v w hw]
+
+end RateEnv
+
+/-- The transition probabilities of the random walk with the conductances (61). -/
+theorem edgeCond_div_mass_vrjpCond (hT : ∀ v, (T.nbrs v).Nonempty) (hℓ : ∀ v, 0 < ℓ v) {lam : V → ℝ}
+    (hlam : ∀ v, 0 < lam v) {v u : V} (hu : u ∈ T.nbrs v) :
+    T.edgeCond (vrjpCond T ℓ lam) v u / T.mass (vrjpCond T ℓ lam) v =
+      mixRate T ℓ lam v u / ∑ w ∈ T.nbrs v, mixRate T ℓ lam v w := by
+  rw [← rateEnv_prob hT hℓ hlam hu]
+  exact (hasConductance_rateEnv hT hℓ hlam v u hu).symm
 
 /-- The values of the random variables `Λ_v`, with values which are not positive replaced by `1`. Almost
 surely this does not change the values. -/
@@ -248,7 +313,7 @@ theorem IsMixedJumpProcess.map_pos_eq_annealedLaw [IsProbabilityMeasure P] {Λ :
     refine (lmarginal_mixDensity hℓ hT hω b n).trans (Finset.prod_congr rfl fun k _ ↦ ?_)
     congr 1
     split_ifs with hk
-    · rw [condEnv_prob ω hk, randomCond_eq hω, edgeCond_div_mass_vrjpCond hℓ hω hk]
+    · rw [condEnv_prob ω hk, randomCond_eq hω, edgeCond_div_mass_vrjpCond hT hℓ hω hk]
     · rw [Env.eq_zero _ _ _ hk]
   · -- paths which do not start at the root
     have h2 : P {y | ∀ k ≤ n, X' k y = b k} = 0 := by

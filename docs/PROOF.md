@@ -154,6 +154,7 @@ These facts are used in the manuscript without a proof.
 | The percolation on $\mathcal T^{n_0}$ | [`Env.openEdges`](../RWRETrees/Main/Transience.lean) |
 | $\mathbb P(\sigma\text{ is open})\gt0$ | [`openProb_pos`](../RWRETrees/Main/Transience.lean) |
 | The opening events for edges with distinct parents are independent | [`IsRandomEnv.hasIndependentOpenings`](../RWRETrees/Main/Transience.lean) |
+| $\mathrm{br}(\mathcal K_\rho)\gt n_0^\varepsilon$ with positive probability, by Lemma 4.6 and Proposition 3.2(b) | [`IsRandomEnv.ae_isTransient_of_pos`](../RWRETrees/Main/Transience.lean) |
 | The tree $\mathcal T^\ast$, and $\mathrm{br_r}(\mathcal T^\ast)\gt\varepsilon$ by Lemma 4.5 | [`RootedTree.spanned`](../RWRETrees/Main/Transience.lean), [`RootedTree.lt_brr_spanned`](../RWRETrees/Main/Transience.lean) |
 | (39) | [`RootedTree.minCut_spanned_pos`](../RWRETrees/Main/Transience.lean) |
 | The bound for $U_u$ if $e\in E^\ast$ | [`Env.le_of_mem_spanned`](../RWRETrees/Main/Transience.lean) |
@@ -172,7 +173,7 @@ These facts are used in the manuscript without a proof.
 | $\mathbb E[\cosh(\delta(B_\sigma-\mathbb E[B_\sigma]))]\lt\infty$ | [`integrable_cosh_of_moments`](../RWRETrees/AsymptoticDrift/ExpMoment.lean) |
 | (40) and (41) | [`exp_moment_bounds`](../RWRETrees/AsymptoticDrift/ExpMoment.lean), [`AsymptoticDrift.exists_exp_moment_bounds`](../RWRETrees/AsymptoticDrift/Assumption.lean) |
 | (42), by Markov's inequality | [`AsymptoticDrift.exists_tail_bound`](../RWRETrees/AsymptoticDrift/Concentration.lean) |
-| (45) | [`AsymptoticDrift.exists_mean_bound`](../RWRETrees/AsymptoticDrift/Concentration.lean) |
+| (45), for the sum over the edges $\sigma\le e$ with $\lvert\sigma\rvert\gt m$ | [`AsymptoticDrift.exists_mean_bound`](../RWRETrees/AsymptoticDrift/Concentration.lean) |
 | **[Proposition 5.1](../paper/main.tex#L982)**, with (43) by the Borel–Cantelli lemma and (44) | [`AsymptoticDrift.ae_cond_bounds`](../RWRETrees/AsymptoticDrift/Concentration.lean) |
 
 ## Section 5.2 · Hitting probabilities
@@ -193,6 +194,7 @@ These facts are used in the manuscript without a proof.
 | (53) and (54) | [`hitN_telescope`](../RWRETrees/AsymptoticDrift/HittingMoments.lean), [`mom_path_le`](../RWRETrees/AsymptoticDrift/HittingMoments.lean) |
 | The ratios of hitting probabilities depend on the transition vectors in disjoint sets of vertices | [`measurable_hit_of_isAnc`](../RWRETrees/AsymptoticDrift/HittingMoments.lean), [`IsRandomEnv.mom_mul_eq`](../RWRETrees/AsymptoticDrift/HittingMoments.lean) |
 | (55) | [`mom_child_le`](../RWRETrees/AsymptoticDrift/HittingMoments.lean) |
+| Excursions into finite subtrees return almost surely | [`Env.hit_coreSet_eq_of_notMem_core`](../RWRETrees/Walk/CoreHitting.lean) |
 | (56) | [`Env.hit_parent_sub_eq`](../RWRETrees/Walk/CoreHitting.lean) |
 | (51), by backward induction on the level | [`mom_diff_le_of_isAnc`](../RWRETrees/AsymptoticDrift/HittingMoments.lean), [`IsRandomEnv.mom_diff_le`](../RWRETrees/AsymptoticDrift/HittingMoments.lean) |
 | (49) | [`IsRandomEnv.mom_ratio_le`](../RWRETrees/AsymptoticDrift/HittingMoments.lean) |
@@ -212,9 +214,9 @@ These facts are used in the manuscript without a proof.
 | **Transience** for $\alpha\lt\mathrm{br_r}(\mathcal T)-1$ | [`Env.isTransient_of_le_cond`](../RWRETrees/AsymptoticDrift/Criteria.lean), [`AsymptoticDrift.ae_isTransient`](../RWRETrees/Main/PhaseTransition.lean) |
 | **Recurrence** for $\alpha\gt\mathrm{br_r}(\mathcal T)-1$, by Proposition 2.4 | [`Env.isRecurrent_of_cond_le`](../RWRETrees/AsymptoticDrift/Criteria.lean), [`AsymptoticDrift.ae_isRecurrent`](../RWRETrees/Main/PhaseTransition.lean) |
 | Comparison of $\sum_ec_\omega(e)$ with the Dirichlet series $\mathcal M(s)$ | [`RootedTree.summable_edge_of_le`](../RWRETrees/AsymptoticDrift/Criteria.lean), [`RootedTree.not_summable_edge_of_le`](../RWRETrees/AsymptoticDrift/Criteria.lean) |
-| **Positive recurrence** and **null recurrence** | [`AsymptoticDrift.ae_isPositiveRecurrent`](../RWRETrees/Main/PhaseTransition.lean), [`AsymptoticDrift.ae_isNullRecurrent`](../RWRETrees/Main/PhaseTransition.lean) |
+| **Positive recurrence** and **null recurrence**, by Proposition 9-131 of Kemeny, Snell and Knapp | [`Env.HasConductance.isPositiveRecurrent_iff`](../RWRETrees/Walk/ReturnTime.lean), [`AsymptoticDrift.ae_isPositiveRecurrent`](../RWRETrees/Main/PhaseTransition.lean), [`AsymptoticDrift.ae_isNullRecurrent`](../RWRETrees/Main/PhaseTransition.lean) |
 | **Theorem 1.4(a)** | [`AsymptoticDrift.recurrence_transience`](../RWRETrees/Main/PhaseTransition.lean) |
-| (58) | [`AsymptoticDrift.ae_series_bounds`](../RWRETrees/Main/PhaseTransition.lean) |
+| The bounds for the terms of the sum in (58), with $4\varepsilon$ in place of $3\varepsilon$ | [`AsymptoticDrift.ae_series_bounds`](../RWRETrees/Main/PhaseTransition.lean) |
 | **Strong transience** and **weak transience** | [`AsymptoticDrift.ae_isStronglyTransient`](../RWRETrees/Main/PhaseTransition.lean), [`AsymptoticDrift.ae_isWeaklyTransient`](../RWRETrees/Main/PhaseTransition.lean) |
 | **Theorem 1.4(b)** | [`AsymptoticDrift.strong_weak_transience`](../RWRETrees/Main/PhaseTransition.lean) |
 
@@ -227,10 +229,11 @@ These facts are used in the manuscript without a proof.
 | $\Xi_n(e)$, and the transition law (8) | [`traversals`](../RWRETrees/Reinforced/Crossings.lean), [`errwProb`](../RWRETrees/Reinforced/EdgeReinforced.lean), [`IsERRW`](../RWRETrees/Reinforced/EdgeReinforced.lean) |
 | The Dirichlet random environment (59) | [`dirichlet`](../RWRETrees/Distributions/Dirichlet.lean), [`IsDirichletEnv`](../RWRETrees/Reinforced/DirichletEnv.lean), [`errwParam`](../RWRETrees/Reinforced/EdgeReinforced.lean), [`exists_isDirichletEnv`](../RWRETrees/Reinforced/DirichletEnv.lean) |
 | Between two visits to $x$ the walk leaves and returns along the same edge | [`stepCount_parent_eq`](../RWRETrees/Reinforced/Crossings.lean), [`traversals_eq`](../RWRETrees/Reinforced/Crossings.lean) |
-| $\xi_n(x)$ and $\tau_n(x)$ | [`exitVertex`](../RWRETrees/Reinforced/PolyaUrn.lean), [`visitTime`](../RWRETrees/Reinforced/PolyaUrn.lean) |
+| The time $\tau_n(x)$, and the vertex to which a path moves after the $n$-th visit to $x$ | [`visitTime`](../RWRETrees/Reinforced/PolyaUrn.lean), [`exitVertex`](../RWRETrees/Reinforced/PolyaUrn.lean) |
 | $U_{n-1}(x,y)=1+\delta(x)\Xi_{\tau_n(x)}(x,y)$ | [`urnWeight`](../RWRETrees/Reinforced/PolyaUrn.lean), [`urnWeight_exitVertex`](../RWRETrees/Reinforced/PolyaUrn.lean) |
-| The Pólya urns, and Theorem 2.4.2 of Renlund | [`IsPolyaUrn`](../RWRETrees/Reinforced/PolyaUrn.lean), [`urnLaw`](../RWRETrees/Reinforced/PolyaUrn.lean), [`IsDirichletEnv.isPolyaUrn`](../RWRETrees/Reinforced/PolyaUrn.lean) |
-| The urns at distinct vertices are independent, and given the environment the draws are independent | [`IsRandomEnv.iIndepFun_draws`](../RWRETrees/Reinforced/PolyaUrn.lean), [`urnLaw`](../RWRETrees/Reinforced/PolyaUrn.lean) |
+| The draws $\xi_n(x)$, which are independent given the environment | [`Env.drawLaw`](../RWRETrees/Reinforced/PolyaUrn.lean), [`urnLaw`](../RWRETrees/Reinforced/PolyaUrn.lean) |
+| The Pólya urns, and Theorem 2.4.2 of Renlund | [`IsPolyaUrn`](../RWRETrees/Reinforced/PolyaUrn.lean), [`IsDirichletEnv.isPolyaUrn`](../RWRETrees/Reinforced/PolyaUrn.lean) |
+| The urns at distinct vertices are independent | [`IsRandomEnv.iIndepFun_draws`](../RWRETrees/Reinforced/PolyaUrn.lean), [`IsRandomEnv.urnLaw_forall_eq_prod`](../RWRETrees/Reinforced/PolyaUrn.lean) |
 | The walk that is driven by the urns has the transition law (8), and it is a random walk in the Dirichlet environment | [`urnWalk`](../RWRETrees/Reinforced/PolyaUrn.lean), [`IsDirichletEnv.map_urnWalk_cyl_succ`](../RWRETrees/Reinforced/PolyaUrn.lean), [`map_urnWalk_urnLaw`](../RWRETrees/Reinforced/PolyaUrn.lean) |
 | **Lemma 6.1** | [`IsERRW.map_eq_annealedLaw`](../RWRETrees/Reinforced/PolyaUrn.lean) |
 | The moments of the ratio of two components of a Dirichlet vector | [`lintegral_dirichlet_div_rpow`](../RWRETrees/Distributions/Dirichlet.lean), [`IsDirichletEnv.edgeMoment_eq`](../RWRETrees/Reinforced/DirichletEnv.lean) |
@@ -260,7 +263,8 @@ These facts are used in the manuscript without a proof.
 | The mixture $\Upsilon$ of Markov jump processes | [`IsMixedJumpProcess`](../RWRETrees/Reinforced/MixtureLaw.lean), [`exists_isMixedJumpProcess`](../RWRETrees/Reinforced/VertexExistence.lean) |
 | The densities of the holding times of $\widetilde Z$ and of $\Upsilon$ along a path | [`lmarginal_timeChange`](../RWRETrees/Reinforced/TimeChange.lean), [`newDensity_eq`](../RWRETrees/Reinforced/Mixture.lean), [`mixDensity_eq`](../RWRETrees/Reinforced/Mixture.lean), [`lintegral_mixDensity`](../RWRETrees/Reinforced/Mixture.lean) |
 | **Lemma 7.2**, Theorem 3 of Chen and Zeng | [`IsVRJP.map_timeChange_eq`](../RWRETrees/Reinforced/MixtureLaw.lean), and [`IsVRJP.finiteDim_eq`](../RWRETrees/Reinforced/VertexExistence.lean) for the processes in continuous time |
-| The ratio $\omega_{v^{-1},v}/\omega_{v^{-1},v^{-2}}$ and the conductances (61) | [`mixRate_div_mixRate`](../RWRETrees/Reinforced/JumpChain.lean), [`vrjpCond`](../RWRETrees/Reinforced/JumpChain.lean) |
+| The transition probabilities $\omega_{v,u}$ of the discrete-time process, and the ratio $\omega_{v^{-1},v}/\omega_{v^{-1},v^{-2}}$ | [`rateEnv`](../RWRETrees/Reinforced/JumpChain.lean), [`ratio_rateEnv`](../RWRETrees/Reinforced/JumpChain.lean) |
+| The conductances (61), up to a common factor | [`vrjpCond`](../RWRETrees/Reinforced/JumpChain.lean), [`exists_cond_rateEnv_eq`](../RWRETrees/Reinforced/JumpChain.lean), [`hasConductance_rateEnv`](../RWRETrees/Reinforced/JumpChain.lean) |
 | The discrete-time process is a random walk with these conductances, by Lemma 7.2 | [`IsMixedJumpProcess.map_pos_eq_annealedLaw`](../RWRETrees/Reinforced/JumpChain.lean), [`IsVRJP.map_pos_eq_annealedLaw`](../RWRETrees/Reinforced/JumpChain.lean) |
 | (62) | [`tendsto_weight_div_level`](../RWRETrees/Main/VertexReinforced.lean) |
 | The two comparison walks, (63) and (64) | [`truncEnv`](../RWRETrees/Reinforced/ComparisonWalks.lean), [`exists_cond_bounds`](../RWRETrees/Main/VertexReinforced.lean), [`isRandomEnv_truncEnv`](../RWRETrees/Reinforced/ComparisonWalks.lean), [`ratio_truncEnv`](../RWRETrees/Reinforced/ComparisonWalks.lean) |
@@ -303,11 +307,12 @@ No result from the literature is assumed. Mathlib contains Doob's maximal inequa
 
 ### Details
 
-* **Formula (12)** in [Section 2.2](../paper/main.tex#L402) is proved for $\delta\lt1$. It is not true in general for $\delta\ge1$: then $\partial\mathcal T$ is a cover of itself, so that the left-hand side is at most $1$, while the sum over each cutset can be larger than $1$. The manuscript uses the formula only for $\delta\downarrow0$.
+* **Formula (12)** in [Section 2.2](../paper/main.tex#L402) is proved for $\delta\lt1$. It is not true in general for $\delta\ge1$. Then $\partial\mathcal T$ is a cover of itself, so that the left-hand side is at most $1$, while for the binary tree and $\lambda=1$ the sum over each cutset is at least $2$. The manuscript uses the formula only for $\delta\downarrow0$.
 * **The measure $\mu_\theta$** in [Section 2.2](../paper/main.tex#L438) is constructed as the law of a Markov chain on the vertices that moves from $v$ to its child $w$ with probability $\theta(w)/\theta(v)$. In (13) the sum over all edges is used, not only the sum over the edges $e$ with $\lvert e\rvert\ge n$.
 * **[Lemma 3.1](../paper/main.tex#L569)** is proved for adapted conductances $\widehat c(e)$ with values in $[0,\infty]$. An edge can be open almost surely, and then $\widehat c(e)$ can be infinite; this is the case for the edges at the root in the proof of transience in Theorem 1.1. The transience of the random walk with these conductances is expressed by the criterion in Proposition 2.2. In the [proof of Proposition 3.2(b)](../paper/main.tex#L590) the lemma is applied with $1/\widehat c(e)=\mathbf Q(\rho\leftrightarrow u)^{-1}-\mathbf Q(\rho\leftrightarrow u^{-1})^{-1}$ for $e=\lbrace u^{-1},u\rbrace$ ([`Percolation.inv_adaptedCond`](../RWRETrees/Percolation/SecondMoment.lean), [`Percolation.measure_infinite_cluster_pos_of_flow`](../RWRETrees/Percolation/SecondMoment.lean)).
-* **The second percolation** in the [proof of Proposition 3.2(b)](../paper/main.tex#L590). The cluster $\mathcal K_\rho^{(p,p')}$ consists of the edges that are open in both percolations. The first part of (b) is applied to these edges, which satisfy its assumptions with $pp'$ in place of $p$. That the cluster has the same distribution as $\mathcal K_\rho^{(pp')}$ is not needed.
+* **The second percolation** in the [proof of Proposition 3.2(b)](../paper/main.tex#L590). The set $\mathcal K_\rho^{(p,p')}$ is the cluster of the root for the edges that are open in both percolations. The percolation with these open edges satisfies the assumptions of the first part of (b) with $pp'$ in place of $p$. That the cluster has the same distribution as $\mathcal K_\rho^{(pp')}$ is not needed.
 * **[Proof of transience](../paper/main.tex#L914) in Theorem 1.1.** The environment and the random variables $U_u$ are defined on a product space, and the conditional probabilities given $\omega$ are the integrals over the second factor for a fixed $\omega$.
+* **[Proposition 5.1](../paper/main.tex#L982).** Only the random variables $B_\sigma$ with $\lvert\sigma\rvert\gt m$ are centred. The sum of the others is bounded for each environment, so that their expectations, which need not exist, are not used.
 * **Null sets of environments.** The numbers $\omega_{v,u}$ are positive only almost surely. In the proofs the environment is changed on a null set, so that it is positive everywhere.
 * **The strong Markov property** is used in (52) for hitting probabilities. If the walk that starts at $v$ has to visit $u$ before it can reach the set $W$, then $P_{\omega,v}(\tau_W\lt\infty)=P_{\omega,v}(\tau_u\lt\infty)P_{\omega,u}(\tau_W\lt\infty)$. This identity, also for the walk that is stopped at the level $N$, is proved by conditioning on the first step and induction on the number of steps ([`Env.hit_eq_mul`](../RWRETrees/Walk/Lyapunov.lean)).
 * **[Theorem 1.6](../paper/main.tex#L1393).** The process $\mathbf Z$ is defined by its positions and its holding times; see [STATEMENT.md](STATEMENT.md#readings). If this process does not explode and the random variables $Z_t$ are measurable, then it has the transition law in the manuscript. The proof of the theorem does not use this fact.

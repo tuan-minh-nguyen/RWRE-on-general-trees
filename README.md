@@ -22,7 +22,8 @@ $\lvert e\rvert=\lvert v\rvert$ for the edge $e=\lbrace v^{-1},v\rbrace$.
 A random environment consists of independent random probability vectors $\omega_v$, $v\in V$.
 The components of $\omega_v$ are the numbers $\omega_{v,u}$ for $u\in\mathcal N_v$, which are
 positive almost surely. For a fixed environment $\omega$, let $\mathbf X=(X_n)$ be the Markov chain on $V$ that jumps
-from $v$ to its neighbour $u$ with probability $\omega_{v,u}$. For $e=\lbrace v^{-1},v\rbrace$ we set
+from $v$ to its neighbour $u$ with probability $\omega_{v,u}$. We say that $\mathbf X$ is almost surely
+recurrent, transient and so on if it has this property for almost every environment. For $e=\lbrace v^{-1},v\rbrace$ we set
 
 ```math
 A_e=\frac{\omega_{v^{-1},v}}{\omega_{v^{-1},v^{-2}}}\quad\text{if }|v|\ge2,\qquad A_e=\omega_{\rho,v}\quad\text{if }|v|=1.
@@ -81,7 +82,7 @@ Let $B_e=\log A_e$, and let $\mathcal P_e$ be the set of the edges on the path f
 * strongly transient if $\alpha\lt2\mathrm{br_r}(\mathcal T)-\mathrm{gr_p}(\mathcal T)-3$;
 * weakly transient if $2\mathrm{br_r}(\mathcal T)-\mathrm{gr_p}(\mathcal T)-3\lt\alpha\lt\mathrm{br_r}(\mathcal T)-1$.
 
-A transient process in a fixed environment $\omega$ is strongly transient if the expectation of the return time $\tau^+$ to the root under $P_{\omega,\rho}$, conditional on $\tau^+\lt\infty$, is finite, and weakly transient otherwise. The words "almost surely" in Theorem 1.4 mean "for almost every environment".
+A transient process is strongly transient if, for the walk that starts at the root, the expectation of the return time $\tau^+$ to the root, conditional on $\tau^+\lt\infty$, is finite, and weakly transient otherwise.
 
 ## Theorem 1.5 — Edge-reinforced random walks
 
