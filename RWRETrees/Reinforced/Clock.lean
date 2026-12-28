@@ -15,6 +15,8 @@ For a path `z = (z_t)` and initial values `ℓ_v` let `L(v, t) = ℓ_v + ∫_0^t
 * `IsJumpPath.jumpTime_le_clock`, `IsJumpPath.clock_lt_jumpTime`: the time-changed path `t ↦ z_{D^{-1}(t)}` has
   the positions `x_n` and the holding times `timeChange ℓ x s n`.
 * `jumpPath x s t`: the state at time `t` of the path with the positions `x` and the holding times `s`.
+* `IsJumpPath.jumpPath_timeChange_eq_some_iff`: the state at time `t` of the time-changed path is `z_r`, where
+  `D(r) = t`.
 -/
 
 @[expose] public section
@@ -210,5 +212,74 @@ theorem IsJumpPath.jumpPath_clock (hℓ : ∀ v, 0 < ℓ v) (h : IsJumpPath z x 
     jumpPath x (timeChange ℓ x s) (clock ℓ z t) = some (z t) := by
   rw [jumpPath_eq x (h.timeChange_pos hℓ) (h.jumpTime_le_clock hℓ n h1 h2)
     (h.clock_lt_jumpTime hℓ n h1 h2), h.eq n t h1 h2]
+
+/-- A path with the positions `x_n` and the holding times `s_n` is at `v` at the time `t`, before the
+explosion. -/
+theorem IsJumpPath.jumpPath_eq_some_iff (h : IsJumpPath z x s) {t : ℝ} {v : V} :
+    jumpPath x s t = some v ↔ (0 ≤ t ∧ ∃ n, t < jumpTime s n) ∧ z t = v := by
+  classical
+  constructor
+  · intro h1
+    rw [jumpPath] at h1
+    split_ifs at h1 with hex
+    · obtain ⟨h2, h3⟩ := Nat.find_spec hex
+      refine ⟨⟨?_, _, h3⟩, ?_⟩
+      · exact (Finset.sum_nonneg fun k _ ↦ (h.pos k).le).trans h2
+      · rw [h.eq _ t h2 h3]
+        exact Option.some.inj h1
+  · rintro ⟨⟨h1, hex⟩, rfl⟩
+    -- the last jump before the time `t`
+    obtain ⟨n, hn⟩ : ∃ n, Nat.find hex = n + 1 := by
+      refine Nat.exists_eq_succ_of_ne_zero fun h0 ↦ ?_
+      have h2 := Nat.find_spec hex
+      rw [h0, jumpTime_zero] at h2
+      exact absurd h1 h2.not_ge
+    have h2 := Nat.find_spec hex
+    rw [hn] at h2
+    have h3 : jumpTime s n ≤ t := not_lt.1 (Nat.find_min hex (m := n) (by omega))
+    rw [jumpPath_eq x h.pos h3 h2, h.eq n t h3 h2]
+
+/-- **The time-changed path** is at `v` at the time `t` if and only if `D(r) = t` and `z_r = v` for some time `r`
+before the explosion, that is, `z_{D^{-1}(t)} = v`. -/
+theorem IsJumpPath.jumpPath_timeChange_eq_some_iff (hℓ : ∀ v, 0 < ℓ v) (h : IsJumpPath z x s) {t : ℝ}
+    {v : V} : jumpPath x (timeChange ℓ x s) t = some v ↔
+      ∃ r, (0 ≤ r ∧ ∃ n, r < jumpTime s n) ∧ clock ℓ z r = t ∧ z r = v := by
+  classical
+  constructor
+  · intro h1
+    rw [jumpPath] at h1
+    split_ifs at h1 with hex
+    · obtain ⟨h2, h3⟩ := Nat.find_spec hex
+      set n := Nat.find hex with hn
+      -- solve the equation `D(r) = t` between the two jumps
+      set L := vrjpWeight ℓ x s n (x n) with hL
+      have hL0 : 0 < L := (hℓ _).trans_le (le_vrjpWeight x (fun k _ ↦ (h.pos k).le) _)
+      set a := √(t - jumpTime (timeChange ℓ x s) n + L ^ 2) with ha
+      have ha2 : a ^ 2 = t - jumpTime (timeChange ℓ x s) n + L ^ 2 :=
+        Real.sq_sqrt (by nlinarith [sq_nonneg L])
+      have hLa : L ≤ a := Real.le_sqrt_of_sq_le (by linarith)
+      have haL : a < L + s n := by
+        refine lt_of_pow_lt_pow_left₀ 2 (by linarith [h.pos n]) ?_
+        rw [jumpTime_succ, timeChange, ← hL] at h3
+        rw [ha2]
+        linarith
+      have h4 : jumpTime s n ≤ jumpTime s n + (a - L) := by linarith
+      have h5 : jumpTime s n + (a - L) < jumpTime s (n + 1) := by
+        rw [jumpTime_succ]
+        linarith
+      refine ⟨jumpTime s n + (a - L), ⟨?_, _, h5⟩, ?_, ?_⟩
+      · exact (Finset.sum_nonneg fun k _ ↦ (h.pos k).le).trans h4
+      · rw [h.clock_eq n h4 h5.le, ← hL]
+        have h6 : L + (jumpTime s n + (a - L) - jumpTime s n) = a := by ring
+        rw [h6, ha2]
+        ring
+      · rw [h.eq n _ h4 h5]
+        exact Option.some.inj h1
+  · rintro ⟨r, hr, rfl, rfl⟩
+    have h1 := h.jumpPath_eq_some_iff.2 ⟨hr, rfl⟩
+    rw [jumpPath] at h1
+    split_ifs at h1 with hex
+    · obtain ⟨h2, h3⟩ := Nat.find_spec hex
+      exact h.jumpPath_clock hℓ h2 h3
 
 end RWRETrees

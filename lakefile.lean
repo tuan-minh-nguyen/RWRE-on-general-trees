@@ -12,3 +12,7 @@ require "leanprover-community" / "mathlib" from git
 @[default_target]
 lean_lib RWRETrees where
   globs := #[`RWRETrees.*]
+
+/-- The statements of the manuscript for trees in the sense of Mathlib, with their own definitions. -/
+lean_lib StatementCheck where
+  globs := #[`StatementCheck.*]

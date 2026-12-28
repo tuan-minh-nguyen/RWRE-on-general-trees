@@ -61,6 +61,7 @@ public import RWRETrees.Tree.BoundaryMeasure
 public import RWRETrees.Tree.Core
 public import RWRETrees.Tree.Edge
 public import RWRETrees.Tree.Flow
+public import RWRETrees.Tree.Graph
 public import RWRETrees.Tree.Growth
 public import RWRETrees.Tree.Meet
 public import RWRETrees.Tree.Power
