@@ -380,6 +380,25 @@ theorem brr_le_grp [Infinite V] : (T.brr : EReal) ≤ T.grp :=
 
 theorem grp_nonneg [Infinite V] : 0 ≤ T.grp := (EReal.coe_ennreal_nonneg _).trans T.brr_le_grp
 
+/-! ### Trees with `gr_p(𝒯) < ∞` -/
+
+theorem coe_grp_toReal [Infinite V] (h : T.grp < ⊤) : ((T.grp.toReal : ℝ) : EReal) = T.grp :=
+  EReal.coe_toReal h.ne (ne_of_gt (EReal.bot_lt_zero.trans_le T.grp_nonneg))
+
+theorem brr_ne_top [Infinite V] (h : T.grp < ⊤) : T.brr ≠ ∞ := fun h1 ↦ by
+  have h2 := T.brr_le_grp
+  rw [h1, EReal.coe_ennreal_top, top_le_iff] at h2
+  exact h.ne h2
+
+theorem coe_brr_toReal [Infinite V] (h : T.grp < ⊤) :
+    ((T.brr.toReal : ℝ) : EReal) = (T.brr : EReal) :=
+  EReal.coe_ennreal_toReal (T.brr_ne_top h)
+
+theorem brr_toReal_le_grp_toReal [Infinite V] (h : T.grp < ⊤) : T.brr.toReal ≤ T.grp.toReal := by
+  have h1 := T.brr_le_grp
+  rw [← T.coe_brr_toReal h, ← T.coe_grp_toReal h] at h1
+  exact_mod_cast h1
+
 end RootedTree
 
 end RWRETrees

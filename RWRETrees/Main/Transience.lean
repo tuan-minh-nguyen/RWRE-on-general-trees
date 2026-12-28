@@ -42,7 +42,7 @@ theorem isSubtree_spanned {S : Set (T.PowerVertex n₀)} (hS : S.Nonempty) :
   exact ⟨⟨s, hs, T.root_isAnc _⟩, fun v ⟨s, hs, h⟩ ↦ ⟨s, hs, (T.parent_isAnc v).trans h⟩⟩
 
 /-- If a subtree of the power tree has branching number larger than `n₀^ε`, then
-`inf_π ∑_{e ∈ π ∩ E*} |e|^(-ε) > 0`. This is (38) in the proof of Theorem 1.1. -/
+`inf_π ∑_{e ∈ π ∩ E*} |e|^(-ε) > 0`. This is (39) in the proof of Theorem 1.1. -/
 theorem minCut_spanned_pos {hn : 2 ≤ n₀} {S S' : Set (T.PowerVertex n₀)} (hSS' : S ⊆ S')
     (hS : (T.power n₀ hn).IsSubtree S) {ε : ℝ} (hε : 0 ≤ ε)
     (hbr : ENNReal.ofReal ((n₀ : ℝ) ^ ε) < ((T.power n₀ hn).restrict S hS).br) :
@@ -68,7 +68,7 @@ end RootedTree
 namespace Env
 
 /-- The open edges of the power tree. All edges at the root are open. An edge from `u ≠ ρ` to `v` is
-open if the condition in (33) holds with `a = a_u`. -/
+open if the condition in (36) holds with `a = a_u`. -/
 def openEdges (hn : 2 ≤ n₀) (ω : Env T) (a : V → ℝ) : Set (T.PowerVertex n₀) :=
   {v | (T.power n₀ hn).parent v = (T.power n₀ hn).root ∨
     ω.BlockCond (a ((T.power n₀ hn).parent v)) ((T.power n₀ hn).parent v) v}
@@ -218,7 +218,7 @@ noncomputable def rootConst (ω : Env T) : ℝ := ∑ g ∈ T.levelSet 1, 2 / ω
 theorem rootConst_nonneg {ω : Env T} (hω : ω.Pos) : 0 ≤ ω.rootConst :=
   Finset.sum_nonneg fun g _ ↦ div_nonneg zero_le_two (cond_pos hω g).le
 
-/-- **The bound (39)**: `P(e ∈ E* | ω) ≤ C_ω c_ω(e) / |e|`. -/
+/-- The bound for the conditional probability: `P(e ∈ E* | ω) ≤ C_ω c_ω(e) / |e|`. -/
 theorem measure_mem_spanned_le (hn : 2 ≤ n₀) {ω : Env T} (hω : ω.Pos) {e : V} (he : e ≠ T.root) :
     uniformsLaw V {a | e ∈ RootedTree.spanned ((T.power n₀ hn).cluster (ω.openEdges hn a))} ≤
       ENNReal.ofReal (ω.rootConst * (ω.cond e / T.level e)) := by
@@ -531,7 +531,7 @@ theorem measurableSet_mem_spanned (h : ∀ v u, Measurable fun x ↦ (env x).pro
 
 variable [MeasurableSpace V] [DiscreteMeasurableSpace V]
 
-/-- If (38) holds with positive conditional probability given the environment `ω`, then the walk in
+/-- If (39) holds with positive conditional probability given the environment `ω`, then the walk in
 the environment `ω` is transient. -/
 theorem Env.isTransient_of_measure_ne_zero {ω : Env T} (hω : ω.Pos) {ε : ℝ} (hε : 0 < ε)
     (h : uniformsLaw V {a | 0 < T.minCut ((RootedTree.spanned

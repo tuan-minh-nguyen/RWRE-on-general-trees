@@ -5,7 +5,7 @@ public import RWRETrees.Walk.ReturnTime
 /-! # Conditioned random walks
 
 * `hitTime W`: the hitting time `τ_W = inf {n ≥ 0 : X_n ∈ W}`.
-* `Env.doob ω W h`: the environment `ω̃` in (16), the Doob transform of `ω` for the event that `W` is
+* `Env.doob ω W h`: the environment `ω̃` in (18), the Doob transform of `ω` for the event that `W` is
   reached.
 * `Env.cond_law_eq_doob_law`: Proposition 2.6. Up to time `τ_W`, the walk in the environment `ω`
   conditioned on `τ_W < ∞` has the law of the walk in the environment `ω̃`.
@@ -67,7 +67,7 @@ namespace Env
 variable {T : RootedTree V} [MeasurableSpace V] [DiscreteMeasurableSpace V] (ω : Env T)
 
 open scoped Classical in
-/-- The Doob transform `ω̃` of the environment `ω` in (16). -/
+/-- The Doob transform `ω̃` of the environment `ω` in (18). -/
 noncomputable def doob (W : Set V) (h : ∀ v ∉ W, 0 < ω.hit W ∅ v) : Env T where
   prob v u := if v ∈ W ∧ u ∉ W then ω.prob v u else ω.hit W ∅ u / ω.hit W ∅ v * ω.prob v u
   nonneg v u := by

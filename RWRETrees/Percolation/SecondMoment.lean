@@ -9,7 +9,7 @@ public import RWRETrees.Walk.Lyapunov
 A percolation is given by the random set `O` of open edges.
 
 * `Percolation.connProb Q O x`: the probability `Q(ρ ↔ x)`.
-* `Percolation.IsQuasiIndependent`: Definition 2 of the paper, inequality (17).
+* `Percolation.IsQuasiIndependent`: Definition 2 of the paper, inequality (19).
 * `Percolation.IsAdapted`: the conductances adapted to the percolation.
 * `Percolation.measure_infinite_cluster_pos`: Lemma 3.1, Theorem 5.19 in Lyons and Peres. If the
   random walk with the adapted conductances is transient, then the cluster of the root is infinite

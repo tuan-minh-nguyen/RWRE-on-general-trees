@@ -6,6 +6,9 @@ public import RWRETrees.AsymptoticDrift.Assumption
 public import RWRETrees.AsymptoticDrift.Concentration
 public import RWRETrees.AsymptoticDrift.Criteria
 public import RWRETrees.AsymptoticDrift.ExpMoment
+public import RWRETrees.AsymptoticDrift.HittingMoments
+public import RWRETrees.AsymptoticDrift.HittingOrder
+public import RWRETrees.AsymptoticDrift.Resistance
 public import RWRETrees.LargeDeviation.ChangeOfMeasure
 public import RWRETrees.LargeDeviation.Convexity
 public import RWRETrees.LargeDeviation.Functional
@@ -27,6 +30,7 @@ public import RWRETrees.RandomEnv.Exponents
 public import RWRETrees.RandomEnv.Independence
 public import RWRETrees.Tree.Basic
 public import RWRETrees.Tree.BoundaryMeasure
+public import RWRETrees.Tree.Core
 public import RWRETrees.Tree.Edge
 public import RWRETrees.Tree.Flow
 public import RWRETrees.Tree.Growth
@@ -35,6 +39,7 @@ public import RWRETrees.Tree.Power
 public import RWRETrees.Tree.Ray
 public import RWRETrees.Tree.Subtree
 public import RWRETrees.Walk.Conductance
+public import RWRETrees.Walk.CoreHitting
 public import RWRETrees.Walk.DoobTransform
 public import RWRETrees.Walk.Environment
 public import RWRETrees.Walk.Lyapunov

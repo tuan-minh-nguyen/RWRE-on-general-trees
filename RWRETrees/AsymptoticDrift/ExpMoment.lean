@@ -4,7 +4,7 @@ public import Mathlib
 
 /-! # Exponential moments from bounds for the central moments
 
-* `exp_moment_bounds`: the bound (31). If `E[X] = 0` and `|E[X^j]| ≤ K v j! (2 δ)^(-j)` for all
+* `exp_moment_bounds`: the bound (41). If `E[X] = 0` and `|E[X^j]| ≤ K v j! (2 δ)^(-j)` for all
   `j ≥ 2`, then `1 ≤ E[e^{t X}] ≤ e^{K v / 2}` for `|t| ≤ δ`.
 -/
 
@@ -76,7 +76,7 @@ theorem integrable_cosh_of_moments {X : Ω → ℝ} (hX : Measurable X)
     ((summable_geometric_of_lt_one (by norm_num) (by norm_num)).mul_left C)]
   exact ENNReal.ofReal_lt_top
 
-/-- **The bound (31).** -/
+/-- **The bound (41).** -/
 theorem exp_moment_bounds [IsProbabilityMeasure P] {X : Ω → ℝ} (hX : Measurable X)
     (hint : ∀ j : ℕ, Integrable (fun x ↦ X x ^ j) P) (h0 : ∫ x, X x ∂P = 0) {δ K v : ℝ}
     (hδ : 0 < δ) (hK : 0 ≤ K) (hv : 0 ≤ v)

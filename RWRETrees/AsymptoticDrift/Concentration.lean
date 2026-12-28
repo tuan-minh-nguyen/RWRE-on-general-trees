@@ -9,8 +9,8 @@ public import RWRETrees.Tree.Edge
 This file contains Proposition 5.1: under Assumption 1.3(a)-(c), almost surely
 `|e|^(-α - ε) ≤ c(e) ≤ |e|^(-α + ε)` for all edges `e` far from the root.
 
-* `AsymptoticDrift.exists_tail_bound`: the bound (32), by the method of Bernstein.
-* `AsymptoticDrift.exists_mean_bound`: the bound (35) for the sum of the means.
+* `AsymptoticDrift.exists_tail_bound`: the bound (42), by the method of Bernstein.
+* `AsymptoticDrift.exists_mean_bound`: the bound (45) for the sum of the means.
 * `AsymptoticDrift.ae_cond_bounds`: Proposition 5.1.
 -/
 
@@ -29,7 +29,7 @@ noncomputable def centredSum (P : Measure Ω) (env : Ω → Env T) (m : ℕ) (e 
   ∑ j ∈ Ioc m (T.level e),
     (logRatio env (T.anc e j) x - ∫ y, logRatio env (T.anc e j) y ∂P)
 
-/-- **The bound (32)**: for each `β, a > 0` we have
+/-- **The bound (42)**: for each `β, a > 0` we have
 `P(|∑_{σ ≤ e, |σ| > m} (B_σ - E[B_σ])| ≥ a log |e|) ≤ 2 |e|^(-β)` for all `e` far from the root. -/
 theorem AsymptoticDrift.exists_tail_bound [IsProbabilityMeasure P] (h : AsymptoticDrift P env α)
     (henv : IsRandomEnv P env) {β a : ℝ} (hβ : 0 < β) (ha : 0 < a) :
@@ -122,7 +122,7 @@ theorem AsymptoticDrift.exists_tail_bound [IsProbabilityMeasure P] (h : Asymptot
   refine ENNReal.ofReal_le_ofReal ((measureReal_mono h3).trans ((measureReal_union_le _ _).trans ?_))
   linarith
 
-/-- **The bound (35)**: `|∑_{σ ≤ e, |σ| > m} E[B_σ] + α log |e|| ≤ a log |e|` for all `e` far from the
+/-- **The bound (45)**: `|∑_{σ ≤ e, |σ| > m} E[B_σ] + α log |e|| ≤ a log |e|` for all `e` far from the
 root. -/
 theorem AsymptoticDrift.exists_mean_bound (h : AsymptoticDrift P env α) {a : ℝ} (ha : 0 < a) :
     ∃ m₀ : ℕ, ∀ m ≥ m₀, ∀ᶠ n : ℕ in atTop, ∀ e, T.level e = n →

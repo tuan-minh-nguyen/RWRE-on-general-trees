@@ -8,7 +8,7 @@ public import RWRETrees.LargeDeviation.PathBound
 This file contains Lemma 4.6. For vertices `u ≤ v` with `|v| = n₀ |u|` it gives a lower bound for the
 probability that the conductances of the edges between `u` and `v` are large.
 
-* `Env.BlockCond ω a u v`, `blockEvent env U u v`: the condition and the event in (33).
+* `Env.BlockCond ω a u v`, `blockEvent env U u v`: the condition and the event in (36).
 * `IsRandomEnv.exists_path_sequence`: the sequence `Y_j = log A_{e_j}` in the proof of Lemma 4.6.
 * `IsRandomEnv.block_lower`: Lemma 4.6.
 -/
@@ -29,11 +29,11 @@ def Env.BlockCond (ω : Env T) (a : ℝ) (u v : V) : Prop :=
     ∑ j ∈ Ioc (T.level u) (T.level e), (1 / j : ℝ) + Real.log a ≤
       Real.log (ω.cond e / ω.cond u)
 
-/-- The event in (33): the condition holds with `a = U`. -/
+/-- The event in (36): the condition holds with `a = U`. -/
 def blockEvent {Ω : Type*} (env : Ω → Env T) (U : Ω → ℝ) (u v : V) : Set Ω :=
   {x | (env x).BlockCond (U x) u v}
 
-/-- For a positive environment the condition in (33) depends only on the ratios `A_f` for the edges `f`
+/-- For a positive environment the condition in (36) depends only on the ratios `A_f` for the edges `f`
 between `u` and `v`. -/
 theorem Env.blockCond_iff [DecidableEq V] {ω : Env T} (hω : ω.Pos) {a : ℝ} {u v : V}
     (huv : T.IsAnc u v) : ω.BlockCond a u v ↔ ∀ e ∈ T.path v, e ∉ T.path u →
@@ -397,7 +397,7 @@ theorem IsRandomEnv.block_lower_of_uniform [Infinite V] [IsProbabilityMeasure P]
   rw [← Real.log_div hl0.ne' hN0.ne'] at h3
   linarith
 
-/-- The event in (33) as an event for the pair of a number in `(0, 1)` and the vectors `ω_v`. -/
+/-- The event in (36) as an event for the pair of a number in `(0, 1)` and the vectors `ω_v`. -/
 def blockSet (T : RootedTree V) (u v : V) : Set (ℝ × (V → V → ℝ)) :=
   {y | ∀ e ∈ T.path v, e ∉ T.path u →
     ∑ j ∈ Ioc (T.level u) (T.level e), (1 / j : ℝ) + Real.log y.1 ≤
@@ -436,7 +436,7 @@ theorem measurableSet_blockEvent (h : ∀ v u, Measurable fun x ↦ (env x).prob
   exact (hU.prodMk (measurable_pi_iff.2 fun w ↦ measurable_pi_iff.2 (h w)))
     (measurableSet_blockSet u v)
 
-/-- The probability of the event in (33) does not depend on the choice of the random variable `U`. -/
+/-- The probability of the event in (36) does not depend on the choice of the random variable `U`. -/
 theorem measure_blockEvent_eq [IsProbabilityMeasure P]
     (h : ∀ v u, Measurable fun x ↦ (env x).prob v u) {U : Ω → ℝ} (hU : Measurable U)
     (hUlaw : P.map U = volume.restrict (Set.Ioo 0 1))

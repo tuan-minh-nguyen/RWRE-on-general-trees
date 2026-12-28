@@ -8,7 +8,7 @@ public import RWRETrees.LargeDeviation.PathBound
 
 * `logRatio env e`: the random variable `B_e = log A_e`.
 * `AsymptoticDrift P env α`: Assumption 1.3(a)-(c).
-* `AsymptoticDrift.exists_exp_moment_bounds`: the bound (31) for `B_e - E[B_e]`.
+* `AsymptoticDrift.exists_exp_moment_bounds`: the bound (41) for `B_e - E[B_e]`.
 -/
 
 @[expose] public section
@@ -59,7 +59,7 @@ theorem integrable_sub_const_pow {X : Ω → ℝ} [IsFiniteMeasure P]
   rw [h1]
   exact integrable_finsetSum _ fun i _ ↦ (h i).mul_const _
 
-/-- **The bound (31)** for the centred random variables `B_e - E[B_e]`. -/
+/-- **The bound (41)** for the centred random variables `B_e - E[B_e]`. -/
 theorem AsymptoticDrift.exists_exp_moment_bounds [IsProbabilityMeasure P]
     (h : AsymptoticDrift P env α) (henv : IsRandomEnv P env) {δ : ℝ} (hδ : 0 < δ) :
     ∃ m : ℕ, ∃ K > 0, ∀ e, m ≤ T.level e → Integrable (logRatio env e) P ∧ ∀ t : ℝ, |t| ≤ δ →
