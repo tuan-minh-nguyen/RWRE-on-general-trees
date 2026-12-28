@@ -245,8 +245,8 @@ theorem proposition_2_7 {V : Type*} [Infinite V] [MeasurableSpace V] [DiscreteMe
 /-- **Lemma 3.1.** The adapted conductances `ĉ(e)` have values in `[0, ∞]`; for example, `ĉ(e) = ∞` for the edges at
 the root if they are open almost surely. Therefore the transience of the random walk with these conductances is
 expressed by the criterion in Proposition 2.2: there is a unit flow `θ` such that the sums
-`∑_{e ∈ 𝒫_v} θ(e) / ĉ(e)` are bounded. Here `θ(e) / ∞ = 0`, and `θ(e) / 0 = ∞` if `θ(e) > 0`. If `0 < ĉ(e) < ∞` for all
-edges, then this is the usual notion of transience by `isTransient_conductanceEnv_iff`. -/
+`∑_{e ∈ 𝒫_v} θ(e) / ĉ(e)` are bounded. Here `θ(e) / ∞ = 0`, `0 / 0 = 0`, and `θ(e) / 0 = ∞` if `θ(e) > 0`. If
+`0 < ĉ(e) < ∞` for all edges, then this is the usual notion of transience by `isTransient_conductanceEnv_iff`. -/
 theorem lemma_3_1 {V : Type*} [Infinite V] (G : SimpleGraph V) [G.LocallyFinite] (isTree : G.IsTree)
     (ρ : V)
     -- a quasi-independent percolation, where `O` is the random set of the open edges
@@ -900,6 +900,85 @@ theorem independent_on_ray {V : Type*} (G : SimpleGraph V) [G.LocallyFinite] (is
     exact isRay.injective hij
   · funext ω
     exact h.ratio_eq (isRandomEnvironment.isEnvironment ω) (η.succ_ne_root n)
+
+/-- **The annealed law** (Section 1.1): `𝖯_{v₀}(B) = ∫ P_{ω,v₀}(B) dP(ω)` defines a probability measure on the space of the
+nearest-neighbour trajectories. -/
+theorem exists_annealedLaw {V : Type*} [Infinite V] [MeasurableSpace V] [DiscreteMeasurableSpace V]
+    (G : SimpleGraph V) [G.LocallyFinite] (isTree : G.IsTree)
+    {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω) [IsProbabilityMeasure P] (env : Ω → V → V → ℝ)
+    (isRandomEnvironment : IsRandomEnvironment G P env) (v₀ : V) :
+    ∃ μ : Measure (ℕ → V), IsProbabilityMeasure μ ∧
+      (∀ B, MeasurableSet B → μ B = ∫⁻ ω, quenchedLaw G (env ω) v₀ B ∂P) ∧
+      ∀ᵐ x ∂μ, x 0 = v₀ ∧ ∀ n, G.Adj (x n) (x (n + 1)) := by
+  have h := represents_ofGraph G isTree v₀
+  have hE := h.isRandomEnv isRandomEnvironment
+  have h1 : ∀ᵐ x ∂(RWRETrees.annealedLaw P (h.toEnvs isRandomEnvironment) v₀),
+      x 0 = v₀ ∧ ∀ n, G.Adj (x n) (x (n + 1)) := by
+    have := (RWRETrees.RootedTree.ofGraph G isTree v₀).countable
+    refine RWRETrees.ae_annealedLaw hE.measurable ?_ (ae_of_all _ fun ω ↦ ?_)
+    · have h2 : MeasurableSet {x : ℕ → V | x 0 = v₀} :=
+        measurableSet_eq_fun (measurable_pi_apply 0) measurable_const
+      have h3 : MeasurableSet {x : ℕ → V | ∀ n, G.Adj (x n) (x (n + 1))} := by
+        rw [Set.ofPred_forall]
+        refine MeasurableSet.iInter fun n ↦ ?_
+        have h4 : Measurable fun x : ℕ → V ↦ (x n, x (n + 1)) :=
+          (measurable_pi_apply n).prodMk (measurable_pi_apply (n + 1))
+        exact h4 (MeasurableSet.of_discrete (s := {p : V × V | G.Adj p.1 p.2}))
+      exact h2.inter h3
+    · filter_upwards [(h.toEnvs isRandomEnvironment ω).law_ae_zero v₀,
+        (h.toEnvs isRandomEnvironment ω).law_ae_mem_nbrs v₀] with x h2 h3
+      exact ⟨h2, fun n ↦ ((h (x (n + 1)) (x n)).2 (h3 n)).symm⟩
+  refine ⟨_, RWRETrees.isProbabilityMeasure_annealedLaw hE.measurable v₀, fun B hB ↦ ?_, h1⟩
+  rw [RWRETrees.annealedLaw_apply hE.measurable _ hB]
+  refine lintegral_congr fun ω ↦ ?_
+  rw [h.quenchedLaw_eq (isRandomEnvironment.isEnvironment ω)]
+  rfl
+
+/-- **The remark after Corollary 1.2**: if (5) holds and `φ(x) < ∞`, then `log E[A_e^x] → 0` as `|e| → ∞`. Here
+`log E[A_e^x]` is the cumulant generating function of `log A_e`. -/
+theorem log_moment_tendsto_zero {V : Type*} (G : SimpleGraph V) (ρ : V)
+    {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω) (env : Ω → V → V → ℝ)
+    (φ : ℝ → EReal) (φ_proper : ∀ x, φ x ≠ ⊥)
+    (condition_5 : ∀ x, φ x < ⊤ → lowerPhi G ρ P env x = φ x ∧ upperPhi G ρ P env x = φ x)
+    (x : ℝ) (hx : φ x < ⊤) (ε : ℝ) (hε : 0 < ε) :
+    ∃ n₀ : ℕ, ∀ v, n₀ ≤ G.dist ρ v →
+      ((-ε : ℝ) : EReal) ≤ ENNReal.log (∫⁻ ω, ENNReal.ofReal (ratio G ρ (env ω) v ^ x) ∂P) ∧
+        ENNReal.log (∫⁻ ω, ENNReal.ofReal (ratio G ρ (env ω) v ^ x) ∂P) ≤ (ε : EReal) := by
+  obtain ⟨h1, h2⟩ := condition_5 x hx
+  obtain ⟨M, hM, -⟩ := EReal.lt_iff_exists_real_btwn.1 hx
+  obtain ⟨m, -, hm⟩ := EReal.lt_iff_exists_real_btwn.1 (bot_lt_iff_ne_bot.2 (φ_proper x))
+  rw [← h2] at hM
+  rw [← h1] at hm
+  obtain ⟨n₁, hn₁⟩ := eventually_atTop.1
+    ((eventually_lt_of_limsup_lt hM).and (eventually_lt_of_lt_liminf hm))
+  obtain ⟨K, hK⟩ := exists_nat_gt ((|m| + |M|) / ε)
+  refine ⟨max n₁ K, fun v hv ↦ ?_⟩
+  obtain ⟨h3, h4⟩ := hn₁ _ (le_of_max_le_left hv)
+  set d := G.dist ρ v with hd
+  set L := ENNReal.log (∫⁻ ω, ENNReal.ofReal (ratio G ρ (env ω) v ^ x) ∂P) with hL
+  -- `m < d L < M`, where `d = |v|`
+  have h5 : (d : EReal) * L < M := lt_of_le_of_lt
+    (le_iSup₂_of_le (f := fun (u : V) (_ : G.dist ρ u = d) ↦ logMoment G ρ P env x u) v hd.symm le_rfl) h3
+  have h6 : (m : EReal) < (d : EReal) * L := lt_of_lt_of_le h4
+    (iInf₂_le_of_le (f := fun (u : V) (_ : G.dist ρ u = d) ↦ logMoment G ρ P env x u) v hd.symm le_rfl)
+  have h7 : |m| + |M| ≤ d * ε := by
+    have h8 : (K : ℝ) ≤ d := by exact_mod_cast le_of_max_le_right hv
+    rw [div_lt_iff₀ hε] at hK
+    exact hK.le.trans (mul_le_mul_of_nonneg_right h8 hε.le)
+  have h8 : (0 : EReal) ≤ (d : EReal) := by exact_mod_cast Nat.zero_le d
+  constructor
+  · by_contra h9
+    refine absurd h6 (not_lt.2 ((mul_le_mul_of_nonneg_left (not_le.1 h9).le h8).trans ?_))
+    rw [← EReal.coe_natCast, ← EReal.coe_mul, EReal.coe_le_coe_iff]
+    have := neg_abs_le m
+    have := abs_nonneg M
+    linarith
+  · by_contra h9
+    refine absurd h5 (not_lt.2 (le_trans ?_ (mul_le_mul_of_nonneg_left (not_le.1 h9).le h8)))
+    rw [← EReal.coe_natCast, ← EReal.coe_mul, EReal.coe_le_coe_iff]
+    have := le_abs_self M
+    have := abs_nonneg m
+    linarith
 
 /-- **The abscissa of convergence** (Section 1.1): the Dirichlet series `ℳ(s) = ∑ M_n / n^s` converges for
 `Re s > gr_p(𝒯) + 1`, and it diverges for `Re s < gr_p(𝒯) + 1`. -/

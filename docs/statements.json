@@ -104,6 +104,13 @@
           "kind": "def",
           "text": "noncomputable def quenchedLaw (ω : V → V → ℝ) (v₀ : V) : Measure (ℕ → V) :=\n  Classical.epsilon (IsQuenchedLaw G ω v₀)",
           "elaborated": "60bf3c79574f181c0f02862ff62cbad8af87b444de78824b035b45e9ebdf12a1"
+        },
+        {
+          "file": "StatementCheck/Lemmas.lean",
+          "name": "exists_annealedLaw",
+          "kind": "theorem",
+          "text": "theorem exists_annealedLaw {V : Type*} [Infinite V] [MeasurableSpace V] [DiscreteMeasurableSpace V]\n    (G : SimpleGraph V) [G.LocallyFinite] (isTree : G.IsTree)\n    {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω) [IsProbabilityMeasure P] (env : Ω → V → V → ℝ)\n    (isRandomEnvironment : IsRandomEnvironment G P env) (v₀ : V) :\n    ∃ μ : Measure (ℕ → V), IsProbabilityMeasure μ ∧\n      (∀ B, MeasurableSet B → μ B = ∫⁻ ω, quenchedLaw G (env ω) v₀ B ∂P) ∧\n      ∀ᵐ x ∂μ, x 0 = v₀ ∧ ∀ n, G.Adj (x n) (x (n + 1)) :=",
+          "elaborated": "6a8a53308cc6235c3da955940ac173719345c17de90d6c220eae15dac5c54a81"
         }
       ]
     },
@@ -238,6 +245,16 @@
           "elaborated": "213ea6cf77b2316bc7a4c3efdb41859d7bce4ee154355aa9f7ddf3c2cfebb505"
         }
       ]
+    },
+    {
+      "name": "The boundary and its dimensions",
+      "paper": {
+        "file": "paper/main.tex",
+        "first_line": 136,
+        "last_line": 137,
+        "text": "Let $\\partial \\Tcal$ stand for the boundary of $\\Tcal$, which is the set of all infinite self-avoiding paths connecting the root and $\\infty$. We define the metric between any two infinite paths $\\xi, \\eta \\in  \\partial \\Tcal$ with the last common edge $e$ to be equal to $d(\\xi, \\eta) = 1/|e|$, and $d(\\xi, \\eta) = 1$ if they have no common edge. \nWe notice that ${\\rm br}_r(\\Tcal)$ and $\\gr_p(\\Tcal)$ are respectively equal to the Hausdorff dimension and the upper Minkowski dimension of $\\partial \\Tcal$ corresponding to the above-mentioned metric $d$. We explain these geometrical parameters in more detail in Section \\ref{geo.sec}.  "
+      },
+      "lean": []
     },
     {
       "name": "Recurrence and transience",
@@ -421,6 +438,24 @@
           "kind": "theorem",
           "text": "theorem simpleRandomWalk_example {V : Type*} [Infinite V] [MeasurableSpace V] [DiscreteMeasurableSpace V]\n    (G : SimpleGraph V) [G.LocallyFinite] (isTree : G.IsTree) (ρ : V) :\n    IsRandomEnvironment G (Measure.dirac ()) (fun _ v _ ↦ 1 / (G.degree v : ℝ)) ∧\n    (∀ x, lowerPhi G ρ (Measure.dirac ()) (fun _ v _ ↦ 1 / (G.degree v : ℝ)) x = 0 ∧\n      upperPhi G ρ (Measure.dirac ()) (fun _ v _ ↦ 1 / (G.degree v : ℝ)) x = 0) ∧\n    ((branchingRuinNumber G ρ : EReal) > 1 → IsTransient G fun v _ ↦ 1 / (G.degree v : ℝ)) ∧\n    ((branchingRuinNumber G ρ : EReal) < 1 → IsRecurrent G fun v _ ↦ 1 / (G.degree v : ℝ)) :=",
           "elaborated": "87aadd5d5578614e5f2a7a85e9c3e1847c4e0eed8d6002e3d35ce36af54647a1"
+        }
+      ]
+    },
+    {
+      "name": "The remark after Corollary 1.2",
+      "paper": {
+        "file": "paper/main.tex",
+        "first_line": 196,
+        "last_line": 196,
+        "text": "Under \\eqref{assump.1}, the cumulant generating function of $\\log(A_e)$ converges to $0$ as $|e|\\to\\infty$ for every $x\\in\\R$ with $\\varphi(x)<\\infty$."
+      },
+      "lean": [
+        {
+          "file": "StatementCheck/Lemmas.lean",
+          "name": "log_moment_tendsto_zero",
+          "kind": "theorem",
+          "text": "theorem log_moment_tendsto_zero {V : Type*} (G : SimpleGraph V) (ρ : V)\n    {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω) (env : Ω → V → V → ℝ)\n    (φ : ℝ → EReal) (φ_proper : ∀ x, φ x ≠ ⊥)\n    (condition_5 : ∀ x, φ x < ⊤ → lowerPhi G ρ P env x = φ x ∧ upperPhi G ρ P env x = φ x)\n    (x : ℝ) (hx : φ x < ⊤) (ε : ℝ) (hε : 0 < ε) :\n    ∃ n₀ : ℕ, ∀ v, n₀ ≤ G.dist ρ v →\n      ((-ε : ℝ) : EReal) ≤ ENNReal.log (∫⁻ ω, ENNReal.ofReal (ratio G ρ (env ω) v ^ x) ∂P) ∧\n        ENNReal.log (∫⁻ ω, ENNReal.ofReal (ratio G ρ (env ω) v ^ x) ∂P) ≤ (ε : EReal) :=",
+          "elaborated": "bd18726e4691240508664a9d96b13265f0e622af172a6632eb5ca7fae7f41c78"
         }
       ]
     },

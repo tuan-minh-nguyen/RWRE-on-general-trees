@@ -334,8 +334,8 @@ def IsQuasiIndependent : Prop :=
       K * Q.real {ω | x ∈ cluster G ρ (O ω)} * Q.real {ω | y ∈ cluster G ρ (O ω)}
 
 /-- The conductance `ĉ(e) = Q(v ∈ 𝒦_ρ) / Q(e is closed ∣ v⁻¹ ∈ 𝒦_ρ)` adapted to the percolation, for the edge
-`e = {v⁻¹, v}`, with values in `[0, ∞]`. It is infinite if the edge is open almost surely whenever `v⁻¹` is in the
-cluster, and it is zero if `v` is almost surely not in the cluster. -/
+`e = {v⁻¹, v}`, with values in `[0, ∞]`. We have `ĉ(e) = 0` if and only if `v` is almost surely not in the cluster.
+Otherwise `ĉ(e) = ∞` if and only if, almost surely, the edge is open whenever `v⁻¹` is in the cluster. -/
 noncomputable def adaptedConductance (v : V) : ℝ≥0∞ :=
   Q {ω | v ∈ cluster G ρ (O ω)} /
     ProbabilityTheory.cond Q {ω | parent G ρ v ∈ cluster G ρ (O ω)} {ω | edge G ρ v ∉ O ω}

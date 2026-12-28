@@ -51,7 +51,7 @@ These facts are used in the manuscript without a proof.
 | --- | --- |
 | The metric on $\partial\mathcal T$ | [`RootedTree.Ray.dist_def`](../RWRETrees/Appendix/BoundaryMetric.lean), [`RootedTree.Ray.dist_le_max'`](../RWRETrees/Appendix/BoundaryMetric.lean) |
 | $\pi$ separates the root from infinity if and only if the sets $U_e$ with $e\in\pi$ cover $\partial\mathcal T$ | [`RootedTree.separates_iff_cover`](../RWRETrees/Appendix/Hausdorff.lean) |
-| (12), and $\dim_{\mathcal H}(\partial\mathcal T)=\mathrm{br_r}(\mathcal T)$ | [`RootedTree.hausdorffMeasure_eq_zero`](../RWRETrees/Appendix/Hausdorff.lean), [`RootedTree.minCut_le_hausdorffMeasure`](../RWRETrees/Appendix/Hausdorff.lean), [`RootedTree.dimH_eq_brr`](../RWRETrees/Appendix/Hausdorff.lean) |
+| The comparison of $\mathcal H_\lambda(\partial\mathcal T)$ with the sums over cutsets, as in (12), and $\dim_{\mathcal H}(\partial\mathcal T)=\mathrm{br_r}(\mathcal T)$ | [`RootedTree.hausdorffMeasure_eq_zero`](../RWRETrees/Appendix/Hausdorff.lean), [`RootedTree.minCut_le_hausdorffMeasure`](../RWRETrees/Appendix/Hausdorff.lean), [`RootedTree.dimH_eq_brr`](../RWRETrees/Appendix/Hausdorff.lean) |
 | The measure $\mu_\theta$ on $\partial\mathcal T$ with $\mu_\theta(U_e)=\theta(e)$ | [`RootedTree.exists_boundaryMeasure`](../RWRETrees/Tree/BoundaryMeasure.lean) |
 | (13) and (14), and **[Proposition 2.3](../paper/main.tex#L433)** | [`RootedTree.Flow.inv_le_energy`](../RWRETrees/Tree/BoundaryMeasure.lean), [`RootedTree.Flow.le_energy`](../RWRETrees/Tree/BoundaryMeasure.lean) |
 | (16), by Fubini's theorem | [`RootedTree.Flow.lintegral_tsum_through`](../RWRETrees/Tree/BoundaryMeasure.lean) |
