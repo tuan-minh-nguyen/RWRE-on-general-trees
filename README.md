@@ -1,1 +1,1 @@
-# RWRE-on-general-trees
+# Non-homogeneous random processes on trees with polynomial growth
