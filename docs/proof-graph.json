@@ -1,0 +1,1326 @@
+{
+  "nodes": {
+    "thm:main": {
+      "kind": "theorem",
+      "section": "1",
+      "name": "Theorem 1.1",
+      "lines": [
+        173,
+        179
+      ],
+      "proofs": [
+        [
+          856,
+          879
+        ],
+        [
+          914,
+          956
+        ]
+      ],
+      "refs": [
+        "brr2",
+        "def.A",
+        "conductance",
+        "f.def",
+        "lem.Lyapunov",
+        "energy.bound",
+        "quasi.subtree",
+        "kappa.lem",
+        "eq:kappa",
+        "kappa.order",
+        "eq:branch",
+        "eq:psi.edge",
+        "kappa.bound2",
+        "lem:block.lower",
+        "eta.inq",
+        "eq:open.cut"
+      ]
+    },
+    "cor:main": {
+      "kind": "corollary",
+      "section": "1",
+      "name": "Corollary 1.2",
+      "lines": [
+        181,
+        191
+      ],
+      "proofs": [
+        [
+          958,
+          960
+        ]
+      ],
+      "refs": [
+        "thm:main",
+        "assump.1"
+      ]
+    },
+    "assum": {
+      "kind": "assumption",
+      "section": "1",
+      "name": "Assumption 1.3",
+      "lines": [
+        208,
+        221
+      ]
+    },
+    "thm.1": {
+      "kind": "theorem",
+      "section": "1",
+      "name": "Theorem 1.4",
+      "lines": [
+        225,
+        243
+      ],
+      "proofs": [
+        [
+          1197,
+          1220
+        ],
+        [
+          1222,
+          1233
+        ],
+        [
+          1235,
+          1258
+        ]
+      ],
+      "refs": [
+        "grr.def",
+        "rwc",
+        "f.def",
+        "lem.Lyapunov",
+        "ener.mtd",
+        "brr.def2",
+        "strong.trans",
+        "lem.conduct",
+        "hitting.lem",
+        "h.sum.bound",
+        "abscissa"
+      ]
+    },
+    "thm.ERRW": {
+      "kind": "theorem",
+      "section": "1",
+      "name": "Theorem 1.5",
+      "lines": [
+        261,
+        272
+      ],
+      "proofs": [
+        [
+          1282,
+          1346
+        ]
+      ],
+      "refs": [
+        "def.A",
+        "cor:main",
+        "assump.1",
+        "ERRW.lem",
+        "en.Dir"
+      ]
+    },
+    "thm.VJRP": {
+      "kind": "theorem",
+      "section": "1",
+      "name": "Theorem 1.6",
+      "lines": [
+        280,
+        285
+      ],
+      "proofs": [
+        [
+          1393,
+          1456
+        ]
+      ],
+      "refs": [
+        "def.A",
+        "cor:main",
+        "assump.1",
+        "conductance",
+        "f.def",
+        "lem.Lyapunov",
+        "moment.IG",
+        "lem.IG",
+        "VRJP.conductance",
+        "VRJP.ell",
+        "VRJP.comparison",
+        "VRJP.ratios",
+        "VRJP.moment"
+      ]
+    },
+    "rwc": {
+      "kind": "proposition",
+      "section": "2",
+      "name": "Proposition 2.1",
+      "lines": [
+        337,
+        340
+      ],
+      "proofs": [],
+      "refs": []
+    },
+    "lem.Lyapunov": {
+      "kind": "proposition",
+      "section": "2",
+      "name": "Proposition 2.2",
+      "lines": [
+        367,
+        369
+      ],
+      "proofs": [
+        [
+          371,
+          394
+        ]
+      ],
+      "refs": [
+        "conductance",
+        "harmonic"
+      ]
+    },
+    "energy.bound": {
+      "kind": "proposition",
+      "section": "2",
+      "name": "Proposition 2.3",
+      "lines": [
+        433,
+        437
+      ],
+      "proofs": [
+        [
+          438,
+          462
+        ]
+      ],
+      "refs": [
+        "Ener.tail",
+        "WN.bound"
+      ]
+    },
+    "ener.mtd": {
+      "kind": "proposition",
+      "section": "2",
+      "name": "Proposition 2.4",
+      "lines": [
+        465,
+        471
+      ],
+      "proofs": [
+        [
+          473,
+          488
+        ]
+      ],
+      "refs": [
+        "energy.bound",
+        "eng.inq",
+        "eng.inq2"
+      ]
+    },
+    "brr.def2": {
+      "kind": "proposition",
+      "section": "2",
+      "name": "Proposition 2.5",
+      "lines": [
+        493,
+        498
+      ],
+      "proofs": [
+        [
+          500,
+          506
+        ]
+      ],
+      "refs": [
+        "brr2"
+      ]
+    },
+    "h.trans": {
+      "kind": "proposition",
+      "section": "2",
+      "name": "Proposition 2.6",
+      "lines": [
+        529,
+        532
+      ],
+      "proofs": [],
+      "refs": []
+    },
+    "strong.trans": {
+      "kind": "proposition",
+      "section": "2",
+      "name": "Proposition 2.7",
+      "lines": [
+        536,
+        540
+      ],
+      "proofs": [
+        [
+          542,
+          550
+        ]
+      ],
+      "refs": [
+        "h.trans"
+      ]
+    },
+    "lem:qp": {
+      "kind": "lemma",
+      "section": "3",
+      "name": "Lemma 3.1",
+      "lines": [
+        569,
+        571
+      ],
+      "proofs": [],
+      "refs": []
+    },
+    "quasi.subtree": {
+      "kind": "proposition",
+      "section": "3",
+      "name": "Proposition 3.2",
+      "lines": [
+        577,
+        589
+      ],
+      "proofs": [
+        [
+          590,
+          628
+        ]
+      ],
+      "refs": [
+        "lem.Lyapunov",
+        "eq:quasi",
+        "lem:qp",
+        "subtree"
+      ]
+    },
+    "thm:Wn": {
+      "kind": "proposition",
+      "section": "4",
+      "name": "Proposition 4.1",
+      "lines": [
+        646,
+        652
+      ],
+      "proofs": [
+        [
+          654,
+          663
+        ]
+      ],
+      "refs": [
+        "eq:Wn"
+      ]
+    },
+    "thm:Wn.lower": {
+      "kind": "proposition",
+      "section": "4",
+      "name": "Proposition 4.2",
+      "lines": [
+        665,
+        675
+      ],
+      "proofs": [
+        [
+          677,
+          695
+        ]
+      ],
+      "refs": [
+        "eq:mgf",
+        "func.LDP_rate"
+      ]
+    },
+    "thm:path.laplace": {
+      "kind": "theorem",
+      "section": "4",
+      "name": "Theorem 4.3",
+      "lines": [
+        702,
+        712
+      ],
+      "proofs": [
+        [
+          714,
+          784
+        ]
+      ],
+      "refs": [
+        "eq:Wn",
+        "thm:Wn.lower",
+        "func.LDP_rate",
+        "eq:psi.dual",
+        "eq:path.moments",
+        "eq:path.laplace",
+        "eq:path.cost",
+        "eq:path.variance",
+        "eq:path.integral"
+      ]
+    },
+    "kappa.lem": {
+      "kind": "proposition",
+      "section": "4",
+      "name": "Proposition 4.4",
+      "lines": [
+        786,
+        797
+      ],
+      "proofs": [
+        [
+          799,
+          818
+        ]
+      ],
+      "refs": [
+        "eq:Wn",
+        "thm:Wn",
+        "func.LDP_upper",
+        "eq:kappa",
+        "kappa.order"
+      ]
+    },
+    "eq:branch": {
+      "kind": "lemma",
+      "section": "4",
+      "name": "Lemma 4.5",
+      "lines": [
+        830,
+        833
+      ],
+      "proofs": [
+        [
+          834,
+          848
+        ]
+      ],
+      "refs": []
+    },
+    "lem:block.lower": {
+      "kind": "lemma",
+      "section": "4",
+      "name": "Lemma 4.6",
+      "lines": [
+        889,
+        894
+      ],
+      "proofs": [
+        [
+          896,
+          912
+        ]
+      ],
+      "refs": [
+        "def.A",
+        "conductance",
+        "eq:mgf",
+        "eq:Wn",
+        "eq:psi.dual",
+        "thm:path.laplace",
+        "eq:path.moments",
+        "eq:psi.edge",
+        "eq:q.def.trans",
+        "eq:block.lowerbound",
+        "eq:W.sigma"
+      ]
+    },
+    "lem.conduct": {
+      "kind": "proposition",
+      "section": "5",
+      "name": "Proposition 5.1",
+      "lines": [
+        982,
+        986
+      ],
+      "proofs": [
+        [
+          988,
+          1026
+        ]
+      ],
+      "refs": [
+        "grr.def",
+        "assum",
+        "conductance",
+        "moment",
+        "exp.sum1",
+        "con.ineq",
+        "conduct.eq1",
+        "conduct.eq2",
+        "conduct.eq3",
+        "abscissa"
+      ]
+    },
+    "hitting.lem": {
+      "kind": "lemma",
+      "section": "5",
+      "name": "Lemma 5.2",
+      "lines": [
+        1032,
+        1037
+      ],
+      "proofs": [
+        [
+          1039,
+          1195
+        ]
+      ],
+      "refs": [
+        "brr2",
+        "grr.def",
+        "def.A",
+        "assum",
+        "growth.infinite",
+        "depth.infinite",
+        "exp.sum1",
+        "hit.prob",
+        "comparison.resistance",
+        "comparison.growth",
+        "comparison.moments",
+        "moment.sum",
+        "hit.difference",
+        "hit.ancestor",
+        "hit.telescoping",
+        "hit.path",
+        "hit.child",
+        "hit.recursion",
+        "comparison.limit",
+        "abscissa",
+        "zetasum"
+      ]
+    },
+    "ERRW.lem": {
+      "kind": "lemma",
+      "section": "6",
+      "name": "Lemma 6.1",
+      "lines": [
+        1262,
+        1268
+      ],
+      "proofs": [
+        [
+          1269,
+          1279
+        ]
+      ],
+      "refs": [
+        "ERRW.law",
+        "en.Dir"
+      ]
+    },
+    "VRJP.nonexplosion": {
+      "kind": "lemma",
+      "section": "7",
+      "name": "Lemma 7.1",
+      "lines": [
+        1353,
+        1357
+      ],
+      "proofs": [
+        [
+          1359,
+          1375
+        ]
+      ],
+      "refs": [
+        "def:br"
+      ]
+    },
+    "lem.IG": {
+      "kind": "lemma",
+      "section": "7",
+      "name": "Lemma 7.2",
+      "lines": [
+        1390,
+        1392
+      ],
+      "proofs": [],
+      "refs": []
+    },
+    "abscissa": {
+      "kind": "lemma",
+      "section": "A",
+      "name": "Lemma A.1",
+      "lines": [
+        1468,
+        1471
+      ],
+      "proofs": [],
+      "refs": []
+    },
+    "Mink.dim": {
+      "kind": "proposition",
+      "section": "B",
+      "name": "Proposition B.1",
+      "lines": [
+        1478,
+        1483
+      ],
+      "proofs": [
+        [
+          1485,
+          1525
+        ]
+      ],
+      "refs": []
+    },
+    "br.ineq": {
+      "kind": "lemma",
+      "section": "B",
+      "name": "Lemma B.2",
+      "lines": [
+        1527,
+        1529
+      ],
+      "proofs": [
+        [
+          1532,
+          1544
+        ]
+      ],
+      "refs": []
+    },
+    "zetasum": {
+      "kind": "lemma",
+      "section": "C",
+      "name": "Lemma C.1",
+      "lines": [
+        1549,
+        1552
+      ],
+      "proofs": [
+        [
+          1554,
+          1561
+        ]
+      ],
+      "refs": []
+    },
+    "def:1": {
+      "kind": "definition",
+      "section": "2",
+      "name": "Definition 1",
+      "lines": [
+        343,
+        351
+      ]
+    },
+    "eq:quasi": {
+      "kind": "equation",
+      "section": "3",
+      "name": "(19)",
+      "lines": [
+        560,
+        560
+      ],
+      "stated_in": null,
+      "proved_in": null
+    },
+    "brr2": {
+      "kind": "equation",
+      "section": "1",
+      "name": "(1)",
+      "lines": [
+        115,
+        115
+      ],
+      "stated_in": null,
+      "proved_in": null
+    },
+    "def:br": {
+      "kind": "equation",
+      "section": "1",
+      "name": "(2)",
+      "lines": [
+        120,
+        120
+      ],
+      "stated_in": null,
+      "proved_in": null
+    },
+    "grr.def": {
+      "kind": "equation",
+      "section": "1",
+      "name": "(3)",
+      "lines": [
+        130,
+        130
+      ],
+      "stated_in": null,
+      "proved_in": null
+    },
+    "def.A": {
+      "kind": "equation",
+      "section": "1",
+      "name": "(4)",
+      "lines": [
+        155,
+        155
+      ],
+      "stated_in": null,
+      "proved_in": null
+    },
+    "assump.1": {
+      "kind": "equation",
+      "section": "1",
+      "name": "(5)",
+      "lines": [
+        186,
+        186
+      ],
+      "stated_in": "cor:main",
+      "proved_in": null
+    },
+    "growth.infinite": {
+      "kind": "equation",
+      "section": "1",
+      "name": "(6)",
+      "lines": [
+        232,
+        232
+      ],
+      "stated_in": "thm.1",
+      "proved_in": null
+    },
+    "depth.infinite": {
+      "kind": "equation",
+      "section": "1",
+      "name": "(7)",
+      "lines": [
+        235,
+        235
+      ],
+      "stated_in": "thm.1",
+      "proved_in": null
+    },
+    "ERRW.law": {
+      "kind": "equation",
+      "section": "1",
+      "name": "(8)",
+      "lines": [
+        254,
+        254
+      ],
+      "stated_in": null,
+      "proved_in": null
+    },
+    "conductance": {
+      "kind": "equation",
+      "section": "2",
+      "name": "(9)",
+      "lines": [
+        331,
+        331
+      ],
+      "stated_in": null,
+      "proved_in": null
+    },
+    "f.def": {
+      "kind": "equation",
+      "section": "2",
+      "name": "(10)",
+      "lines": [
+        359,
+        359
+      ],
+      "stated_in": null,
+      "proved_in": null
+    },
+    "harmonic": {
+      "kind": "equation",
+      "section": "2",
+      "name": "(11)",
+      "lines": [
+        374,
+        374
+      ],
+      "stated_in": null,
+      "proved_in": "lem.Lyapunov"
+    },
+    "H.delta": {
+      "kind": "equation",
+      "section": "2",
+      "name": "(12)",
+      "lines": [
+        416,
+        416
+      ],
+      "stated_in": null,
+      "proved_in": null
+    },
+    "Ener.tail": {
+      "kind": "equation",
+      "section": "2",
+      "name": "(13)",
+      "lines": [
+        447,
+        447
+      ],
+      "stated_in": null,
+      "proved_in": "energy.bound"
+    },
+    "WN.bound": {
+      "kind": "equation",
+      "section": "2",
+      "name": "(14)",
+      "lines": [
+        458,
+        458
+      ],
+      "stated_in": null,
+      "proved_in": "energy.bound"
+    },
+    "eng.inq": {
+      "kind": "equation",
+      "section": "2",
+      "name": "(16)",
+      "lines": [
+        480,
+        480
+      ],
+      "stated_in": null,
+      "proved_in": "ener.mtd"
+    },
+    "eng.inq2": {
+      "kind": "equation",
+      "section": "2",
+      "name": "(17)",
+      "lines": [
+        483,
+        483
+      ],
+      "stated_in": null,
+      "proved_in": "ener.mtd"
+    },
+    "omega.trans": {
+      "kind": "equation",
+      "section": "2",
+      "name": "(18)",
+      "lines": [
+        518,
+        518
+      ],
+      "stated_in": null,
+      "proved_in": null
+    },
+    "subtree": {
+      "kind": "equation",
+      "section": "3",
+      "name": "(20)",
+      "lines": [
+        623,
+        623
+      ],
+      "stated_in": null,
+      "proved_in": "quasi.subtree"
+    },
+    "eq:mgf": {
+      "kind": "equation",
+      "section": "4",
+      "name": "(21)",
+      "lines": [
+        637,
+        637
+      ],
+      "stated_in": null,
+      "proved_in": null
+    },
+    "eq:Wn": {
+      "kind": "equation",
+      "section": "4",
+      "name": "(22)",
+      "lines": [
+        641,
+        641
+      ],
+      "stated_in": null,
+      "proved_in": null
+    },
+    "func.LDP_upper": {
+      "kind": "equation",
+      "section": "4",
+      "name": "(23)",
+      "lines": [
+        648,
+        648
+      ],
+      "stated_in": "thm:Wn",
+      "proved_in": null
+    },
+    "func.LDP_rate": {
+      "kind": "equation",
+      "section": "4",
+      "name": "(24)",
+      "lines": [
+        671,
+        671
+      ],
+      "stated_in": "thm:Wn.lower",
+      "proved_in": null
+    },
+    "eq:psi.dual": {
+      "kind": "equation",
+      "section": "4",
+      "name": "(25)",
+      "lines": [
+        698,
+        698
+      ],
+      "stated_in": null,
+      "proved_in": null
+    },
+    "eq:path.moments": {
+      "kind": "equation",
+      "section": "4",
+      "name": "(26)",
+      "lines": [
+        704,
+        704
+      ],
+      "stated_in": "thm:path.laplace",
+      "proved_in": null
+    },
+    "eq:path.laplace": {
+      "kind": "equation",
+      "section": "4",
+      "name": "(27)",
+      "lines": [
+        708,
+        708
+      ],
+      "stated_in": "thm:path.laplace",
+      "proved_in": null
+    },
+    "eq:path.cost": {
+      "kind": "equation",
+      "section": "4",
+      "name": "(28)",
+      "lines": [
+        720,
+        720
+      ],
+      "stated_in": null,
+      "proved_in": "thm:path.laplace"
+    },
+    "eq:path.variance": {
+      "kind": "equation",
+      "section": "4",
+      "name": "(29)",
+      "lines": [
+        734,
+        734
+      ],
+      "stated_in": null,
+      "proved_in": "thm:path.laplace"
+    },
+    "eq:path.integral": {
+      "kind": "equation",
+      "section": "4",
+      "name": "(30)",
+      "lines": [
+        747,
+        747
+      ],
+      "stated_in": null,
+      "proved_in": "thm:path.laplace"
+    },
+    "eq:kappa": {
+      "kind": "equation",
+      "section": "4",
+      "name": "(31)",
+      "lines": [
+        788,
+        788
+      ],
+      "stated_in": "kappa.lem",
+      "proved_in": null
+    },
+    "kappa.order": {
+      "kind": "equation",
+      "section": "4",
+      "name": "(32)",
+      "lines": [
+        794,
+        794
+      ],
+      "stated_in": "kappa.lem",
+      "proved_in": null
+    },
+    "eq:psi.edge": {
+      "kind": "equation",
+      "section": "4",
+      "name": "(33)",
+      "lines": [
+        852,
+        852
+      ],
+      "stated_in": null,
+      "proved_in": null
+    },
+    "kappa.bound2": {
+      "kind": "equation",
+      "section": "4",
+      "name": "(34)",
+      "lines": [
+        871,
+        871
+      ],
+      "stated_in": null,
+      "proved_in": "thm:main"
+    },
+    "eq:q.def.trans": {
+      "kind": "equation",
+      "section": "4",
+      "name": "(35)",
+      "lines": [
+        883,
+        883
+      ],
+      "stated_in": null,
+      "proved_in": null
+    },
+    "eq:block.lowerbound": {
+      "kind": "equation",
+      "section": "4",
+      "name": "(36)",
+      "lines": [
+        891,
+        891
+      ],
+      "stated_in": "lem:block.lower",
+      "proved_in": null
+    },
+    "eq:W.sigma": {
+      "kind": "equation",
+      "section": "4",
+      "name": "(37)",
+      "lines": [
+        905,
+        905
+      ],
+      "stated_in": null,
+      "proved_in": "lem:block.lower"
+    },
+    "eta.inq": {
+      "kind": "equation",
+      "section": "4",
+      "name": "(38)",
+      "lines": [
+        916,
+        916
+      ],
+      "stated_in": null,
+      "proved_in": "thm:main"
+    },
+    "eq:open.cut": {
+      "kind": "equation",
+      "section": "4",
+      "name": "(39)",
+      "lines": [
+        934,
+        934
+      ],
+      "stated_in": null,
+      "proved_in": "thm:main"
+    },
+    "moment": {
+      "kind": "equation",
+      "section": "5",
+      "name": "(40)",
+      "lines": [
+        966,
+        966
+      ],
+      "stated_in": null,
+      "proved_in": null
+    },
+    "exp.sum1": {
+      "kind": "equation",
+      "section": "5",
+      "name": "(41)",
+      "lines": [
+        977,
+        977
+      ],
+      "stated_in": null,
+      "proved_in": null
+    },
+    "con.ineq": {
+      "kind": "equation",
+      "section": "5",
+      "name": "(42)",
+      "lines": [
+        994,
+        994
+      ],
+      "stated_in": null,
+      "proved_in": "lem.conduct"
+    },
+    "conduct.eq1": {
+      "kind": "equation",
+      "section": "5",
+      "name": "(43)",
+      "lines": [
+        1011,
+        1011
+      ],
+      "stated_in": null,
+      "proved_in": "lem.conduct"
+    },
+    "conduct.eq2": {
+      "kind": "equation",
+      "section": "5",
+      "name": "(44)",
+      "lines": [
+        1015,
+        1015
+      ],
+      "stated_in": null,
+      "proved_in": "lem.conduct"
+    },
+    "conduct.eq3": {
+      "kind": "equation",
+      "section": "5",
+      "name": "(45)",
+      "lines": [
+        1020,
+        1020
+      ],
+      "stated_in": null,
+      "proved_in": "lem.conduct"
+    },
+    "hit.prob": {
+      "kind": "equation",
+      "section": "5",
+      "name": "(46)",
+      "lines": [
+        1034,
+        1034
+      ],
+      "stated_in": "hitting.lem",
+      "proved_in": null
+    },
+    "comparison.resistance": {
+      "kind": "equation",
+      "section": "5",
+      "name": "(47)",
+      "lines": [
+        1054,
+        1054
+      ],
+      "stated_in": null,
+      "proved_in": "hitting.lem"
+    },
+    "comparison.growth": {
+      "kind": "equation",
+      "section": "5",
+      "name": "(48)",
+      "lines": [
+        1067,
+        1067
+      ],
+      "stated_in": null,
+      "proved_in": "hitting.lem"
+    },
+    "comparison.moments": {
+      "kind": "equation",
+      "section": "5",
+      "name": "(49)",
+      "lines": [
+        1074,
+        1074
+      ],
+      "stated_in": null,
+      "proved_in": "hitting.lem"
+    },
+    "moment.sum": {
+      "kind": "equation",
+      "section": "5",
+      "name": "(50)",
+      "lines": [
+        1081,
+        1081
+      ],
+      "stated_in": null,
+      "proved_in": "hitting.lem"
+    },
+    "hit.difference": {
+      "kind": "equation",
+      "section": "5",
+      "name": "(51)",
+      "lines": [
+        1091,
+        1091
+      ],
+      "stated_in": null,
+      "proved_in": "hitting.lem"
+    },
+    "hit.ancestor": {
+      "kind": "equation",
+      "section": "5",
+      "name": "(52)",
+      "lines": [
+        1096,
+        1096
+      ],
+      "stated_in": null,
+      "proved_in": "hitting.lem"
+    },
+    "hit.telescoping": {
+      "kind": "equation",
+      "section": "5",
+      "name": "(53)",
+      "lines": [
+        1106,
+        1106
+      ],
+      "stated_in": null,
+      "proved_in": "hitting.lem"
+    },
+    "hit.path": {
+      "kind": "equation",
+      "section": "5",
+      "name": "(54)",
+      "lines": [
+        1112,
+        1112
+      ],
+      "stated_in": null,
+      "proved_in": "hitting.lem"
+    },
+    "hit.child": {
+      "kind": "equation",
+      "section": "5",
+      "name": "(55)",
+      "lines": [
+        1119,
+        1119
+      ],
+      "stated_in": null,
+      "proved_in": "hitting.lem"
+    },
+    "hit.recursion": {
+      "kind": "equation",
+      "section": "5",
+      "name": "(56)",
+      "lines": [
+        1137,
+        1137
+      ],
+      "stated_in": null,
+      "proved_in": "hitting.lem"
+    },
+    "comparison.limit": {
+      "kind": "equation",
+      "section": "5",
+      "name": "(57)",
+      "lines": [
+        1169,
+        1169
+      ],
+      "stated_in": null,
+      "proved_in": "hitting.lem"
+    },
+    "h.sum.bound": {
+      "kind": "equation",
+      "section": "5",
+      "name": "(58)",
+      "lines": [
+        1247,
+        1247
+      ],
+      "stated_in": null,
+      "proved_in": "thm.1"
+    },
+    "en.Dir": {
+      "kind": "equation",
+      "section": "6",
+      "name": "(59)",
+      "lines": [
+        1264,
+        1264
+      ],
+      "stated_in": "ERRW.lem",
+      "proved_in": null
+    },
+    "moment.IG": {
+      "kind": "equation",
+      "section": "7",
+      "name": "(60)",
+      "lines": [
+        1385,
+        1385
+      ],
+      "stated_in": null,
+      "proved_in": null
+    },
+    "VRJP.conductance": {
+      "kind": "equation",
+      "section": "7",
+      "name": "(61)",
+      "lines": [
+        1397,
+        1397
+      ],
+      "stated_in": null,
+      "proved_in": "thm.VJRP"
+    },
+    "VRJP.ell": {
+      "kind": "equation",
+      "section": "7",
+      "name": "(62)",
+      "lines": [
+        1401,
+        1401
+      ],
+      "stated_in": null,
+      "proved_in": "thm.VJRP"
+    },
+    "VRJP.comparison": {
+      "kind": "equation",
+      "section": "7",
+      "name": "(63)",
+      "lines": [
+        1408,
+        1408
+      ],
+      "stated_in": null,
+      "proved_in": "thm.VJRP"
+    },
+    "VRJP.ratios": {
+      "kind": "equation",
+      "section": "7",
+      "name": "(64)",
+      "lines": [
+        1412,
+        1412
+      ],
+      "stated_in": null,
+      "proved_in": "thm.VJRP"
+    },
+    "VRJP.moment": {
+      "kind": "equation",
+      "section": "7",
+      "name": "(65)",
+      "lines": [
+        1424,
+        1424
+      ],
+      "stated_in": null,
+      "proved_in": "thm.VJRP"
+    }
+  },
+  "equations": 65,
+  "unresolved": [],
+  "never_cited": [
+    "def:1",
+    "H.delta",
+    "omega.trans"
+  ]
+}
