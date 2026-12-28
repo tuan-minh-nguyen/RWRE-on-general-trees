@@ -1,0 +1,1546 @@
+{
+  "versions": {
+    "lean": "leanprover/lean4:v4.33.1",
+    "mathlib": "0df444a360eaa60ab8c11dca51a86af692955474",
+    "plausible": "b7eb3304aeae834b12dda98993a37f6a41f6f0bb",
+    "LeanSearchClient": "5f4d51b81cbd3f6b32b156bfad9056621a040404",
+    "importGraph": "16f02aa7642864af59f1ff0e384a015994db9118",
+    "proofwidgets": "4be2e3d5087eeb272cf5a8853b8f9dd025ef5957",
+    "aesop": "3448c0bcc5ce01b2d1546e483ec3620e32df3d0e",
+    "Qq": "92c15be17b7caf78c2ad767ec40f89052d908d81",
+    "batteries": "4488d40d070b9700d4d5a6aa342f0d40c31b2a2d",
+    "Cli": "6130a47896ce867c6a4a55373441e59e565bad0f"
+  },
+  "context": {
+    "StatementCheck/Definitions.lean": "public import Mathlib\n@[expose] public section\nopen Filter MeasureTheory ProbabilityTheory\nopen scoped ENNReal Topology Nat\nnamespace StatementCheck\nsection Tree\nvariable {V : Type*} (G : SimpleGraph V) (ρ : V)\nend Tree\nsection Walk\nvariable {V : Type*} (G : SimpleGraph V) (ρ : V)\nvariable [MeasurableSpace V]\nopen scoped Classical in\nend Walk\nsection RandomEnvironment\nvariable {V : Type*} (G : SimpleGraph V) (ρ : V) {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω)\n  (env : Ω → V → V → ℝ)\nend RandomEnvironment\nsection Assumption\nvariable {V : Type*} (G : SimpleGraph V) (ρ : V) {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω)\n  (env : Ω → V → V → ℝ)\nend Assumption\nsection Flow\nvariable {V : Type*} (G : SimpleGraph V) (ρ : V)\nopen scoped Classical in\nend Flow\nsection Percolation\nvariable {V : Type*} (G : SimpleGraph V) (ρ : V) {Ω : Type*} [MeasurableSpace Ω] (Q : Measure Ω)\n  (O : Ω → Set (Sym2 V))\nend Percolation\nsection Sums\nvariable {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω) (Y : ℕ → Ω → ℝ)\nend Sums\nsection Power\nvariable {V : Type*} (G : SimpleGraph V) (ρ : V)\nend Power\nsection Reinforced\nvariable {V : Type*} (G : SimpleGraph V) (ρ : V) {Ω : Type*} [mΩ : MeasurableSpace Ω] (P : Measure Ω)\nopen scoped Classical in\nvariable [MeasurableSpace V]\nopen scoped Classical in\nopen scoped Classical in\nopen scoped Classical in\nopen scoped Classical in\nend Reinforced\nsection Boundary\nvariable {V : Type*} (G : SimpleGraph V) (ρ : V)\nend Boundary\nend StatementCheck",
+    "StatementCheck/Theorems.lean": "public import StatementCheck.Drift\npublic import StatementCheck.Reinforced\npublic section\nopen Filter MeasureTheory ProbabilityTheory\nopen scoped ENNReal Topology\nnamespace StatementCheck\nend StatementCheck",
+    "StatementCheck/Lemmas.lean": "public import StatementCheck.Boundary\npublic import StatementCheck.Drift\npublic import StatementCheck.Flows\npublic import StatementCheck.Reinforced\npublic import StatementCheck.Sums\npublic section\nopen Filter MeasureTheory ProbabilityTheory\nopen scoped ENNReal Topology\nnamespace StatementCheck\nopen scoped Classical in\nopen scoped Classical in\nend StatementCheck",
+    "StatementCheck/Examples.lean": "public import StatementCheck.Gaussian\npublic import StatementCheck.HalfLine\npublic import StatementCheck.Reinforced\npublic section\nopen Filter MeasureTheory ProbabilityTheory\nopen scoped ENNReal NNReal Topology Nat\nnamespace StatementCheck\nuniverse u\nopen scoped Classical in\nopen scoped Classical in\nend StatementCheck"
+  },
+  "statements": [
+    {
+      "name": "The tree, the parent and the distance to the root",
+      "paper": {
+        "file": "paper/main.tex",
+        "first_line": 99,
+        "last_line": 100,
+        "text": "Let $\\Tcal=(V,E)$ be an infinite locally finite undirected tree with root $\\rho$. For each vertex $v\\in V\\setminus\\{\\rho\\}$ denote by $v^{-1}$ the parent of $v$, and let $|v|$ be the distance of $v$ from $\\rho$, i.e. the number of edges on the unique shortest path connecting $v$ to $\\rho$. For each edge $e=\\{v^{-1},v\\}\\in E$, also let $|e|=|v|$ be the distance of edge $e$ to the root. \nLet $\\Ncal_v$ be the set of neighbours of $v$ and let $\\deg(v)$ stand for the degree of $v$. "
+      },
+      "lean": [
+        {
+          "file": "StatementCheck/Definitions.lean",
+          "name": "IsParent",
+          "kind": "def",
+          "text": "def IsParent (u v : V) : Prop := G.Adj u v ∧ G.dist ρ v = G.dist ρ u + 1",
+          "elaborated": "678a6f4eb1fd9cfa1eaca0cb3f7ef0c85f9c8795430b06c3ef6ee0165357d171"
+        },
+        {
+          "file": "StatementCheck/Definitions.lean",
+          "name": "parent",
+          "kind": "def",
+          "text": "noncomputable def parent (v : V) : V := @Classical.epsilon V ⟨v⟩ fun u ↦ IsParent G ρ u v",
+          "elaborated": "b74fab4673214cbf41dc193004606ca2d1a4e38e6d1c1d50952f4c3a9999ba31"
+        },
+        {
+          "file": "StatementCheck/Definitions.lean",
+          "name": "edge",
+          "kind": "def",
+          "text": "noncomputable def edge (v : V) : Sym2 V := s(parent G ρ v, v)",
+          "elaborated": "18c0c1b2c063bbf322a399f1db8833b2b140e928792dae990422608eb070ffce"
+        },
+        {
+          "file": "StatementCheck/Definitions.lean",
+          "name": "edgeDist",
+          "kind": "def",
+          "text": "noncomputable def edgeDist (e : Sym2 V) : ℕ :=\n  e.lift ⟨fun u v ↦ max (G.dist ρ u) (G.dist ρ v), fun _ _ ↦ max_comm _ _⟩",
+          "elaborated": "ec755c581fc77543169e5727add58ab4c0b44457267ed6beb9e788f7094cd9b2"
+        }
+      ]
+    },
+    {
+      "name": "Environments and random environments",
+      "paper": {
+        "file": "paper/main.tex",
+        "first_line": 102,
+        "last_line": 104,
+        "text": "For $n\\in\\N$, let $\\Delta_n=\\{ x=(x_1,x_2,\\cdots, x_n)\\in \\R^n :\\sum_{j=1}^n x_j=1 \\text{ and }  x_j\\ge0 \\text{ for all } 1\\le j\\le n \\}$ be the standard unit simplex in $\\R^n$. A collection $\\omega=(\\omega_v)_{v\\in V}$ with $\\omega_v=(\\omega_{v,u})_{u\\in \\mathcal{N}_v}\\in \\Delta_{\\deg(v)}$ is called an environment on $\\Tcal$. Let $\\Omega$ be the space of all environments on $\\Tcal$. \n \nA random environment is specified by choosing a probability measure $\\P$ together with a $\\sigma$-field $\\mathcal{F}$ on $\\Omega$. For each $v\\in V$ and $u\\in \\mathcal{N}_v$, $\\omega_{v,u}$ can be interpreted as the random variable defined on the probability space $(\\Omega, \\mathcal{F}, \\P)$ that maps each $\\omega\\in \\Omega$ to $\\omega_{v,u}\\in [0,1]$ and $\\omega_v$ is thus a random vector taking values in the simplex $\\Delta_{\\deg(v)} $. We assume throughout this paper that $(\\omega_v)_{v\\in V}$ are independent random vectors on $(\\Omega,\\mathcal{F},\\P)$ and $\\omega_{v,u}$ is positive $\\P$-almost surely for any $(u, v)\\in E$. "
+      },
+      "lean": [
+        {
+          "file": "StatementCheck/Definitions.lean",
+          "name": "IsEnvironment",
+          "kind": "structure",
+          "text": "structure IsEnvironment [G.LocallyFinite] (ω : V → V → ℝ) : Prop where\n  nonneg : ∀ v, ∀ u ∈ G.neighborFinset v, 0 ≤ ω v u\n  sum_eq_one : ∀ v, ∑ u ∈ G.neighborFinset v, ω v u = 1",
+          "elaborated": "cc4368209a602a18d2ba3fa88073a6b112046ce83564b33e7e2d656b1bd37185"
+        },
+        {
+          "file": "StatementCheck/Definitions.lean",
+          "name": "IsRandomEnvironment",
+          "kind": "structure",
+          "text": "structure IsRandomEnvironment [G.LocallyFinite] : Prop where\n  isEnvironment : ∀ x, IsEnvironment G (env x)\n  measurable : ∀ v, ∀ u ∈ G.neighborFinset v, Measurable fun x ↦ env x v u\n  indep : iIndepFun (fun v x (u : G.neighborFinset v) ↦ env x v u) P\n  pos : ∀ᵐ x ∂P, ∀ v, ∀ u ∈ G.neighborFinset v, 0 < env x v u",
+          "elaborated": "06322dd3ea38563c89f2844aa06065b1dd4277ffe482861e4361280682c7edd7"
+        }
+      ]
+    },
+    {
+      "name": "The quenched law and the annealed law",
+      "paper": {
+        "file": "paper/main.tex",
+        "first_line": 106,
+        "last_line": 110,
+        "text": "For each fixed environment $\\omega$ and fixed vertex $v_0\\in V$, the random walk in environment $\\omega$ starting from $v_0$ is the nearest-neighbour Markov chain $\\mathbf X= (X_n)_{n\\ge0}$ taking values in $V$ with transition law $P_{\\omega,v_0}$ given by $P_{\\omega,v_0}(X_0=v_0)=1$ and\n$$P_{\\omega,v_0}(X_{n+1}=v\\mid X_n=u)=\\mathbf{1}_{v\\in\\mathcal{N}_u}\\omega_{u,v}.$$\nWe call $P_{\\omega,v_0}$ the \\textbf{quenched law} of $\\mathbf X$. Let\n$$\\mathsf{P}_{v_0}(\\cdot)=\\int_{\\Omega}P_{\\omega,v_0}(\\cdot) \\text{d}\\P(\\omega)$$\nwhich defines a probability measure on the space of nearest neighbour trajectories on $\\Tcal$. We call $\\mathsf P_{v_0}$ the \\textbf{annealed law} of $\\mathbf X$. We denote by $\\E$, $E_{\\omega,v_0}$"
+      },
+      "lean": [
+        {
+          "file": "StatementCheck/Definitions.lean",
+          "name": "IsQuenchedLaw",
+          "kind": "structure",
+          "text": "structure IsQuenchedLaw (ω : V → V → ℝ) (v₀ : V) (Q : Measure (ℕ → V)) : Prop where\n  isProbabilityMeasure : IsProbabilityMeasure Q\n  start : Q {x | x 0 = v₀} = 1\n  step : ∀ (n : ℕ) (a : ℕ → V), Q {x | ∀ i ≤ n, x i = a i} ≠ 0 →\n    ProbabilityTheory.cond Q {x | ∀ i ≤ n, x i = a i} {x | x (n + 1) = a (n + 1)} =\n      ENNReal.ofReal (if G.Adj (a n) (a (n + 1)) then ω (a n) (a (n + 1)) else 0)",
+          "elaborated": "10e455228e6c3aac88b556bd9ba5ac90644946317b81d1177c14062bab49f04a"
+        },
+        {
+          "file": "StatementCheck/Definitions.lean",
+          "name": "quenchedLaw",
+          "kind": "def",
+          "text": "noncomputable def quenchedLaw (ω : V → V → ℝ) (v₀ : V) : Measure (ℕ → V) :=\n  Classical.epsilon (IsQuenchedLaw G ω v₀)",
+          "elaborated": "60bf3c79574f181c0f02862ff62cbad8af87b444de78824b035b45e9ebdf12a1"
+        }
+      ]
+    },
+    {
+      "name": "Cutsets",
+      "paper": {
+        "file": "paper/main.tex",
+        "first_line": 113,
+        "last_line": 113,
+        "text": "In order to characterise the growth of trees, it will be useful to introduce the notion of cutsets. A cutset in $\\Tcal$ is a minimal set $\\pi$ of edges that separates the root from infinity. That is, for any infinite self avoiding path $(v_i)_{i\\ge 0}$ with $v_0=\\rho$, there exists a unique $i$ such that $\\{v_i, v_{i+1}\\} \\in \\pi$. Denote $|\\pi| := \\min\\{|e|: e\\in\\pi \\}$. We say that $\\pi\\to\\infty$ when $|\\pi|\\to\\infty$. Let $\\Pi$ be the set of all cutsets in $\\Tcal$. "
+      },
+      "lean": [
+        {
+          "file": "StatementCheck/Definitions.lean",
+          "name": "IsRay",
+          "kind": "structure",
+          "text": "structure IsRay (ξ : ℕ → V) : Prop where\n  zero : ξ 0 = ρ\n  adj : ∀ i, G.Adj (ξ i) (ξ (i + 1))\n  injective : Function.Injective ξ",
+          "elaborated": "93e2d58d796804be942379c35fc7e1ff4ddd9ec4609f9e910bead84ac1d9f02f"
+        },
+        {
+          "file": "StatementCheck/Definitions.lean",
+          "name": "Separates",
+          "kind": "def",
+          "text": "def Separates (π : Set (Sym2 V)) : Prop := ∀ ξ, IsRay G ρ ξ → ∃ i, s(ξ i, ξ (i + 1)) ∈ π",
+          "elaborated": "2bedc646832279ab8d7d43cb5efde3ed3f7f0e3802c0fa2be8a1b68580c31784"
+        },
+        {
+          "file": "StatementCheck/Definitions.lean",
+          "name": "IsCutset",
+          "kind": "def",
+          "text": "def IsCutset (π : Set (Sym2 V)) : Prop := Minimal (Separates G ρ) π",
+          "elaborated": "2b0bb7afa3b3d68ab20344e140acc8985f6958d460a452decd77edbd894c9969"
+        },
+        {
+          "file": "StatementCheck/Definitions.lean",
+          "name": "cutsetInf",
+          "kind": "def",
+          "text": "noncomputable def cutsetInf (w : Sym2 V → ℝ≥0∞) : ℝ≥0∞ :=\n  ⨅ (π : Set (Sym2 V)) (_ : IsCutset G ρ π), ∑' e : π, w e",
+          "elaborated": "bb07801c0739bdd613e7714a2300ea1a18b4e153885a0623591313dc4259475c"
+        }
+      ]
+    },
+    {
+      "name": "The branching-ruin number (1)",
+      "paper": {
+        "file": "paper/main.tex",
+        "first_line": 114,
+        "last_line": 118,
+        "text": "A parameter we will use is a quantity to measure the polynomial growth of trees introduced in \\cite{CKS2020} as the \\textbf{branching-ruin number} of a tree.\n\\begin{equation}\\label{brr2}\n\\text{br}_r(\\Tcal):= \\sup\\left\\{\\lambda > 0: \\inf_{\\pi\\in \\Pi}\\sum_{e\\in\\pi}|e|^{-\\lambda} > 0\\right\\}.\n\\end{equation}\nWhere the infimum is taken over all cutsets that separate the root from infinity, i.e. leave the root as a vertex in a finite subtree."
+      },
+      "lean": [
+        {
+          "file": "StatementCheck/Definitions.lean",
+          "name": "branchingRuinNumber",
+          "kind": "def",
+          "text": "noncomputable def branchingRuinNumber : ℝ≥0∞ :=\n  ⨆ (lam : ℝ) (_ : 0 < lam)\n    (_ : 0 < cutsetInf G ρ fun e ↦ ENNReal.ofReal ((edgeDist G ρ e : ℝ) ^ (-lam))), ENNReal.ofReal lam",
+          "elaborated": "e572d365110bde6733a0cc957d04ecbf19ab7c5ed273522ada8dc731fd0d11ce"
+        }
+      ]
+    },
+    {
+      "name": "The branching number (2)",
+      "paper": {
+        "file": "paper/main.tex",
+        "first_line": 119,
+        "last_line": 122,
+        "text": "The branching-ruin number can be viewed as a polynomial analogue of the \\textbf{branching number} introduced by Lyons \\cite{Lyons1989, Lyons1990} to measure the exponential growth of trees, which is defined by\n\\begin{equation}\\label{def:br}\n\\operatorname{br}(\\mathcal{T}) = \\sup\\Big\\{\\gamma \\ge 1: \\inf_{\\pi\\in \\Pi}\\sum_{e\\in\\pi}{\\gamma}^{-|e|} > 0\\Big\\}.\n\\end{equation}"
+      },
+      "lean": [
+        {
+          "file": "StatementCheck/Definitions.lean",
+          "name": "branchingNumber",
+          "kind": "def",
+          "text": "noncomputable def branchingNumber : ℝ≥0∞ :=\n  ⨆ (γ : ℝ) (_ : 1 ≤ γ)\n    (_ : 0 < cutsetInf G ρ fun e ↦ ENNReal.ofReal (γ ^ (-(edgeDist G ρ e : ℝ)))), ENNReal.ofReal γ",
+          "elaborated": "bf24be8ac3118c15201d6f1b1254bd836dca1b5faa97e9c674b2a5ca5e20ca1f"
+        }
+      ]
+    },
+    {
+      "name": "The polynomial growth exponent (3)",
+      "paper": {
+        "file": "paper/main.tex",
+        "first_line": 126,
+        "last_line": 132,
+        "text": "Let $M_n$ be the number of vertices of distance $n$ from the root. \n% We define $$\\overline{{\\rm gr}}(\\Tcal)= \\limsup_{n\\to\\infty}\\frac{\\log(M_n)}{\\log(n)}\\quad \\text{and} \\quad\\underline{{\\rm gr}}(\\Tcal)= \\liminf_{n\\to\\infty}\\frac{\\log(M_n)}{\\log(n)},$$\n%which stand for the (polynomial) \\textit{upper growing rate} and \\textit{lower growing rate}  of $\\Tcal$ respectively.\nWe define a new parameter for trees with polynomial growth, the so-called  \\textbf{polynomial growth exponent} of $\\Tcal$\n\\begin{equation}\\label{grr.def}\n    \\gr_p(\\Tcal):=\\limsup_{n\\to\\infty}\\frac{\\log(\\frac{1}{n}\\sum_{k=1}^n M_k)}{\\log(n)}=\\limsup_{n\\to\\infty}\\frac{\\log(\\sum_{k=1}^n M_k)}{\\log(n)}-1.\n\\end{equation}"
+      },
+      "lean": [
+        {
+          "file": "StatementCheck/Definitions.lean",
+          "name": "levelCard",
+          "kind": "def",
+          "text": "noncomputable def levelCard (n : ℕ) : ℕ := {v | G.dist ρ v = n}.ncard",
+          "elaborated": "b48713c6f001cca30fa929ac881c1762ecd1710b32b18725c694d5636eb25aa5"
+        },
+        {
+          "file": "StatementCheck/Definitions.lean",
+          "name": "growthExponent",
+          "kind": "def",
+          "text": "noncomputable def growthExponent : EReal :=\n  limsup (fun n : ℕ ↦ ((Real.log (1 / n * ∑ k ∈ Finset.Icc 1 n, (levelCard G ρ k : ℝ)) /\n    Real.log n : ℝ) : EReal)) atTop",
+          "elaborated": "2a8fe3117b6cc05b11e10a361de35af2458a998ab30fc260019a6fb23460537b"
+        },
+        {
+          "file": "StatementCheck/Lemmas.lean",
+          "name": "growthExponent_eq_sub_one",
+          "kind": "theorem",
+          "text": "theorem growthExponent_eq_sub_one {V : Type*} [Infinite V] (G : SimpleGraph V) [G.LocallyFinite]\n    (isTree : G.IsTree) (ρ : V) : growthExponent G ρ + 1 = limsup (fun n : ℕ ↦\n      ((Real.log (∑ k ∈ Finset.Icc 1 n, (levelCard G ρ k : ℝ)) / Real.log n : ℝ) : EReal)) atTop :=",
+          "elaborated": "1830d841244bdcf6780e820a012535fa93a543195e78a5c3a72cd7c3b0068d9d"
+        }
+      ]
+    },
+    {
+      "name": "The abscissa of convergence",
+      "paper": {
+        "file": "paper/main.tex",
+        "first_line": 133,
+        "last_line": 133,
+        "text": "Note that $\\text{br}_r(\\Tcal)\\le \\gr_p(\\Tcal)$ (see Lemma \\ref{br.ineq} in the appendix). It is also worth mentioning that $\\gr_p(\\Tcal)+1$ is the \\textit{abscissa of convergence} of the Dirichlet series $$\\mathcal{M}(s)=\\sum_{n=1}^{\\infty}\\frac{M_n}{n^s}.$$ "
+      },
+      "lean": [
+        {
+          "file": "StatementCheck/Lemmas.lean",
+          "name": "abscissa_of_convergence",
+          "kind": "theorem",
+          "text": "theorem abscissa_of_convergence {V : Type*} [Infinite V] (G : SimpleGraph V) [G.LocallyFinite]\n    (isTree : G.IsTree) (ρ : V) (s : ℂ) :\n    ((s.re : EReal) > growthExponent G ρ + 1 → ∃ l, Tendsto\n      (fun N : ℕ ↦ ∑ n ∈ Finset.Icc 1 N, (levelCard G ρ n : ℂ) / (n : ℂ) ^ s) atTop (𝓝 l)) ∧\n    ((s.re : EReal) < growthExponent G ρ + 1 → ¬∃ l, Tendsto\n      (fun N : ℕ ↦ ∑ n ∈ Finset.Icc 1 N, (levelCard G ρ n : ℂ) / (n : ℂ) ^ s) atTop (𝓝 l)) :=",
+          "elaborated": "213ea6cf77b2316bc7a4c3efdb41859d7bce4ee154355aa9f7ddf3c2cfebb505"
+        }
+      ]
+    },
+    {
+      "name": "Recurrence and transience",
+      "paper": {
+        "file": "paper/main.tex",
+        "first_line": 139,
+        "last_line": 149,
+        "text": "We say that the process $\\X$ is \\textit{a.s. recurrent}, \\textit{a.s. transient}, \\textit{a.s. positive recurrent}, or \\textit{a.s. null recurrent} if, for $\\P$-almost every environment $\\omega$, the process $\\X$ under $P_{\\omega,v_0}$ is recurrent, transient, positive recurrent, or null recurrent, respectively.\n\nLet $\\tau^+=\\inf\\{n\\ge1:X_n=\\rho\\}$. We say that the process $\\X$ is \\textbf{strongly transient} in environment $\\omega$ if it is transient in environment $\\omega$ and\n\\[\nE_{\\omega,\\rho}\\big[\\tau^+\\mid\\tau^+<\\infty\\big]<\\infty.\n\\]\nWe say that it is \\textbf{weakly transient} in environment $\\omega$ if\nit is transient but not strongly transient. We say that $\\X$ is\n\\textit{a.s. strongly transient} or \\textit{a.s. weakly transient} if\nthe corresponding property holds for $\\P$-almost every environment\n$\\omega$. The concept of strong transience was first introduced by"
+      },
+      "lean": [
+        {
+          "file": "StatementCheck/Definitions.lean",
+          "name": "IsRecurrent",
+          "kind": "def",
+          "text": "def IsRecurrent (ω : V → V → ℝ) : Prop :=\n  ∀ v₀, ∀ᵐ x ∂quenchedLaw G ω v₀, ∀ v, ∃ᶠ n in atTop, x n = v",
+          "elaborated": "bae1dcfc768a2ee167fde19bbba5abef99705c18c8a094026f7851744be556d4"
+        },
+        {
+          "file": "StatementCheck/Definitions.lean",
+          "name": "IsTransient",
+          "kind": "def",
+          "text": "def IsTransient (ω : V → V → ℝ) : Prop :=\n  ∀ v₀, ∀ᵐ x ∂quenchedLaw G ω v₀, ∀ v, ∀ᶠ n in atTop, x n ≠ v",
+          "elaborated": "c4602a8f1f00c64920998be9262e08109171f2bafa0404e669300c0532a8c7c3"
+        },
+        {
+          "file": "StatementCheck/Definitions.lean",
+          "name": "returnTime",
+          "kind": "def",
+          "text": "noncomputable def returnTime (a : V) (x : ℕ → V) : ℕ∞ :=\n  ⨅ (n : ℕ) (_ : 1 ≤ n ∧ x n = a), (n : ℕ∞)",
+          "elaborated": "21554453376c94de7d60d0026803c6f56abca6668d02ef39f5c424d94810f2b8"
+        },
+        {
+          "file": "StatementCheck/Definitions.lean",
+          "name": "IsPositiveRecurrent",
+          "kind": "def",
+          "text": "def IsPositiveRecurrent (ω : V → V → ℝ) : Prop :=\n  IsRecurrent G ω ∧ ∀ a, ∫⁻ x, (returnTime a x : ℝ≥0∞) ∂quenchedLaw G ω a < ∞",
+          "elaborated": "e62d17c2d9488a6678076337df067f0700a189992ca49a2e256bb7ff9bddf324"
+        },
+        {
+          "file": "StatementCheck/Definitions.lean",
+          "name": "IsNullRecurrent",
+          "kind": "def",
+          "text": "def IsNullRecurrent (ω : V → V → ℝ) : Prop :=\n  IsRecurrent G ω ∧ ∀ a, ∫⁻ x, (returnTime a x : ℝ≥0∞) ∂quenchedLaw G ω a = ∞",
+          "elaborated": "9bbca3314f37945c97e01877ff27c203723e34a1f4e98b129e71452a4862674f"
+        },
+        {
+          "file": "StatementCheck/Definitions.lean",
+          "name": "IsStronglyTransient",
+          "kind": "def",
+          "text": "def IsStronglyTransient (ω : V → V → ℝ) : Prop :=\n  IsTransient G ω ∧ ∫⁻ x, (returnTime ρ x : ℝ≥0∞)\n    ∂ProbabilityTheory.cond (quenchedLaw G ω ρ) {x | returnTime ρ x < ⊤} < ∞",
+          "elaborated": "13d951e351832bf1dcd384f74df553e54c2dfe2f2489b2eb1f79a48461c471b8"
+        },
+        {
+          "file": "StatementCheck/Definitions.lean",
+          "name": "IsWeaklyTransient",
+          "kind": "def",
+          "text": "def IsWeaklyTransient (ω : V → V → ℝ) : Prop := IsTransient G ω ∧ ¬IsStronglyTransient G ρ ω",
+          "elaborated": "0f84bbc375fb7296c6cc9eb7057e6a5cb6cf8f26ecce3cf7cf24909acce7f2c0"
+        }
+      ]
+    },
+    {
+      "name": "The random variables A_e (4)",
+      "paper": {
+        "file": "paper/main.tex",
+        "first_line": 154,
+        "last_line": 157,
+        "text": "For each edge $e=\\{v^{-1}, v\\}\\in E,$ let $A_{e}$ be a random variable in $(\\Omega, \\mathcal{F},\\P)$ defined such that for each $\\omega\\in \\Omega$,\n\\begin{align}\\label{def.A}\n    A_{e}(\\omega)=\\frac{\\omega_{v^{-1},v}}{\\omega_{v^{-1},v^{-2}}} \\text{ for } |v|\\ge 2 \\text{ and } A_e(\\omega)=\\omega_{\\rho,v} \\text{ for } v\\sim \\rho.\n    \\end{align}"
+      },
+      "lean": [
+        {
+          "file": "StatementCheck/Definitions.lean",
+          "name": "ratio",
+          "kind": "def",
+          "text": "noncomputable def ratio (ω : V → V → ℝ) (v : V) : ℝ :=\n  if 2 ≤ G.dist ρ v then ω (parent G ρ v) v / ω (parent G ρ v) (parent G ρ (parent G ρ v)) else ω ρ v",
+          "elaborated": "bc7a66bb2153e2ed8da97e8bd00157af88f1f6fe4264cd40b9f48819dfee5a6c"
+        }
+      ]
+    },
+    {
+      "name": "The independence on a ray",
+      "paper": {
+        "file": "paper/main.tex",
+        "first_line": 158,
+        "last_line": 158,
+        "text": "Notice that on any infinite ray $\\eta\\in \\partial\\mathcal{T}$, the random variables $(A_e)_{e\\in \\eta}$ are independent. "
+      },
+      "lean": [
+        {
+          "file": "StatementCheck/Lemmas.lean",
+          "name": "independent_on_ray",
+          "kind": "theorem",
+          "text": "theorem independent_on_ray {V : Type*} (G : SimpleGraph V) [G.LocallyFinite] (isTree : G.IsTree) (ρ : V)\n    {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω) [IsProbabilityMeasure P] (env : Ω → V → V → ℝ)\n    (isRandomEnvironment : IsRandomEnvironment G P env) (ξ : ℕ → V) (isRay : IsRay G ρ ξ) :\n    iIndepFun (fun (n : ℕ) ω ↦ ratio G ρ (env ω) (ξ (n + 1))) P :=",
+          "elaborated": "ec05540cf2e1b24ef83ba8dec6dcdff3fe0f5bc8d3f5454d68b6a7d317e8261a"
+        }
+      ]
+    },
+    {
+      "name": "The exponents of the moments",
+      "paper": {
+        "file": "paper/main.tex",
+        "first_line": 160,
+        "last_line": 167,
+        "text": "For each $x\\in\\mathbb R$, we set\n$$\n\\overline\\varphi(x):=\\limsup_{n\\to\\infty}\\max_{|e|=n}|e|\\log\\E[A_e^{x}]\\quad\\text{and}\\quad\n\\underline\\varphi(x):=\\liminf_{n\\to\\infty}\\min_{|e|=n}|e|\\log\\E[A_e^{x}],\n$$\nwhich take values in $\\R\\cup \\{\\pm\\infty\\}$.\nLet \n$$\\overline{q} := \\sup_{x\\in [0,1]}\\bigl(x-\\overline{\\varphi}(x)\\bigr)\\quad\\text{and} \\quad\\underline{q} := \\sup_{x\\in [0,1]}\\bigl(x-\\underline{\\varphi}(x)\\bigr).$$"
+      },
+      "lean": [
+        {
+          "file": "StatementCheck/Definitions.lean",
+          "name": "logMoment",
+          "kind": "def",
+          "text": "noncomputable def logMoment (x : ℝ) (v : V) : EReal :=\n  (G.dist ρ v : EReal) * ENNReal.log (∫⁻ ω, ENNReal.ofReal (ratio G ρ (env ω) v ^ x) ∂P)",
+          "elaborated": "158f5af130e0293fe401a6503ebe84a846bba78e9064d0bdba5726e42cb7d6e3"
+        },
+        {
+          "file": "StatementCheck/Definitions.lean",
+          "name": "upperPhi",
+          "kind": "def",
+          "text": "noncomputable def upperPhi (x : ℝ) : EReal :=\n  limsup (fun n : ℕ ↦ ⨆ (v : V) (_ : G.dist ρ v = n), logMoment G ρ P env x v) atTop",
+          "elaborated": "a1b5a5ebe9db8261a600a1a78a1761b0dbc4e29193674022cf1ee1d1ce8b06ea"
+        },
+        {
+          "file": "StatementCheck/Definitions.lean",
+          "name": "lowerPhi",
+          "kind": "def",
+          "text": "noncomputable def lowerPhi (x : ℝ) : EReal :=\n  liminf (fun n : ℕ ↦ ⨅ (v : V) (_ : G.dist ρ v = n), logMoment G ρ P env x v) atTop",
+          "elaborated": "d5fc88258784dc78ba5f024dae358b2b0d6a3c9b8bed5de96745a1d54bc6c01c"
+        },
+        {
+          "file": "StatementCheck/Definitions.lean",
+          "name": "upperQ",
+          "kind": "def",
+          "text": "noncomputable def upperQ : EReal := ⨆ x ∈ Set.Icc (0 : ℝ) 1, ((x : EReal) - upperPhi G ρ P env x)",
+          "elaborated": "c35801456e77f0579ae38301392691e090caf76a0c4eaa78da4852a63d9f8b73"
+        },
+        {
+          "file": "StatementCheck/Definitions.lean",
+          "name": "lowerQ",
+          "kind": "def",
+          "text": "noncomputable def lowerQ : EReal := ⨆ x ∈ Set.Icc (0 : ℝ) 1, ((x : EReal) - lowerPhi G ρ P env x)",
+          "elaborated": "ca7581115bfd98adaee5a50b4136c5348bccc56434f0f22ac5e0607ac377699e"
+        }
+      ]
+    },
+    {
+      "name": "Theorem 1.1",
+      "paper": {
+        "file": "paper/main.tex",
+        "first_line": 173,
+        "last_line": 179,
+        "text": "\\begin{theorem}[Criteria for recurrence and transience]\\label{thm:main}\nThe process $\\X$ is\n\\begin{itemize}\n\\item a.s. recurrent if $\\br_r(\\Tcal)<\\overline{q}$,\n\\item a.s. transient if $\\br_r(\\Tcal)>\\underline{q}$ and $\\overline\\varphi(x)<\\infty$ for every $x\\in[0,1)$. %, or that $\\overline\\varphi(-s)\\le-s$ for some $s>0$.\n\\end{itemize}\n\\end{theorem}"
+      },
+      "lean": [
+        {
+          "file": "StatementCheck/Theorems.lean",
+          "name": "theorem_1_1",
+          "kind": "theorem",
+          "text": "theorem theorem_1_1\n    -- the tree\n    {V : Type*} [Infinite V] [MeasurableSpace V] [DiscreteMeasurableSpace V] (G : SimpleGraph V)\n    [G.LocallyFinite] (isTree : G.IsTree) (ρ : V)\n    -- the random environment\n    {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω) [IsProbabilityMeasure P] (env : Ω → V → V → ℝ)\n    (isRandomEnvironment : IsRandomEnvironment G P env) :\n    -- the process is a.s. recurrent if `br_r(𝒯) < q̄`\n    ((branchingRuinNumber G ρ : EReal) < upperQ G ρ P env → ∀ᵐ ω ∂P, IsRecurrent G (env ω)) ∧\n    -- it is a.s. transient if `br_r(𝒯) > q̲` and `φ̄(x) < ∞` for every `x ∈ [0, 1)`\n    ((branchingRuinNumber G ρ : EReal) > lowerQ G ρ P env →\n      (∀ x ∈ Set.Ico (0 : ℝ) 1, upperPhi G ρ P env x < ⊤) → ∀ᵐ ω ∂P, IsTransient G (env ω)) :=",
+          "elaborated": "910bb376546900d6ca6c5c7c9d39a2053ddf43a36c066b6788012a9e6aec36c5"
+        }
+      ]
+    },
+    {
+      "name": "Corollary 1.2",
+      "paper": {
+        "file": "paper/main.tex",
+        "first_line": 181,
+        "last_line": 191,
+        "text": "\\begin{corollary}[Sharp phase transition]\\label{cor:main}\nAssume that there exists a proper,\nlower semicontinuous, convex function $\\varphi:\\mathbb R\\to(-\\infty,+\\infty]$ with\n$\\varphi(0)=0$, finite on $[0,1]$, such that, for every $e\\in E$ and every $x\\in\\mathbb R$\nwith $\\varphi(x)<\\infty$, we have\n\\begin{align} \\label{assump.1}\n\\underline\\varphi(x)=\\overline\\varphi(x)=\\varphi(x).\n\\end{align}\nLet $q := \\sup_{x\\in [0,1]}\\bigl(x-\\varphi(x)\\bigr).$ Then, the process $\\X$ is \na.s. transient if $\\br_r(\\Tcal)>q$, and a.s. recurrent if $ \\br_r(\\Tcal)<q$.\n\\end{corollary}"
+      },
+      "lean": [
+        {
+          "file": "StatementCheck/Theorems.lean",
+          "name": "corollary_1_2",
+          "kind": "theorem",
+          "text": "theorem corollary_1_2\n    -- the tree\n    {V : Type*} [Infinite V] [MeasurableSpace V] [DiscreteMeasurableSpace V] (G : SimpleGraph V)\n    [G.LocallyFinite] (isTree : G.IsTree) (ρ : V)\n    -- the random environment\n    {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω) [IsProbabilityMeasure P] (env : Ω → V → V → ℝ)\n    (isRandomEnvironment : IsRandomEnvironment G P env)\n    -- a proper, lower semicontinuous, convex function `φ : ℝ → (-∞, ∞]` with `φ(0) = 0`, finite on `[0, 1]`\n    (φ : ℝ → EReal) (_φ_proper : ∀ x, φ x ≠ ⊥) (_φ_lsc : LowerSemicontinuous φ)\n    (_φ_convex : Convex ℝ {p : ℝ × ℝ | φ p.1 ≤ p.2}) (_φ_zero : φ 0 = 0)\n    (φ_finite : ∀ x ∈ Set.Icc (0 : ℝ) 1, φ x < ⊤)\n    -- the condition (5)\n    (condition_5 : ∀ x, φ x < ⊤ → lowerPhi G ρ P env x = φ x ∧ upperPhi G ρ P env x = φ x)\n    -- the number `q = sup_{x ∈ [0, 1]} (x - φ(x))`\n    (q : EReal) (q_def : q = ⨆ x ∈ Set.Icc (0 : ℝ) 1, ((x : EReal) - φ x)) :\n    ((branchingRuinNumber G ρ : EReal) > q → ∀ᵐ ω ∂P, IsTransient G (env ω)) ∧\n    ((branchingRuinNumber G ρ : EReal) < q → ∀ᵐ ω ∂P, IsRecurrent G (env ω)) :=",
+          "elaborated": "1504870743002d14b49f730621a1e1a1f150a689ad1231f6094aa2f7a089d81c"
+        }
+      ]
+    },
+    {
+      "name": "The random variables B_e and the tree without leaves",
+      "paper": {
+        "file": "paper/main.tex",
+        "first_line": 203,
+        "last_line": 206,
+        "text": "To study further phase transitions in the transient and recurrent regimes, we make the following assumption on the random environment. For each $e\\in E$, set $B_e=\\log(A_e)$ and let $\\mathcal{P}_e$ be the set of edges on the shortest path connecting the root $\\rho$ to $e$, including $e$ itself.\nLet $\\Tcal_\\infty=(V_\\infty,E_\\infty)$ be the subtree obtained from $\\Tcal$ by recursively removing all leaves other than $\\rho$.\nFor each $v\\in V$, let $v_*=v$ if $v\\in V_\\infty$, and otherwise let $v_*$ be the closest ancestor of $v$ belonging to $V_\\infty$.\nIn $\\Tcal_\\infty$, for each $k\\ge1$, let $d_k^-$ and $d_k^+$ be the minimum and maximum numbers of children among the vertices at level $k-1$, respectively."
+      },
+      "lean": [
+        {
+          "file": "StatementCheck/Definitions.lean",
+          "name": "logRatio",
+          "kind": "def",
+          "text": "noncomputable def logRatio (v : V) (x : Ω) : ℝ := Real.log (ratio G ρ (env x) v)",
+          "elaborated": "0e74b9e4700728fd125de7eaf0f917c524c6ad905358b1a897360088c1f8b3bc"
+        },
+        {
+          "file": "StatementCheck/Definitions.lean",
+          "name": "remaining",
+          "kind": "def",
+          "text": "def remaining : ℕ → Set V\n  | 0 => Set.univ\n  | n + 1 => {v ∈ remaining n | v = ρ ∨ {u ∈ remaining n | G.Adj v u}.ncard ≠ 1}",
+          "elaborated": "d99bc021b83fa72e319f792b8deae91ba32446eeda2fbd5b1fd25a0601cbda94"
+        },
+        {
+          "file": "StatementCheck/Definitions.lean",
+          "name": "coreVertices",
+          "kind": "def",
+          "text": "def coreVertices : Set V := ⋂ n, remaining G ρ n",
+          "elaborated": "e27adf734df39655baa370c3c787262be67950bdfe93f5246a4a6bda1718b390"
+        },
+        {
+          "file": "StatementCheck/Definitions.lean",
+          "name": "coreDepth",
+          "kind": "def",
+          "text": "noncomputable def coreDepth (v : V) : ℕ :=\n  sSup (G.dist ρ '' {u | u ∈ coreVertices G ρ ∧ IsAncestor G ρ u v})",
+          "elaborated": "8c726d86d28188fc69d9288c278001291d81ddcb4d8f37c0ad3b8b8297920d07"
+        },
+        {
+          "file": "StatementCheck/Definitions.lean",
+          "name": "coreChildCard",
+          "kind": "def",
+          "text": "noncomputable def coreChildCard (v : V) : ℕ := {w ∈ coreVertices G ρ | IsParent G ρ v w}.ncard",
+          "elaborated": "beec9fd0fe527a12f6236e80afcff7042e8c24737f3b8d1091cb739f9655c0f4"
+        },
+        {
+          "file": "StatementCheck/Definitions.lean",
+          "name": "minChildCard",
+          "kind": "def",
+          "text": "noncomputable def minChildCard (k : ℕ) : ℕ :=\n  sInf (coreChildCard G ρ '' {v ∈ coreVertices G ρ | G.dist ρ v = k - 1})",
+          "elaborated": "ceddb406adc525d2f10298053abfd8fab29af185e528041030723076c785a4dc"
+        },
+        {
+          "file": "StatementCheck/Definitions.lean",
+          "name": "maxChildCard",
+          "kind": "def",
+          "text": "noncomputable def maxChildCard (k : ℕ) : ℕ :=\n  sSup (coreChildCard G ρ '' {v ∈ coreVertices G ρ | G.dist ρ v = k - 1})",
+          "elaborated": "40b028e63e2a57fdf622f260f44ac57e740ee76c04ccb7e79a7f36d94d61e5e3"
+        }
+      ]
+    },
+    {
+      "name": "Assumption 1.3",
+      "paper": {
+        "file": "paper/main.tex",
+        "first_line": 208,
+        "last_line": 221,
+        "text": "\\begin{assumption}\\label{assum}\n    Suppose that\n    \\begin{itemize}\n        \\item[(a)] there exists $\\alpha\\in\\R$ such that\n$$\\lim_{n\\to\\infty}\\max_{|e|=n}\\big|n\\E[B_e]+\\alpha\\big|=0.$$\n        \\item[(b)] for each $\\delta>0$ there exist $m\\in\\N$ and $K>0$ such that\n$$\\big|\\E\\big[(B_e-\\E[B_e])^j\\big]\\big|\\le K\\cdot\\Var(B_e)j!\\delta^{-j}$$\n        for any edge $e$ with $|e|\\ge m$ and for any integer $j\\ge3$.\n        \\item[(c)] as $n\\to\\infty$,\n$$\\max_{|e|=n}\\sum_{\\sigma\\in\\mathcal{P}_e}\\Var(B_\\sigma)=o(\\log n).$$\n        \\item[(d)] as $n\\to\\infty$,\n$$\\sum_{k=1}^n\\max_{\\substack{e\\in E_\\infty\\\\ |e|=k}}\\Var(B_e)=o(\\log n).$$\n    \\end{itemize}\n\\end{assumption}"
+      },
+      "lean": [
+        {
+          "file": "StatementCheck/Definitions.lean",
+          "name": "MeanCondition",
+          "kind": "def",
+          "text": "def MeanCondition (α : ℝ) : Prop :=\n  Tendsto (fun n : ℕ ↦ ⨆ v : {v // G.dist ρ v = n}, |n * ∫ x, logRatio G ρ env v x ∂P + α|) atTop (𝓝 0)",
+          "elaborated": "411a69e3c0052d035c141464c35ff71bba6ffdcd4ec92e8113320497e5d2c32d"
+        },
+        {
+          "file": "StatementCheck/Definitions.lean",
+          "name": "MomentCondition",
+          "kind": "def",
+          "text": "def MomentCondition : Prop :=\n  ∀ δ : ℝ, 0 < δ → ∃ m : ℕ, ∃ K : ℝ, 0 < K ∧ ∀ v, m ≤ G.dist ρ v → ∀ j : ℕ, 3 ≤ j →\n    Integrable (fun x ↦ (logRatio G ρ env v x - ∫ y, logRatio G ρ env v y ∂P) ^ j) P ∧\n    |∫ x, (logRatio G ρ env v x - ∫ y, logRatio G ρ env v y ∂P) ^ j ∂P| ≤\n      K * Var[logRatio G ρ env v; P] * j ! * δ⁻¹ ^ j",
+          "elaborated": "909e4b033b99e4af57c59d104981c56475b337ec377e1559a2a544b99a25d589"
+        },
+        {
+          "file": "StatementCheck/Definitions.lean",
+          "name": "VarianceCondition",
+          "kind": "def",
+          "text": "def VarianceCondition : Prop :=\n  Tendsto (fun n : ℕ ↦ (⨆ (v : V) (_ : G.dist ρ v = n),\n    ∑ k ∈ Finset.range n, eVar[logRatio G ρ env ((parent G ρ)^[k] v); P]) /\n      ENNReal.ofReal (Real.log n)) atTop (𝓝 0)",
+          "elaborated": "b255dd8c16043d2391b5c6802319c1d092928ab3dd1c43e33b3d61a683d16fbb"
+        },
+        {
+          "file": "StatementCheck/Definitions.lean",
+          "name": "CoreVarianceCondition",
+          "kind": "def",
+          "text": "def CoreVarianceCondition : Prop :=\n  Tendsto (fun n : ℕ ↦ (∑ k ∈ Finset.Icc 1 n, ⨆ (v : V) (_ : v ∈ coreVertices G ρ ∧ G.dist ρ v = k),\n    eVar[logRatio G ρ env v; P]) / ENNReal.ofReal (Real.log n)) atTop (𝓝 0)",
+          "elaborated": "9b6c61591794a3bb89f387c561e4582e1b9952b36536522cc0820496b03ef1c7"
+        }
+      ]
+    },
+    {
+      "name": "Theorem 1.4",
+      "paper": {
+        "file": "paper/main.tex",
+        "first_line": 225,
+        "last_line": 243,
+        "text": " \\begin{theorem}\\label{thm.1}\nAssume that $\\gr_p(\\Tcal)<\\infty$ and that Assumption~\\ref{assum}(a)--(c) is fulfilled.\n\\begin{itemize}\n    \\item[(a)] The process $\\X$ is a.s. transient if $\\alpha<\\br_r(\\Tcal)-1$ and recurrent if $\\alpha>\\br_r(\\Tcal)-1$.\n    In the recurrent phase, the process is a.s. null recurrent if $\\br_r(\\Tcal)-1<\\alpha<\\gr_p(\\Tcal)+1$ and a.s. positive recurrent if $\\alpha>\\gr_p(\\Tcal)+1$.\n    \\item[(b)] Assume in addition that Assumption~\\ref{assum}(d) is fulfilled and that\n    \\begin{align}\n    \\label{growth.infinite}\n    &\\lim_{n\\to\\infty}\\frac{\\sum_{k=1}^n\\log d_k^-}{\\log n}\n    =\\lim_{n\\to\\infty}\\frac{\\sum_{k=1}^n\\log d_k^+}{\\log n}<\\infty\\quad\\text{and,}\\\\\n    \\label{depth.infinite}\n&\\lim_{n\\to\\infty}\\min_{|v|=n}\\frac{\\log(1+|v_*|)}{\\log(1+n)}=1.\n    \\end{align}\nThen, in the transient phase, the process is a.s. strongly transient if\n    $\\alpha<2\\br_r(\\Tcal)-\\gr_p(\\Tcal)-3$\n    and a.s. weakly transient if\n    $2\\br_r(\\Tcal)-\\gr_p(\\Tcal)-3<\\alpha<\\br_r(\\Tcal)-1.$\n\\end{itemize}\n\\end{theorem}"
+      },
+      "lean": [
+        {
+          "file": "StatementCheck/Definitions.lean",
+          "name": "GrowthCondition",
+          "kind": "def",
+          "text": "def GrowthCondition : Prop :=\n  ∃ L : ℝ, Tendsto (fun n : ℕ ↦ (∑ k ∈ Finset.Icc 1 n, Real.log (minChildCard G ρ k)) / Real.log n)\n      atTop (𝓝 L) ∧\n    Tendsto (fun n : ℕ ↦ (∑ k ∈ Finset.Icc 1 n, Real.log (maxChildCard G ρ k)) / Real.log n) atTop (𝓝 L)",
+          "elaborated": "845292a49b0761d1034b162940b6838b9e037a8e6daf3ac04162891da171873e"
+        },
+        {
+          "file": "StatementCheck/Definitions.lean",
+          "name": "DepthCondition",
+          "kind": "def",
+          "text": "def DepthCondition : Prop :=\n  Tendsto (fun n : ℕ ↦ ⨅ v : {v // G.dist ρ v = n},\n    Real.log (1 + coreDepth G ρ v) / Real.log (1 + n)) atTop (𝓝 1)",
+          "elaborated": "8b08c2d1424e41db010f6b74fb3934e361da3ad43ba4601694d508cc2e5bffcb"
+        },
+        {
+          "file": "StatementCheck/Theorems.lean",
+          "name": "theorem_1_4_a",
+          "kind": "theorem",
+          "text": "theorem theorem_1_4_a\n    -- the tree\n    {V : Type*} [Infinite V] [MeasurableSpace V] [DiscreteMeasurableSpace V] (G : SimpleGraph V)\n    [G.LocallyFinite] (isTree : G.IsTree) (ρ : V) (growth_finite : growthExponent G ρ < ⊤)\n    -- the random environment\n    {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω) [IsProbabilityMeasure P] (env : Ω → V → V → ℝ)\n    (isRandomEnvironment : IsRandomEnvironment G P env)\n    -- Assumption 1.3(a)-(c)\n    (α : ℝ) (assumption_a : MeanCondition G ρ P env α) (assumption_b : MomentCondition G ρ P env)\n    (assumption_c : VarianceCondition G ρ P env) :\n    -- the phase transition between transience and recurrence\n    ((α : EReal) < (branchingRuinNumber G ρ : EReal) - 1 → ∀ᵐ ω ∂P, IsTransient G (env ω)) ∧\n    ((α : EReal) > (branchingRuinNumber G ρ : EReal) - 1 → ∀ᵐ ω ∂P, IsRecurrent G (env ω)) ∧\n    -- the phase transition between null recurrence and positive recurrence\n    ((branchingRuinNumber G ρ : EReal) - 1 < α → (α : EReal) < growthExponent G ρ + 1 →\n      ∀ᵐ ω ∂P, IsNullRecurrent G (env ω)) ∧\n    ((α : EReal) > growthExponent G ρ + 1 → ∀ᵐ ω ∂P, IsPositiveRecurrent G (env ω)) :=",
+          "elaborated": "b59370b9d63799cf9fc06fc397c4765b4514bef51dfa91baef179964a037d0b5"
+        },
+        {
+          "file": "StatementCheck/Theorems.lean",
+          "name": "theorem_1_4_b",
+          "kind": "theorem",
+          "text": "theorem theorem_1_4_b\n    -- the tree, with the conditions (6) and (7)\n    {V : Type*} [Infinite V] [MeasurableSpace V] [DiscreteMeasurableSpace V] (G : SimpleGraph V)\n    [G.LocallyFinite] (isTree : G.IsTree) (ρ : V) (growth_finite : growthExponent G ρ < ⊤)\n    (condition_6 : GrowthCondition G ρ) (condition_7 : DepthCondition G ρ)\n    -- the random environment\n    {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω) [IsProbabilityMeasure P] (env : Ω → V → V → ℝ)\n    (isRandomEnvironment : IsRandomEnvironment G P env)\n    -- Assumption 1.3\n    (α : ℝ) (assumption_a : MeanCondition G ρ P env α) (assumption_b : MomentCondition G ρ P env)\n    (assumption_c : VarianceCondition G ρ P env) (assumption_d : CoreVarianceCondition G ρ P env) :\n    -- the phase transition between strong transience and weak transience\n    ((α : EReal) < 2 * (branchingRuinNumber G ρ : EReal) - growthExponent G ρ - 3 →\n      ∀ᵐ ω ∂P, IsStronglyTransient G ρ (env ω)) ∧\n    (2 * (branchingRuinNumber G ρ : EReal) - growthExponent G ρ - 3 < α →\n      (α : EReal) < (branchingRuinNumber G ρ : EReal) - 1 →\n        ∀ᵐ ω ∂P, IsWeaklyTransient G ρ (env ω)) :=",
+          "elaborated": "c73b25e02da92990dcfdca86c58ebef8a8b2e6c9ed4f34c699e928a106de4501"
+        },
+        {
+          "file": "StatementCheck/Examples.lean",
+          "name": "halfLine_example",
+          "kind": "theorem",
+          "text": "theorem halfLine_example (α : ℝ) :\n    ∃ _ : (SimpleGraph.hasse ℕ).LocallyFinite,\n      (SimpleGraph.hasse ℕ).IsTree ∧ branchingRuinNumber (SimpleGraph.hasse ℕ) 0 = 0 ∧\n      growthExponent (SimpleGraph.hasse ℕ) 0 = 0 ∧ GrowthCondition (SimpleGraph.hasse ℕ) 0 ∧\n      DepthCondition (SimpleGraph.hasse ℕ) 0 ∧\n      ∃ (Ω : Type) (_ : MeasurableSpace Ω) (P : Measure Ω) (env : Ω → ℕ → ℕ → ℝ),\n        IsProbabilityMeasure P ∧ IsRandomEnvironment (SimpleGraph.hasse ℕ) P env ∧\n        MeanCondition (SimpleGraph.hasse ℕ) 0 P env α ∧ MomentCondition (SimpleGraph.hasse ℕ) 0 P env ∧\n        VarianceCondition (SimpleGraph.hasse ℕ) 0 P env ∧\n        CoreVarianceCondition (SimpleGraph.hasse ℕ) 0 P env :=",
+          "elaborated": "91df3288624cdabea0809bb0496cb3541759f45de0b5b68c2c93e32530de5368"
+        }
+      ]
+    },
+    {
+      "name": "The example after Theorem 1.4",
+      "paper": {
+        "file": "paper/main.tex",
+        "first_line": 245,
+        "last_line": 248,
+        "text": "We stress that the phase transition between recurrence and transience in Theorem \\ref{thm.1}(a) is not a consequence of Theorem \\ref{thm:main}. For a counter-example, consider the case when\n$$B_e=\\log A_e \\sim {\\rm Normal}\\left(-\\frac{\\alpha}{|e|}, \\frac{1}{|e|^2}+\\frac{\\1_{\\{\\log_2|e|\\in\\N\\}}}{\\sqrt{|e|}} \\right)\\quad \\text{for } |e|\\ge2.$$\nThen $$\\log\\mathbb E[A_e^x]=-\\frac{\\alpha x}{|e|}+\\frac{x^2}{2}\\left(\\frac{1}{|e|^2}+\\frac{\\1_{\\{\\log_2|e|\\in\\N\\}}}{\\sqrt{|e|}}\\right) \\quad\\text{for } x\\in [-1,1],$$\nwhich satisfies Assumption \\ref{assum} but neither of the two criteria in Theorem \\ref{thm:main}."
+      },
+      "lean": [
+        {
+          "file": "StatementCheck/Examples.lean",
+          "name": "example_after_theorem_1_4",
+          "kind": "theorem",
+          "text": "theorem example_after_theorem_1_4 {V : Type u} [Infinite V] (G : SimpleGraph V) [G.LocallyFinite]\n    (isTree : G.IsTree) (ρ : V) (α : ℝ) :\n    ∃ (Ω : Type u) (_ : MeasurableSpace Ω) (P : Measure Ω) (env : Ω → V → V → ℝ),\n      IsProbabilityMeasure P ∧ IsRandomEnvironment G P env ∧\n      -- the distribution of `B_e`\n      (∀ v, 2 ≤ G.dist ρ v → P.map (logRatio G ρ env v) = gaussianReal (-α / G.dist ρ v)\n        (Real.toNNReal (1 / (G.dist ρ v : ℝ) ^ 2 +\n          if ∃ k : ℕ, G.dist ρ v = 2 ^ k then 1 / √(G.dist ρ v) else 0))) ∧\n      -- Assumption 1.3\n      MeanCondition G ρ P env α ∧ MomentCondition G ρ P env ∧ VarianceCondition G ρ P env ∧\n      CoreVarianceCondition G ρ P env ∧\n      -- neither of the two criteria in Theorem 1.1\n      ¬(branchingRuinNumber G ρ : EReal) < upperQ G ρ P env ∧\n      ¬((branchingRuinNumber G ρ : EReal) > lowerQ G ρ P env ∧\n        ∀ x ∈ Set.Ico (0 : ℝ) 1, upperPhi G ρ P env x < ⊤) :=",
+          "elaborated": "7ac77c23d8ee0b4d4747a5a71d12d2e5158daffaa914c82cd7a883df28ca295c"
+        }
+      ]
+    },
+    {
+      "name": "The edge-reinforced random walk (8)",
+      "paper": {
+        "file": "paper/main.tex",
+        "first_line": 253,
+        "last_line": 257,
+        "text": "Let $(\\delta(v))_{v\\in V}$ be a collection of positive real numbers. Let $\\Y=(Y_{n})_{n\\ge0}$ be an \\textbf{edge-reinforced random walk} on $\\Tcal=(V,E)$. It is a discrete time nearest-neighbour process on $\\Tcal$ starting at $Y_0=\\rho$, whose transition law is defined as follows: \n\\begin{align}\\label{ERRW.law}\n     \\P(Y_{n+1}=x\\ |\\ \\mathcal{G}_n) =\\1_{\\{x\\sim Y_n\\}} \\frac{1 + \\delta(Y_n)\\Xi_n(Y_n, x)}{\\sum_{v\\in \\mathcal{N}_{Y_n}}\\big(1+ \\delta(Y_n)\\Xi_n(Y_n, v)\\big)},\n     \\end{align}\nwhere $\\mathcal{G}_n=\\sigma(Y_1,\\dots, Y_n)$ and $\\Xi_n(e)=\\sum_{k=0}^{n-1}\\1_{\\{Y_k,Y_{k+1}\\}=e}$ is the number of traversals along edge $e$ up to time $n$. The linearly edge-reinforced random walk originally introduced by Coppersmith and Diaconis in their unpublished manuscript \\cite{CD1986}."
+      },
+      "lean": [
+        {
+          "file": "StatementCheck/Definitions.lean",
+          "name": "traversals",
+          "kind": "def",
+          "text": "noncomputable def traversals (y : ℕ → V) (n : ℕ) (e : Sym2 V) : ℕ :=\n  ∑ k ∈ Finset.range n, if s(y k, y (k + 1)) = e then 1 else 0",
+          "elaborated": "de3c768685559fcc4e7984c96f80a6596ffa9adf8fde0d6c6ebfd4c30041261b"
+        },
+        {
+          "file": "StatementCheck/Definitions.lean",
+          "name": "IsEdgeReinforcedWalk",
+          "kind": "structure",
+          "text": "structure IsEdgeReinforcedWalk [G.LocallyFinite] (δ : V → ℝ) (Y : ℕ → Ω → V) : Prop where\n  measurable : ∀ n, Measurable (Y n)\n  start : ∀ᵐ ω ∂P, Y 0 ω = ρ\n  step : ∀ n x,\n    P⟦{ω | Y (n + 1) ω = x} | ⨆ k ∈ Finset.Icc 1 n, MeasurableSpace.comap (Y k) inferInstance⟧ =ᵐ[P]\n      fun ω ↦ if G.Adj (Y n ω) x then\n        (1 + δ (Y n ω) * traversals (fun k ↦ Y k ω) n s(Y n ω, x)) /\n          ∑ v ∈ G.neighborFinset (Y n ω), (1 + δ (Y n ω) * traversals (fun k ↦ Y k ω) n s(Y n ω, v))\n        else 0",
+          "elaborated": "958057d87f68eed566f19119ccca4a8f182d65ee150605cd8f9e4775c6984ff9"
+        },
+        {
+          "file": "StatementCheck/Examples.lean",
+          "name": "exists_isEdgeReinforcedWalk",
+          "kind": "theorem",
+          "text": "theorem exists_isEdgeReinforcedWalk {V : Type u} [Infinite V] [MeasurableSpace V]\n    [DiscreteMeasurableSpace V] (G : SimpleGraph V) [G.LocallyFinite] (isTree : G.IsTree) (ρ : V)\n    (δ : V → ℝ) (δ_pos : ∀ v, 0 < δ v) :\n    ∃ (P : Measure (ℕ → V)) (Y : ℕ → (ℕ → V) → V), IsProbabilityMeasure P ∧\n      IsEdgeReinforcedWalk G ρ P δ Y :=",
+          "elaborated": "d8940fda91f2f4ed0142446776f043189f55134413b596e65b59be03a64093f6"
+        }
+      ]
+    },
+    {
+      "name": "Theorem 1.5",
+      "paper": {
+        "file": "paper/main.tex",
+        "first_line": 261,
+        "last_line": 272,
+        "text": "\\begin{theorem}\\label{thm.ERRW}\nAssume that for some $\\beta>0$,\n$$\\lim_{n\\to\\infty}\\max_{|v|=n}\\big|n\\delta(v)-\\beta\\big|=0.$$\nLet\n$$q_{\\beta}=\n\\begin{cases}\n1-\\beta, & 0<\\beta\\le \\frac13,\\\\[2mm]\n\\dfrac{(1+\\beta)^2}{8\\beta}, & \\beta>\\frac13.\n\\end{cases}$$\nThen the process $\\Y$ is a.s. recurrent if $\\br_r(\\Tcal)<q_{\\beta}$\nand is a.s. transient if $\\br_r(\\Tcal)>q_{\\beta}$.\n\\end{theorem}"
+      },
+      "lean": [
+        {
+          "file": "StatementCheck/Theorems.lean",
+          "name": "theorem_1_5",
+          "kind": "theorem",
+          "text": "theorem theorem_1_5\n    -- the tree\n    {V : Type*} [Infinite V] [MeasurableSpace V] [DiscreteMeasurableSpace V] (G : SimpleGraph V)\n    [G.LocallyFinite] (isTree : G.IsTree) (ρ : V)\n    -- the edge-reinforced random walk with the parameters `δ(v) > 0`\n    {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω) [IsProbabilityMeasure P] (δ : V → ℝ)\n    (δ_pos : ∀ v, 0 < δ v) (Y : ℕ → Ω → V) (isEdgeReinforcedWalk : IsEdgeReinforcedWalk G ρ P δ Y)\n    -- `max_{|v| = n} |n δ(v) - β| → 0` for some `β > 0`\n    (β : ℝ) (β_pos : 0 < β)\n    (limit : Tendsto (fun n : ℕ ↦ ⨆ v : {v // G.dist ρ v = n}, |n * δ v - β|) atTop (𝓝 0))\n    -- the number `q_β`\n    (q : ℝ) (q_def : q = if β ≤ 1 / 3 then 1 - β else (1 + β) ^ 2 / (8 * β)) :\n    -- `Y` is a.s. recurrent if `br_r(𝒯) < q_β`: every vertex is visited infinitely often\n    (branchingRuinNumber G ρ < ENNReal.ofReal q → ∀ᵐ ω ∂P, ∀ v, ∃ᶠ n in atTop, Y n ω = v) ∧\n    -- `Y` is a.s. transient if `br_r(𝒯) > q_β`: every vertex is visited finitely often\n    (branchingRuinNumber G ρ > ENNReal.ofReal q → ∀ᵐ ω ∂P, ∀ v, ∀ᶠ n in atTop, Y n ω ≠ v) :=",
+          "elaborated": "ddd09ba80a1960ba4dbb5db884e417397d01a24b91de33e062b34c8ca70b8613"
+        }
+      ]
+    },
+    {
+      "name": "The vertex-reinforced jump process",
+      "paper": {
+        "file": "paper/main.tex",
+        "first_line": 275,
+        "last_line": 278,
+        "text": "Let $(\\ell_v)_{v\\in V}$ be a collection of positive real numbers. Let $\\mathbf{Z}=(Z_t)_{t\\ge0}$ be a \\textbf{vertex-reinforced jump process} on $\\Tcal$. It is a continuous-time jump process on $\\Tcal$ starting at $Z_0=\\rho$, whose transition law is defined as follows. Conditional on the event $\\{Z_t\\sim v\\}$,\n$$\\P\\Big(Z_{t+h}=v\\ | \\ \\mathcal{H}_t\\Big)=L(v,t) h + o(h)$$\nalmost surely as $h\\to 0$, where $\\mathcal{H}_t=\\sigma(Z_s: s\\in [0,t])$, and $$L(v,t)=\\ell_v+\\int_{0}^t\\1_{\\{Z_s=v\\}}\\rmd s$$ is initial value $\\ell_v$ plus the total time spent by the process at $v$ up to time $t$. The vertex-reinforced jump process was originally proposed by Wendelin Werner and first studied by Davis and Volkov \\cite{DV2002, DV2004}.\nWe assume that $\\br(\\Tcal)<\\infty$. Notice that the process is non-explosive, i.e. it undergoes only finitely many jumps in any finite time interval (see Lemma~\\ref{VRJP.nonexplosion})."
+      },
+      "lean": [
+        {
+          "file": "StatementCheck/Definitions.lean",
+          "name": "localTime",
+          "kind": "def",
+          "text": "noncomputable def localTime {V : Type*} (ℓ : V → ℝ) (z : ℝ → V) (v : V) (t : ℝ) : ℝ :=\n  ℓ v + ∫ s in (0 : ℝ)..t, if z s = v then 1 else 0",
+          "elaborated": "eae11e1ba400de7b4ef947c8cf16a3b486202ac6fd45ce8f7928fd0b2bce3e44"
+        },
+        {
+          "file": "StatementCheck/Definitions.lean",
+          "name": "jumpTime",
+          "kind": "def",
+          "text": "def jumpTime (s : ℕ → ℝ) (n : ℕ) : ℝ := ∑ k ∈ Finset.range n, s k",
+          "elaborated": "8f68b66f18daf390e76be41362d1dfc86aa52a1bad6b33cbf293cad317cd424c"
+        },
+        {
+          "file": "StatementCheck/Definitions.lean",
+          "name": "IsJumpProcess",
+          "kind": "structure",
+          "text": "structure IsJumpProcess [G.LocallyFinite] (𝒜 : MeasurableSpace Ω) (r : ℕ → Ω → V → ℝ)\n    (Z : ℝ → Ω → V) (X : ℕ → Ω → V) (S : ℕ → Ω → ℝ) : Prop where\n  measurable_position : ∀ n, Measurable[mΩ] (X n)\n  measurable_time : ∀ n, Measurable[mΩ] (S n)\n  start : ∀ᵐ ω ∂P, X 0 ω = ρ\n  time_pos : ∀ᵐ ω ∂P, ∀ n, 0 < S n ω\n  step : ∀ (n : ℕ) (u : V) (t : ℝ), 0 ≤ t →\n    P⟦{ω | X (n + 1) ω = u ∧ t < S n ω} | 𝒜 ⊔ ((⨆ k ∈ Finset.Iic n,\n      MeasurableSpace.comap (X k) inferInstance) ⊔ ⨆ k ∈ Finset.Iio n,\n        MeasurableSpace.comap (S k) inferInstance)⟧ =ᵐ[P]\n      fun ω ↦ if G.Adj (X n ω) u then\n        r n ω u / (∑ w ∈ G.neighborFinset (X n ω), r n ω w) *\n          Real.exp (-((∑ w ∈ G.neighborFinset (X n ω), r n ω w) * t)) else 0\n  path : ∀ᵐ ω ∂P, ∀ n t, jumpTime (fun k ↦ S k ω) n ≤ t → t < jumpTime (fun k ↦ S k ω) (n + 1) →\n    Z t ω = X n ω",
+          "elaborated": "9338ad2e2ce20d6c83270922b4a68fa901af69c13fed4743c56afc66569fc924"
+        },
+        {
+          "file": "StatementCheck/Definitions.lean",
+          "name": "IsVertexReinforcedJumpProcess",
+          "kind": "def",
+          "text": "def IsVertexReinforcedJumpProcess [G.LocallyFinite] (ℓ : V → ℝ) (Z : ℝ → Ω → V) (X : ℕ → Ω → V)\n    (S : ℕ → Ω → ℝ) : Prop :=\n  IsJumpProcess G ρ P ⊥\n    (fun n ω u ↦ localTime ℓ (fun s ↦ Z s ω) u (jumpTime (fun k ↦ S k ω) n)) Z X S",
+          "elaborated": "8337e423723410d03b2f40ae9b1794e108d9f4926d8b16aa0276ec054d053a72"
+        },
+        {
+          "file": "StatementCheck/Examples.lean",
+          "name": "exists_isVertexReinforcedJumpProcess",
+          "kind": "theorem",
+          "text": "theorem exists_isVertexReinforcedJumpProcess {V : Type u} [Infinite V] [MeasurableSpace V]\n    [DiscreteMeasurableSpace V] (G : SimpleGraph V) [G.LocallyFinite] (isTree : G.IsTree) (ρ : V)\n    (ℓ : V → ℝ) (ℓ_pos : ∀ v, 0 < ℓ v) :\n    ∃ (Ω : Type u) (_ : MeasurableSpace Ω) (P : Measure Ω) (Z : ℝ → Ω → V) (X : ℕ → Ω → V)\n      (S : ℕ → Ω → ℝ), IsProbabilityMeasure P ∧ IsVertexReinforcedJumpProcess G ρ P ℓ Z X S :=",
+          "elaborated": "b9668dd85ecf4d795cd7168756187164da3fb49fa513d07fca919ec0012facf8"
+        },
+        {
+          "file": "StatementCheck/Examples.lean",
+          "name": "vertexReinforcedJumpProcess_transition_law",
+          "kind": "theorem",
+          "text": "theorem vertexReinforcedJumpProcess_transition_law {V : Type u} [Infinite V] [MeasurableSpace V]\n    [DiscreteMeasurableSpace V] (G : SimpleGraph V) [G.LocallyFinite] (isTree : G.IsTree) (ρ : V)\n    {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω) [IsProbabilityMeasure P] (ℓ : V → ℝ)\n    (ℓ_pos : ∀ v, 0 < ℓ v) (Z : ℝ → Ω → V) (X : ℕ → Ω → V) (S : ℕ → Ω → ℝ)\n    (isVertexReinforcedJumpProcess : IsVertexReinforcedJumpProcess G ρ P ℓ Z X S)\n    (measurable : ∀ t, Measurable (Z t))\n    (nonexplosive : ∀ᵐ ω ∂P, Tendsto (fun n ↦ jumpTime (fun k ↦ S k ω) n) atTop atTop)\n    (t : ℝ) (t_nonneg : 0 ≤ t) (v : V) (h : ℕ → ℝ) (h_pos : ∀ k, 0 < h k)\n    (h_tendsto : Tendsto h atTop (𝓝 0)) :\n    ∀ᵐ ω ∂P, G.Adj (Z t ω) v →\n      Tendsto (fun k ↦ (P⟦{ω | Z (t + h k) ω = v} | ⨆ s ∈ Set.Icc (0 : ℝ) t,\n        MeasurableSpace.comap (Z s) inferInstance⟧) ω / h k) atTop\n          (𝓝 (localTime ℓ (fun s ↦ Z s ω) v t)) :=",
+          "elaborated": "aa6ad688482f0a052b322529fbd8233ff4bc9bb576c51e4c31bb595e7551b812"
+        }
+      ]
+    },
+    {
+      "name": "Theorem 1.6",
+      "paper": {
+        "file": "paper/main.tex",
+        "first_line": 280,
+        "last_line": 285,
+        "text": "\\begin{theorem}\\label{thm.VJRP}\nAssume that for some $\\gamma>0$,\n$$\\lim_{n\\to\\infty}\\max_{|v|=n}\\left|\\frac{\\ell_v}{\\sqrt n}-\\gamma\\right|=0.$$\nThen the process $\\mathbf{Z}$ is a.s. recurrent if $\\br_r(\\Tcal)<\\frac{1}{8\\gamma^2}$\nand is a.s. transient if $\\br_r(\\Tcal)>\\frac{1}{8\\gamma^2}$.\n\\end{theorem}"
+      },
+      "lean": [
+        {
+          "file": "StatementCheck/Theorems.lean",
+          "name": "theorem_1_6",
+          "kind": "theorem",
+          "text": "theorem theorem_1_6\n    -- the tree\n    {V : Type*} [Infinite V] [MeasurableSpace V] [DiscreteMeasurableSpace V] (G : SimpleGraph V)\n    [G.LocallyFinite] (isTree : G.IsTree) (ρ : V) (branchingNumber_finite : branchingNumber G ρ < ∞)\n    -- the vertex-reinforced jump process with the initial values `ℓ_v > 0`\n    {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω) [IsProbabilityMeasure P] (ℓ : V → ℝ)\n    (ℓ_pos : ∀ v, 0 < ℓ v) (Z : ℝ → Ω → V) (X : ℕ → Ω → V) (S : ℕ → Ω → ℝ)\n    (isVertexReinforcedJumpProcess : IsVertexReinforcedJumpProcess G ρ P ℓ Z X S)\n    -- `max_{|v| = n} |ℓ_v / √n - γ| → 0` for some `γ > 0`\n    (γ : ℝ) (γ_pos : 0 < γ)\n    (limit : Tendsto (fun n : ℕ ↦ ⨆ v : {v // G.dist ρ v = n}, |ℓ v / √n - γ|) atTop (𝓝 0)) :\n    -- `Z` is a.s. recurrent if `br_r(𝒯) < 1 / (8 γ²)`: every vertex is visited at arbitrarily large times\n    (branchingRuinNumber G ρ < ENNReal.ofReal (1 / (8 * γ ^ 2)) →\n      ∀ᵐ ω ∂P, ∀ v, ∀ t, ∃ s ≥ t, Z s ω = v) ∧\n    -- `Z` is a.s. transient if `br_r(𝒯) > 1 / (8 γ²)`: every vertex is not visited after some time\n    (branchingRuinNumber G ρ > ENNReal.ofReal (1 / (8 * γ ^ 2)) →\n      ∀ᵐ ω ∂P, ∀ v, ∃ t, ∀ s ≥ t, Z s ω ≠ v) :=",
+          "elaborated": "f546a2671fd4aa970934d26bacff285b3ce229950f6740623d6cff05a6aad564"
+        }
+      ]
+    },
+    {
+      "name": "The paths from the root and the order of the edges",
+      "paper": {
+        "file": "paper/main.tex",
+        "first_line": 327,
+        "last_line": 327,
+        "text": "For each edge $e=\\{v^{-1},v\\}\\in E$, we denote by either $\\Pcal_e$ or $\\mathcal{P}_v$ to be the set of unoriented edges in the unique shortest path connecting $\\rho$ and $v$. For two edges $e_1=\\{v_1^{-1},v_1\\}$ and $e_2=\\{v_2^{-1},v_2\\}$, we write $e_1 \\le e_2$ or $v_1\\le e_2$ if $e_1\\in \\mathcal{P}_{e_2}$. We also write $e_1 < e_2$ or $v_1< e_2$ if $e_1\\in \\mathcal{P}_{e_2}\\setminus\\{e_2\\}$."
+      },
+      "lean": [
+        {
+          "file": "StatementCheck/Definitions.lean",
+          "name": "IsAncestor",
+          "kind": "def",
+          "text": "def IsAncestor (u v : V) : Prop := G.dist ρ v = G.dist ρ u + G.dist u v",
+          "elaborated": "43f6c59889f3820ae743f20655081690ebbddd2bd958c904519a1b1f7dd44886"
+        }
+      ]
+    },
+    {
+      "name": "The conductances (9)",
+      "paper": {
+        "file": "paper/main.tex",
+        "first_line": 329,
+        "last_line": 333,
+        "text": "For each unoriented edge $e\\in E$,  we assign a \\textbf{conductance} $c_{\\omega}(e)$ defined by\n\\begin{equation}\n    \\label{conductance}\n    c_{\\omega}(e)=\\prod_{\\sigma\\le e} A_{\\sigma},\\end{equation}\n    where we recall that $(A_e)_{e\\in E}$ is given by \\eqref{def.A}."
+      },
+      "lean": [
+        {
+          "file": "StatementCheck/Definitions.lean",
+          "name": "conductance",
+          "kind": "def",
+          "text": "noncomputable def conductance (ω : V → V → ℝ) (v : V) : ℝ :=\n  ∏ k ∈ Finset.range (G.dist ρ v), ratio G ρ ω ((parent G ρ)^[k] v)",
+          "elaborated": "4e2117f70ad63818642d05667e3e7b041c97c9d5aa81820ca734130997d03fb4"
+        },
+        {
+          "file": "StatementCheck/Definitions.lean",
+          "name": "conductanceEnv",
+          "kind": "def",
+          "text": "noncomputable def conductanceEnv [G.LocallyFinite] (c : Sym2 V → ℝ) (v u : V) : ℝ :=\n  c s(v, u) / ∑ w ∈ G.neighborFinset v, c s(v, w)",
+          "elaborated": "49afe0a0659382c5b946d10ac03dbb30ea5c39f5b572648f9d67e020cf755a2c"
+        }
+      ]
+    },
+    {
+      "name": "Proposition 2.1",
+      "paper": {
+        "file": "paper/main.tex",
+        "first_line": 337,
+        "last_line": 340,
+        "text": "\\begin{proposition}\\label{rwc}\n    In an environment $\\omega\\in \\Omega$, the process $\\X$ is the random walk with conductances $(c_{\\omega}(e))_{e\\in E}$, i.e. for each $\\{u,v\\}\\in E$ we have\n    $$\\omega_{v,u}=\\frac{c_{\\omega}(v,u)}{\\sum_{w\\in \\mathcal{N}_v} c_{\\omega}(v,w)}.$$\n\\end{proposition}"
+      },
+      "lean": [
+        {
+          "file": "StatementCheck/Lemmas.lean",
+          "name": "proposition_2_1",
+          "kind": "theorem",
+          "text": "theorem proposition_2_1 {V : Type*} [Infinite V] (G : SimpleGraph V) [G.LocallyFinite] (isTree : G.IsTree)\n    (ρ : V)\n    -- the environment, with `ω_{v,u} > 0` for neighbours `u, v`\n    (ω : V → V → ℝ) (isEnvironment : IsEnvironment G ω) (ω_pos : ∀ v u, G.Adj v u → 0 < ω v u)\n    -- the conductances\n    (c : Sym2 V → ℝ) (c_def : ∀ v, v ≠ ρ → c (edge G ρ v) = conductance G ρ ω v) :\n    ∀ v u, G.Adj v u → ω v u = c s(v, u) / ∑ w ∈ G.neighborFinset v, c s(v, w) :=",
+          "elaborated": "8d5f9302153a3004b29509ee14b1066e99306a8d7c08386127783355522cf4a0"
+        }
+      ]
+    },
+    {
+      "name": "Definition 1",
+      "paper": {
+        "file": "paper/main.tex",
+        "first_line": 343,
+        "last_line": 351,
+        "text": "\\begin{definition}\\label{def:1}\nLet $\\Vec{E}=\\{(u,v)\\in V\\times V:\\{u,v\\}\\in E\\}$ be the set of directed edges. We call a function $\\theta: \\Vec{E}\\to\\R$ a \\textbf{flow} from the root $\\rho$ to $\\infty$ if \n \\begin{itemize}\n     \\item $\\theta$ is \\textit{antisymmetric} on  $\\Vec{E}$, i.e.\n$\\theta(v,v^{-1}) = - \\theta(v^{-1},v)$ for all $v\\in V\\setminus\\{\\rho\\}$,\n\\item  it satisfies the \\textit{node law} in the sense that $\\sum_{u\\in\\Ncal_{v}}\\theta(v,u)=0$ for all $v\\in V\\setminus\\{\\rho\\}$, and\n\\item $\\theta(v^{-1},v) \\ge 0 \\text{ for all } v\\in V\\setminus\\{\\rho\\}$.\n \\end{itemize}\n\\end{definition}"
+      },
+      "lean": [
+        {
+          "file": "StatementCheck/Definitions.lean",
+          "name": "IsFlow",
+          "kind": "structure",
+          "text": "structure IsFlow [G.LocallyFinite] (θ : V → V → ℝ) : Prop where\n  antisymm : ∀ v, v ≠ ρ → θ v (parent G ρ v) = -θ (parent G ρ v) v\n  node_law : ∀ v, v ≠ ρ → ∑ u ∈ G.neighborFinset v, θ v u = 0\n  nonneg : ∀ v, v ≠ ρ → 0 ≤ θ (parent G ρ v) v",
+          "elaborated": "181088974e0b837019e1c1596194a746785552be319c5686d8ac1fcd96ca12dd"
+        }
+      ]
+    },
+    {
+      "name": "The strength of a flow and the Lyapunov function (10)",
+      "paper": {
+        "file": "paper/main.tex",
+        "first_line": 353,
+        "last_line": 361,
+        "text": " For an undirected edge $e=\\{v^{-1},v\\}\\in E$, we write $\\theta(e)=\\theta(v^{-1}, v)$, which is always non-negative. \nLet $\\|\\theta\\|=\\sum_{u\\in\\Ncal_{\\rho}}\\theta(\\rho,u)$\nstand for the strength of the flow $\\theta$. We call $\\theta$ a unit flow if $\\|\\theta\\|=1$.\nWe denote by $\\Theta$ the set of all unit flows from $\\rho$ to $\\infty$.\n\nFor each flow $\\theta\\in\\Theta$, we consider the \\textbf{Lyapunov function} $f_{\\omega,\\theta}:V\\to [0,\\infty)$ given by \n\\begin{equation}\\label{f.def}\nf_{\\omega,\\theta}(\\rho)=0\\quad\\text{and}\\quad\nf_{\\omega,\\theta}(v) =  \\sum_{e\\in \\Pcal_v}\\frac{\\theta(e)}{c_{\\omega}(e)}\\quad\\text{for $v\\in V\\setminus\\{\\rho\\}$}.\\end{equation}"
+      },
+      "lean": [
+        {
+          "file": "StatementCheck/Definitions.lean",
+          "name": "flowAt",
+          "kind": "def",
+          "text": "noncomputable def flowAt (θ : V → V → ℝ) (v : V) : ℝ := θ (parent G ρ v) v",
+          "elaborated": "9698fd47db88901b46cdf4c8254ce9d843c2b49cf251d9f4cff70503ca35b051"
+        },
+        {
+          "file": "StatementCheck/Definitions.lean",
+          "name": "strength",
+          "kind": "def",
+          "text": "noncomputable def strength [G.LocallyFinite] (θ : V → V → ℝ) : ℝ := ∑ u ∈ G.neighborFinset ρ, θ ρ u",
+          "elaborated": "76063aed1806a962823223c32348048e48138a8a27b903dc5fd9a84bcdd7e9a5"
+        },
+        {
+          "file": "StatementCheck/Definitions.lean",
+          "name": "lyapunov",
+          "kind": "def",
+          "text": "noncomputable def lyapunov (c : V → ℝ) (θ : V → V → ℝ) (v : V) : ℝ :=\n  ∑ k ∈ Finset.range (G.dist ρ v), flowAt G ρ θ ((parent G ρ)^[k] v) / c ((parent G ρ)^[k] v)",
+          "elaborated": "1a3f3d4bec3723ca65eb66f697ed35636ec0665748ecedbe572cc1246df19ebe"
+        }
+      ]
+    },
+    {
+      "name": "Proposition 2.2",
+      "paper": {
+        "file": "paper/main.tex",
+        "first_line": 367,
+        "last_line": 369,
+        "text": "\\begin{proposition}\\label{lem.Lyapunov}\n    The process $\\X$ is $P_{\\omega,v_0}$-almost surely transient if and only if there exists a flow $\\theta\\in\\Theta$ such that $\\sup_{u\\in V}f_{\\omega,\\theta}(u)<\\infty.$\n\\end{proposition}"
+      },
+      "lean": [
+        {
+          "file": "StatementCheck/Lemmas.lean",
+          "name": "proposition_2_2",
+          "kind": "theorem",
+          "text": "theorem proposition_2_2 {V : Type*} [Infinite V] [MeasurableSpace V] [DiscreteMeasurableSpace V]\n    (G : SimpleGraph V) [G.LocallyFinite] (isTree : G.IsTree) (ρ : V)\n    (ω : V → V → ℝ) (isEnvironment : IsEnvironment G ω) (ω_pos : ∀ v u, G.Adj v u → 0 < ω v u)\n    (v₀ : V) :\n    (∀ᵐ x ∂quenchedLaw G ω v₀, ∀ v, ∀ᶠ n in atTop, x n ≠ v) ↔\n      ∃ θ, IsFlow G ρ θ ∧ strength G ρ θ = 1 ∧\n        BddAbove (Set.range (lyapunov G ρ (conductance G ρ ω) θ)) :=",
+          "elaborated": "934f4cf326b2df652635c363820d1753ce014cd572d1f6d84abd89eb9a750105"
+        }
+      ]
+    },
+    {
+      "name": "The metric on the boundary and the Hausdorff dimension",
+      "paper": {
+        "file": "paper/main.tex",
+        "first_line": 402,
+        "last_line": 419,
+        "text": "Recall that the boundary $\\partial\\Tcal$ is the set of all infinite rays of $\\Tcal$. The metric between two rays $\\xi, \\eta\\in \\partial\\Tcal$ with the last common edge $e$ is defined by\n$$d(\\xi,\\eta)=\\frac{1}{|e|},$$\nand $d(\\xi,\\eta)=1$ if they have no common edge. \n%Note that the metric space $(\\partial\\Tcal,d)$ is Cantor space in the sense that it is compact and completely disconnected set without isolated points.\nFor a subset $U\\subset \\partial\\Tcal$, we define its diameter by ${\\rm diam}(U)=\\sup_{\\xi,\\eta\\in U}d(\\xi,\\eta)$. We say a collection of subsets $(C_k)_{k\\in\\N}$ of $\\partial\\Tcal$ is a cover of $U$ if   $U\\subset \\bigcup_{k\\in \\N} C_k$. \n\nFor $\\lambda>0$, the $\\lambda$-Hausdorff measure of a subset $U\\subset\\partial \\Tcal$ is given by\n$\\mathcal{H}_{\\lambda}(U)=\\lim_{\\delta\\downarrow 0}\\mathcal{H}_{\\lambda}^{\\delta}(U)$ where $$\\mathcal{H}_{\\lambda}^{\\delta}(U)=\\inf\\Big\\{\\sum_{k=1}^{\\infty}({\\rm diam} C_k )^{\\lambda}: (C_k)_{k\\in \\N} \\text{ is a cover of }U \\text{ and }{\\rm diam}(C_k)\\le \\delta \\text{ for all } k\\in \\N\\Big\\}.$$\nThe \\textit{Hausdorff dimension} of $\\partial\\Tcal$ is given by\n\\begin{align*}\\dim_{\\mathcal H}(\\partial\\Tcal) & = \\sup\\Big\\{\\lambda>0: \\mathcal{H}_{\\lambda}(\\partial \\Tcal)>0 \\Big\\}.\\end{align*}\nFor each $e\\in E$, let $U_e=\\{\\xi\\in \\partial\\Tcal: \\xi_{|e|}=e\\}$. We have that ${\\rm diam}(U_e)\\le1/|e|$. Furthermore, one can easily show that a subset $\\pi\\subset E$ is a cutset if and only if $\\{U_e : e\\in \\pi\\}$ is a cover of $\\partial \\Tcal$ and no proper subset of $\\pi$ has this property.  \nHence \\begin{align} \\nonumber\n\\mathcal{H}_{\\lambda}^{\\delta}(\\partial \\Tcal)\n&=\\inf\\Big\\{ \\sum_{e\\in \\pi}({\\rm diam}(U_e))^{\\lambda} : \\pi \\text{ a cutset }, {\\rm diam}(U_e)\\le \\delta \\text{ for all } e\\in \\pi\\Big\\} \\\\\n& = \\inf\\Big\\{ \\sum_{e\\in \\pi}|e|^{-\\lambda} : \\pi \\text{ a cutset}, \\min_{e\\in \\pi}|e|\\ge 1/{\\delta} \\Big\\}. \\label{H.delta}\n\\end{align}\nAs a consequence we have\n$$\\dim_{\\mathcal H}(\\partial\\Tcal)={\\rm br}_r(\\Tcal).$$"
+      },
+      "lean": [
+        {
+          "file": "StatementCheck/Definitions.lean",
+          "name": "IsBoundaryDist",
+          "kind": "def",
+          "text": "def IsBoundaryDist (ξ η : ℕ → V) (r : ℝ) : Prop :=\n  (ξ = η ∧ r = 0) ∨\n    ∃ n, ξ n = η n ∧ (∀ m, ξ m = η m → m ≤ n) ∧ r = if n = 0 then 1 else 1 / (n : ℝ)",
+          "elaborated": "f34dac7d1836752f0bc652501b6f808ee57dcefa575782e7e5bc5ffb28d715d3"
+        },
+        {
+          "file": "StatementCheck/Lemmas.lean",
+          "name": "hausdorff_dimension",
+          "kind": "theorem",
+          "text": "theorem hausdorff_dimension {V : Type*} (G : SimpleGraph V) [G.LocallyFinite] (isTree : G.IsTree)\n    (ρ : V) (D : Type*) [MetricSpace D] (e : D ≃ {ξ : ℕ → V // IsRay G ρ ξ})\n    (dist_def : ∀ x y, IsBoundaryDist (e x).1 (e y).1 (dist x y)) :\n    dimH (Set.univ : Set D) = branchingRuinNumber G ρ :=",
+          "elaborated": "07a169260c09317606e8a446ee0617ce845533a1417e88121edf42dff16eb93f"
+        }
+      ]
+    },
+    {
+      "name": "The upper Minkowski dimension",
+      "paper": {
+        "file": "paper/main.tex",
+        "first_line": 421,
+        "last_line": 425,
+        "text": "The upper \\textit{Minkowski dimension} (which is also called the upper box dimension, entropy dimension or Kolmogorov capacity) is given by\n\\begin{align*}\n\\overline{\\dim}(\\partial\\Tcal) = \\limsup_{\\eps\\downarrow 0} \\frac{\\log N_{\\eps}(\\partial\\Tcal)}{\\log (1/\\eps)}, \n\\end{align*}\nwhere $$N_{\\eps}(\\partial\\Tcal)=\\inf\\Big\\{n\\in \\N: \\text{ there exists a finite covering } \\partial\\Tcal\\subset \\bigcup_{k=1}^n C_k \\text{ with } {\\rm diam} C_k\\le \\eps  \\Big\\}.$$ "
+      },
+      "lean": [
+        {
+          "file": "StatementCheck/Definitions.lean",
+          "name": "coveringNumber",
+          "kind": "def",
+          "text": "noncomputable def coveringNumber (𝒳 : Type*) [PseudoMetricSpace 𝒳] (ε : ℝ) : ℕ :=\n  sInf {n | ∃ C : Fin n → Set 𝒳, (⋃ i, C i) = Set.univ ∧ ∀ i, ∀ x ∈ C i, ∀ y ∈ C i, dist x y ≤ ε}",
+          "elaborated": "0a190307832ed41a487a84e30dd2a64c08df64ce12c27507c699fe0d2a6a2ed8"
+        },
+        {
+          "file": "StatementCheck/Definitions.lean",
+          "name": "upperMinkowskiDimension",
+          "kind": "def",
+          "text": "noncomputable def upperMinkowskiDimension (𝒳 : Type*) [PseudoMetricSpace 𝒳] : EReal :=\n  limsup (fun ε : ℝ ↦ ((Real.log (coveringNumber 𝒳 ε) / Real.log (1 / ε) : ℝ) : EReal)) (𝓝[>] 0)",
+          "elaborated": "5cfdd5395664078cbf82e745164f7701466ae514fa0332b5781beb2a6e26b18d"
+        }
+      ]
+    },
+    {
+      "name": "Proposition 2.3",
+      "paper": {
+        "file": "paper/main.tex",
+        "first_line": 433,
+        "last_line": 437,
+        "text": "\\begin{proposition}\\label{energy.bound}\n    Let $\\theta$ be a unit flow and $(c(e))_{e\\in E}$ be conductances on $\\Tcal$ such that  $$\\sum_{e\\in E} \\frac{\\theta^2(e)}{c(e)}<\\infty.$$\n    Then for any cut set $\\pi$ such that $\\min_{e\\in\\pi}|e|\\ge n$, we have\n    $$\\sum_{e\\in E} \\frac{\\theta^2(e)}{c(e)} \\ge  \\left( \\sum_{e\\in \\pi} \\Big(\\sum_{\\sigma\\le e}c(\\sigma)^{-1}\\Big)^{-1}\\right)^{-1}.$$\n\\end{proposition} "
+      },
+      "lean": [
+        {
+          "file": "StatementCheck/Lemmas.lean",
+          "name": "proposition_2_3",
+          "kind": "theorem",
+          "text": "theorem proposition_2_3 {V : Type*} [Infinite V] (G : SimpleGraph V) [G.LocallyFinite] (isTree : G.IsTree)\n    (ρ : V)\n    -- a unit flow `θ` and conductances `c(e) > 0` with `∑_e θ(e)² / c(e) < ∞`\n    (θ : V → V → ℝ) (isFlow : IsFlow G ρ θ) (unit : strength G ρ θ = 1)\n    (c : V → ℝ) (c_pos : ∀ v, v ≠ ρ → 0 < c v)\n    (summable : Summable fun v : {v // v ≠ ρ} ↦ flowAt G ρ θ v ^ 2 / c v)\n    -- a cutset `π` with `|e| ≥ n` for `e ∈ π`\n    (n : ℕ) (π : Set (Sym2 V)) (isCutset : IsCutset G ρ π) (_far : ∀ e ∈ π, n ≤ edgeDist G ρ e) :\n    -- `∑_e θ(e)² / c(e) ≥ (∑_{e ∈ π} (∑_{σ ≤ e} c(σ)⁻¹)⁻¹)⁻¹`\n    ∑' v : {v // v ≠ ρ}, flowAt G ρ θ v ^ 2 / c v ≥\n      (∑' v : {v // v ≠ ρ ∧ edge G ρ v ∈ π},\n        (∑ k ∈ Finset.range (G.dist ρ v), (c ((parent G ρ)^[k] v))⁻¹)⁻¹)⁻¹ :=",
+          "elaborated": "fd3ff897a46edb5cedc622d993e578347d68d5610665fa99002a7dabf6efc80e"
+        }
+      ]
+    },
+    {
+      "name": "Proposition 2.4",
+      "paper": {
+        "file": "paper/main.tex",
+        "first_line": 465,
+        "last_line": 471,
+        "text": "\\begin{proposition} \\label{ener.mtd}\nAssume that there exists a real number $\\lambda$ and a unit flow $\\theta$ on $\\Tcal$ such that \n\\begin{align}\n    \\sup_{v\\in V} \\sum_{e\\in \\mathcal{P}_v} \\theta(e) |e|^{\\lambda-1}<\\infty.\n\\end{align}\nThen ${\\rm br}_r(\\Tcal)\\ge \\lambda$.\n\\end{proposition}"
+      },
+      "lean": [
+        {
+          "file": "StatementCheck/Lemmas.lean",
+          "name": "proposition_2_4",
+          "kind": "theorem",
+          "text": "theorem proposition_2_4 {V : Type*} [Infinite V] (G : SimpleGraph V) [G.LocallyFinite] (isTree : G.IsTree)\n    (ρ : V)\n    -- a number `λ` and a unit flow `θ` with `sup_v ∑_{e ∈ 𝒫_v} θ(e) |e|^(λ - 1) < ∞`\n    (lam : ℝ) (θ : V → V → ℝ) (isFlow : IsFlow G ρ θ) (unit : strength G ρ θ = 1)\n    (bounded : BddAbove (Set.range fun v ↦ ∑ k ∈ Finset.range (G.dist ρ v),\n      flowAt G ρ θ ((parent G ρ)^[k] v) * (G.dist ρ ((parent G ρ)^[k] v) : ℝ) ^ (lam - 1))) :\n    (branchingRuinNumber G ρ : EReal) ≥ lam :=",
+          "elaborated": "f7bb568006fa614076a246a0553961ec31aaf0cdf626ef14e6425d5776f2e2e2"
+        }
+      ]
+    },
+    {
+      "name": "Proposition 2.5",
+      "paper": {
+        "file": "paper/main.tex",
+        "first_line": 493,
+        "last_line": 498,
+        "text": "\\begin{proposition}\n    \\label{brr.def2} We have that\n\\begin{equation*}\n    {\\rm br}_r(\\Tcal) = \\sup\\left\\{\\lambda > 0 :\\exists\\text{  a non-zero flow } \\theta \\text{ such that } \\forall e \\in E, \\theta(e) \\leq |e|^{-\\lambda} \\right\\}.\n\\end{equation*}   \n\\end{proposition} "
+      },
+      "lean": [
+        {
+          "file": "StatementCheck/Lemmas.lean",
+          "name": "proposition_2_5",
+          "kind": "theorem",
+          "text": "theorem proposition_2_5 {V : Type*} [Infinite V] (G : SimpleGraph V) [G.LocallyFinite] (isTree : G.IsTree)\n    (ρ : V) :\n    branchingRuinNumber G ρ = sSup {r : ℝ≥0∞ | ∃ lam : ℝ, 0 < lam ∧ r = ENNReal.ofReal lam ∧\n      ∃ θ, IsFlow G ρ θ ∧ (∃ v, v ≠ ρ ∧ flowAt G ρ θ v ≠ 0) ∧\n        ∀ v, v ≠ ρ → flowAt G ρ θ v ≤ (G.dist ρ v : ℝ) ^ (-lam)} :=",
+          "elaborated": "1e8c23ffb9f6bff1239cc65d1e9929802ae51af812ecaa0189e12b9b2c7b84b7"
+        }
+      ]
+    },
+    {
+      "name": "Hitting probabilities and the Doob transform (18)",
+      "paper": {
+        "file": "paper/main.tex",
+        "first_line": 514,
+        "last_line": 526,
+        "text": "Let $W$ be a subset of $V$ and let $\\tau_W=\\inf\\{n\\ge0 :X_n\\in W\\}$ and $h_{\\omega}^W(v)=P_{\\omega,v}(\\tau_W<\\infty)$ be respectively the first hitting time to $W$ and the probability that the walk starting from $v$ eventually hits $W$ in a finite time. Note that $h^W_{\\omega}$  defines a harmonic function on $V\\setminus W$ in the sense that $h^W_{\\omega}(v)=\\sum_{u\\in \\mathcal{N}_v} \\omega_{v,u}h^W_{\\omega}(u)$ for all vertices $v\\in V\\setminus W$. Assume that $h^W_{\\omega}(v)>0$ for all $v\\in V\\setminus W$.\n\nLet $\\widetilde{\\omega}=(\\widetilde{\\omega}_{v,u})_{{v\\in V}, u\\in\\mathcal{N}_v}$ with \n\\begin{align}\n\\label{omega.trans}\n\\widetilde{\\omega}_{v,u}=\n\\left\\{\\begin{matrix}\n{\\omega}_{v,u} & \\text{for $v\\in W$ and $u\\in V\\setminus W$,}\\\\\n\\displaystyle \\frac{h^W_{\\omega}(u)}{h^W_{\\omega}(v)} {\\omega}_{v,u} & \\text{otherwise}.\n\\end{matrix}\\right.\n\\end{align}\nNote that $\\widetilde{\\omega}\\in \\Omega$. \nThe corresponding probability measure $P_{\\widetilde\\omega, v}$ is called the Doob $h$-transformation of $P_{\\omega, v}$. Let $\\mathcal F_n=\\sigma(X_0,\\ldots,X_n)$ and $\\mathcal F_\\infty=\\sigma(\\bigcup_{n\\ge0}\\mathcal F_n)$. Let $$\\mathcal F_{\\tau_W} := \\left\\{ B\\in\\mathcal F_\\infty: B\\cap\\{\\tau_W\\le n\\}\\in\\mathcal F_n \\text{ for every }n\\ge0 \\right\\}.$$"
+      },
+      "lean": [
+        {
+          "file": "StatementCheck/Definitions.lean",
+          "name": "hitProb",
+          "kind": "def",
+          "text": "noncomputable def hitProb [MeasurableSpace V] (ω : V → V → ℝ) (W : Set V) (v : V) : ℝ :=\n  (quenchedLaw G ω v).real {x | ∃ n, x n ∈ W}",
+          "elaborated": "11eb24da60d269355124e58966a45c0d3ba88afba7df35b8f73172623c074208"
+        },
+        {
+          "file": "StatementCheck/Lemmas.lean",
+          "name": "hitProb_eq_sum",
+          "kind": "theorem",
+          "text": "theorem hitProb_eq_sum {V : Type*} [Infinite V] [MeasurableSpace V] [DiscreteMeasurableSpace V]\n    (G : SimpleGraph V) [G.LocallyFinite] (isTree : G.IsTree) (ω : V → V → ℝ)\n    (isEnvironment : IsEnvironment G ω) (W : Set V) (v : V) (hv : v ∉ W) :\n    hitProb G ω W v = ∑ u ∈ G.neighborFinset v, ω v u * hitProb G ω W u :=",
+          "elaborated": "629afcf893679877c6d7631e9b41d1be5d04830440cd40593f9d4eb4d869d749"
+        },
+        {
+          "file": "StatementCheck/Definitions.lean",
+          "name": "doobTransform",
+          "kind": "def",
+          "text": "noncomputable def doobTransform [MeasurableSpace V] (ω : V → V → ℝ) (W : Set V) (v u : V) : ℝ :=\n  if v ∈ W ∧ u ∉ W then ω v u else hitProb G ω W u / hitProb G ω W v * ω v u",
+          "elaborated": "8c3fb4ee0f15a2e70d69700be499eb82a70814ed5ef1da8fa3e4acb0908596f9"
+        }
+      ]
+    },
+    {
+      "name": "Proposition 2.6",
+      "paper": {
+        "file": "paper/main.tex",
+        "first_line": 529,
+        "last_line": 532,
+        "text": "\\begin{proposition}\\label{h.trans}\nThe law of $\\X$ in environment $\\omega$, conditioned on the event $\\{\\tau_W<\\infty\\}$, is equal, up to time $\\tau_W$, to the probability law of $\\X$ in environment $\\widetilde{\\omega}$, i.e., for any $B\\in\\mathcal F_{\\tau_W}$, we have\n\\begin{equation*}P_{\\omega,v}(B\\mid\\tau_W<\\infty) =P_{\\widetilde{\\omega},v}(B).\\end{equation*}\n\\end{proposition}"
+      },
+      "lean": [
+        {
+          "file": "StatementCheck/Lemmas.lean",
+          "name": "proposition_2_6",
+          "kind": "theorem",
+          "text": "theorem proposition_2_6 {V : Type*} [Infinite V] [MeasurableSpace V] [DiscreteMeasurableSpace V]\n    (G : SimpleGraph V) [G.LocallyFinite] (isTree : G.IsTree)\n    (ω : V → V → ℝ) (isEnvironment : IsEnvironment G ω)\n    -- a set `W` with `h_ω^W(v) > 0` for `v ∉ W`\n    (W : Set V) (hitProb_pos : ∀ v, v ∉ W → 0 < hitProb G ω W v) :\n    IsEnvironment G (doobTransform G ω W) ∧\n    -- an event `B` in the `σ`-field `ℱ_{τ_W}`\n    ∀ (v : V) (B : Set (ℕ → V)), MeasurableSet B →\n      (∀ n, MeasurableSet[⨆ i ∈ Finset.Iic n, MeasurableSpace.comap (fun x : ℕ → V ↦ x i) inferInstance]\n        (B ∩ {x | ∃ i ≤ n, x i ∈ W})) →\n      ProbabilityTheory.cond (quenchedLaw G ω v) {x | ∃ n, x n ∈ W} B =\n        quenchedLaw G (doobTransform G ω W) v B :=",
+          "elaborated": "61fa26e135a79314818b84011d33a004b1971f07e5ecce9c4b2a7e6a7433a478"
+        }
+      ]
+    },
+    {
+      "name": "Proposition 2.7",
+      "paper": {
+        "file": "paper/main.tex",
+        "first_line": 536,
+        "last_line": 540,
+        "text": "\\begin{proposition}\\label{strong.trans}\n    The process $\\X$ is $P_{\\omega,v}$-almost surely strongly transient if and only if $\\X$ is $P_{\\omega,v}$-almost surely transient and\n    $$\\sum_{\\{v^{-1},v\\}\\in E}c_{\\omega}(v^{-1},v) h_{\\omega}(v)h_{\\omega}(v^{-1})\n<\\infty.$$\n\\end{proposition}"
+      },
+      "lean": [
+        {
+          "file": "StatementCheck/Lemmas.lean",
+          "name": "proposition_2_7",
+          "kind": "theorem",
+          "text": "theorem proposition_2_7 {V : Type*} [Infinite V] [MeasurableSpace V] [DiscreteMeasurableSpace V]\n    (G : SimpleGraph V) [G.LocallyFinite] (isTree : G.IsTree) (ρ : V)\n    (ω : V → V → ℝ) (isEnvironment : IsEnvironment G ω) (ω_pos : ∀ v u, G.Adj v u → 0 < ω v u) :\n    -- with `h_ω(v) = P_{ω,v}(τ < ∞)`\n    IsStronglyTransient G ρ ω ↔ IsTransient G ω ∧\n      Summable fun v : {v // v ≠ ρ} ↦\n        conductance G ρ ω v * hitProb G ω {ρ} v * hitProb G ω {ρ} (parent G ρ v) :=",
+          "elaborated": "66647a129f1546365a75d3af854fe2521cb2ceabbabab9b42bf96c9affa23391"
+        }
+      ]
+    },
+    {
+      "name": "Percolations and clusters",
+      "paper": {
+        "file": "paper/main.tex",
+        "first_line": 553,
+        "last_line": 556,
+        "text": "For each edge $e\\in E$, we assign a Bernoulli random variable $\\xi_e$ with parameter $p_e$. The collection $(\\xi_e)_{e\\in E}$ is not necessarily independent or identically distributed. We say that $e$ is \\textit{open} if $\\xi_e=1$, and \\textit{closed} otherwise.\nLet $\\mathbf{Q}$ stand for the probability measure associated with $(\\xi_e)_{e\\in E}$. We call $\\mathbf Q$ a \\textit{percolation} on $\\Tcal$. By removing all closed edges from $E$, we obtain connected components consisting of open edges, which we call \\textit{clusters}. If two vertices $x$ and $y$ are in the same cluster, we write $x\\leftrightarrow y$. The cluster containing $x$ is denoted by\n$$\\mathcal{K}_{x}=\\{y\\in V:x\\leftrightarrow y\\}.$$\nFor $x,y\\in V$, we write $x\\le y$ if $x$ lies on the shortest path from $\\rho$ to $y$, and denote by $x\\wedge y$ the last common vertex of the shortest paths from $\\rho$ to $x$ and $y$."
+      },
+      "lean": [
+        {
+          "file": "StatementCheck/Definitions.lean",
+          "name": "cluster",
+          "kind": "def",
+          "text": "def cluster (o : Set (Sym2 V)) : Set V := {x | (SimpleGraph.fromEdgeSet (o ∩ G.edgeSet)).Reachable ρ x}",
+          "elaborated": "b9db9fd90760b3bfe5ae7961f60d7d72e2b8c47d547eafbe58862cd02115818b"
+        },
+        {
+          "file": "StatementCheck/Definitions.lean",
+          "name": "IsMeet",
+          "kind": "def",
+          "text": "def IsMeet (z x y : V) : Prop :=\n  (IsAncestor G ρ z x ∧ IsAncestor G ρ z y) ∧\n    ∀ w, IsAncestor G ρ w x → IsAncestor G ρ w y → G.dist ρ w ≤ G.dist ρ z",
+          "elaborated": "2d0e4535cdfdb8c0092f7607eb90900364352d3518e8c831195e6f9da9f73050"
+        }
+      ]
+    },
+    {
+      "name": "Definition 2",
+      "paper": {
+        "file": "paper/main.tex",
+        "first_line": 558,
+        "last_line": 567,
+        "text": "\\begin{definition}\n    A percolation $\\mathbf Q$ is called quasi-independent if there exists a constant $K\\in (0,\\infty)$ such that\n\\begin{align}\\label{eq:quasi}\n\\mathbf Q_p(\\rho\\leftrightarrow x,\\rho\\leftrightarrow y)\\mathbf Q_p(\\rho\\leftrightarrow x\\wedge y)\\le K\\mathbf Q_p(\\rho\\leftrightarrow x)\\mathbf Q_p(\\rho\\leftrightarrow y),\n\\end{align}\nor equivalently,\n\\begin{align*}\n\\mathbf{Q}(\\rho\\leftrightarrow x,\\rho\\leftrightarrow y \\ | \\ \\rho\\leftrightarrow x\\wedge y)\\le K  \\mathbf{Q}(\\rho\\leftrightarrow x \\ | \\ \\rho\\leftrightarrow  x\\wedge y)\\mathbf{Q}(\\rho\\leftrightarrow y \\ | \\ \\rho\\leftrightarrow x\\wedge y),\\end{align*}\n    for all $x, y \\in V\\setminus\\{\\rho\\}$.\n\\end{definition}"
+      },
+      "lean": [
+        {
+          "file": "StatementCheck/Definitions.lean",
+          "name": "IsQuasiIndependent",
+          "kind": "def",
+          "text": "def IsQuasiIndependent : Prop :=\n  ∃ K : ℝ, 0 < K ∧ ∀ x y z, x ≠ ρ → y ≠ ρ → IsMeet G ρ z x y →\n    Q.real {ω | x ∈ cluster G ρ (O ω) ∧ y ∈ cluster G ρ (O ω)} * Q.real {ω | z ∈ cluster G ρ (O ω)} ≤\n      K * Q.real {ω | x ∈ cluster G ρ (O ω)} * Q.real {ω | y ∈ cluster G ρ (O ω)}",
+          "elaborated": "0f495ac0c6eff12ba6a579029b622da42cbb343288e4a7656be2c5c1b13e0cac"
+        },
+        {
+          "file": "StatementCheck/Lemmas.lean",
+          "name": "isQuasiIndependent_iff_cond",
+          "kind": "theorem",
+          "text": "theorem isQuasiIndependent_iff_cond {V : Type*} [Infinite V] (G : SimpleGraph V) [G.LocallyFinite]\n    (isTree : G.IsTree) (ρ : V) {Ω : Type*} [MeasurableSpace Ω] (Q : Measure Ω) [IsProbabilityMeasure Q]\n    (O : Ω → Set (Sym2 V)) (measurable : ∀ e ∈ G.edgeSet, MeasurableSet {ω | e ∈ O ω}) :\n    IsQuasiIndependent G ρ Q O ↔ ∃ K : ℝ, 0 < K ∧ ∀ x y z, x ≠ ρ → y ≠ ρ → IsMeet G ρ z x y →\n      (ProbabilityTheory.cond Q {ω | z ∈ cluster G ρ (O ω)}).real\n          {ω | x ∈ cluster G ρ (O ω) ∧ y ∈ cluster G ρ (O ω)} ≤\n        K * (ProbabilityTheory.cond Q {ω | z ∈ cluster G ρ (O ω)}).real {ω | x ∈ cluster G ρ (O ω)} *\n          (ProbabilityTheory.cond Q {ω | z ∈ cluster G ρ (O ω)}).real {ω | y ∈ cluster G ρ (O ω)} :=",
+          "elaborated": "41c80ac603436ca91df653d11f3f602111bc819746420398c209bb8cdeccb03e"
+        }
+      ]
+    },
+    {
+      "name": "Adapted conductances",
+      "paper": {
+        "file": "paper/main.tex",
+        "first_line": 568,
+        "last_line": 568,
+        "text": "For each $e=\\{u^{-1},u\\}\\in E$, let $$\\widehat{c}(e):=\\frac{\\mathbf{Q}(u\\in \\mathcal{K}_{\\rho})}{\\mathbf{Q}(e \\text{ is closed}\\mid u^{-1}\\in \\mathcal{K}_{\\rho})}.$$ We call $(\\widehat c(e))_{e\\in E}$ \\textit{adapted conductances} to $\\mathbf{Q}$. We will use the following result:"
+      },
+      "lean": [
+        {
+          "file": "StatementCheck/Definitions.lean",
+          "name": "IsAdapted",
+          "kind": "def",
+          "text": "def IsAdapted (c : Sym2 V → ℝ) : Prop :=\n  ∀ v, v ≠ ρ → c (edge G ρ v) = Q.real {ω | v ∈ cluster G ρ (O ω)} /\n    (ProbabilityTheory.cond Q {ω | parent G ρ v ∈ cluster G ρ (O ω)}).real {ω | edge G ρ v ∉ O ω}",
+          "elaborated": "429427914fb5f8323e490fcf3b51df627dac9ec4279c8bd142c4fc41075b2e5a"
+        }
+      ]
+    },
+    {
+      "name": "Lemma 3.1",
+      "paper": {
+        "file": "paper/main.tex",
+        "first_line": 569,
+        "last_line": 571,
+        "text": "\\begin{lemma}[Theorem 5.19 in \\cite{LP2016}]\\label{lem:qp} Let $\\mathbf{Q}$ be a quasi-independent percolation on tree $\\Tcal=(V,E)$.  \nAssume that the random walk among adapted conductances $(\\widehat{c}(e))_{e\\in E}$ is transient. Then   $\\mathbf{Q}(|\\mathcal{K}_{\\rho}|=\\infty)>0$.\n\\end{lemma}"
+      },
+      "lean": [
+        {
+          "file": "StatementCheck/Lemmas.lean",
+          "name": "lemma_3_1",
+          "kind": "theorem",
+          "text": "theorem lemma_3_1 {V : Type*} [Infinite V] [MeasurableSpace V] [DiscreteMeasurableSpace V]\n    (G : SimpleGraph V) [G.LocallyFinite] (isTree : G.IsTree) (ρ : V)\n    -- a quasi-independent percolation, where `O` is the random set of the open edges\n    {Ω : Type*} [MeasurableSpace Ω] (Q : Measure Ω) [IsProbabilityMeasure Q] (O : Ω → Set (Sym2 V))\n    (measurable : ∀ e ∈ G.edgeSet, MeasurableSet {ω | e ∈ O ω})\n    (isQuasiIndependent : IsQuasiIndependent G ρ Q O)\n    -- the adapted conductances\n    (c : Sym2 V → ℝ) (isAdapted : IsAdapted G ρ Q O c) (c_pos : ∀ e ∈ G.edgeSet, 0 < c e)\n    -- the random walk with these conductances is transient\n    (transient : IsTransient G (conductanceEnv G c)) :\n    0 < Q {ω | (cluster G ρ (O ω)).Infinite} :=",
+          "elaborated": "746bdfd8711a62d2ce7287f9823cef1c9080664137b4b96fdcafa40e33ae0198"
+        }
+      ]
+    },
+    {
+      "name": "Proposition 3.2",
+      "paper": {
+        "file": "paper/main.tex",
+        "first_line": 577,
+        "last_line": 589,
+        "text": "\\begin{proposition}\\label{quasi.subtree}\nLet $p\\in(0,1]$. Consider a percolation $\\mathbf Q_p$ on tree $\\Tcal=(V,E)$ such that the two following conditions are fulfilled:\n\\begin{itemize}\n\\item For each $\\eps>0$, there exists $n_0$ such that $$\\mathbf Q_p(e\\text{ is open})\\ge p-\\eps$$ for each edge $e\\in E$ with $|e|\\ge n_0$.\n\\item Assume that $(u_n)_{n\\in\\N}$ is a sequence of vertices in $V\\setminus\\{\\rho\\}$ such that $u_i^{-1}\\neq u_j^{-1}$ for $i\\neq j$. Then the events $\\big\\{\\text{edge }\\{u_n^{-1},u_n\\}\\text{ is open}\\big\\}$ with $n\\in\\N$ are mutually independent.\n\\end{itemize}\nThen $\\mathbf Q_p$ is quasi-independent. Furthermore,\n\\begin{itemize}\n\\item[a.] Assume that for each $\\eps>0$, there exists $n_0$ such that $$\\mathbf Q_p(e\\text{ is open})\\le p+\\eps$$ for each edge $e\\in E$ with $|e|\\ge n_0$.\nIf $p<1/{\\rm br}(\\Tcal)$ then the cluster $\\mathcal K_\\rho$ is finite almost surely;\n\\item[b.] If $p>1/{\\rm br}(\\Tcal)$ and $\\mathbf Q_p(e\\text{ is open})>0$ for every $e\\in E$, then, for every finite $b$ such that $1<b<p\\,{\\rm br}(\\Tcal)$, with positive probability, the cluster $\\mathcal K_\\rho$ is infinite and there exists an infinite subtree $\\Tcal^*$ of $\\mathcal K_\\rho$ such that ${\\rm br}(\\Tcal^*)>b$.\n\\end{itemize}\n\\end{proposition}"
+      },
+      "lean": [
+        {
+          "file": "StatementCheck/Lemmas.lean",
+          "name": "proposition_3_2",
+          "kind": "theorem",
+          "text": "theorem proposition_3_2 {V : Type*} [Infinite V] (G : SimpleGraph V) [G.LocallyFinite]\n    (isTree : G.IsTree) (ρ : V)\n    -- a percolation, where `O` is the random set of the open edges, and a number `p ∈ (0, 1]`\n    {Ω : Type*} [MeasurableSpace Ω] (Q : Measure Ω) [IsProbabilityMeasure Q] (O : Ω → Set (Sym2 V))\n    (measurable : ∀ e ∈ G.edgeSet, MeasurableSet {ω | e ∈ O ω}) (p : ℝ) (p_pos : 0 < p) (_p_le : p ≤ 1)\n    -- the first condition\n    (lower : ∀ ε : ℝ, 0 < ε → ∃ n₀ : ℕ, ∀ e ∈ G.edgeSet, n₀ ≤ edgeDist G ρ e →\n      Q.real {ω | e ∈ O ω} ≥ p - ε)\n    -- the second condition\n    (independent : ∀ u : ℕ → V, (∀ n, u n ≠ ρ) → (∀ i j, i ≠ j → parent G ρ (u i) ≠ parent G ρ (u j)) →\n      iIndepSet (fun n ↦ {ω | edge G ρ (u n) ∈ O ω}) Q) :\n    IsQuasiIndependent G ρ Q O ∧\n    -- (a)\n    ((∀ ε : ℝ, 0 < ε → ∃ n₀ : ℕ, ∀ e ∈ G.edgeSet, n₀ ≤ edgeDist G ρ e → Q.real {ω | e ∈ O ω} ≤ p + ε) →\n      ENNReal.ofReal p < (branchingNumber G ρ)⁻¹ → ∀ᵐ ω ∂Q, (cluster G ρ (O ω)).Finite) ∧\n    -- (b)\n    (ENNReal.ofReal p > (branchingNumber G ρ)⁻¹ → (∀ e ∈ G.edgeSet, 0 < Q.real {ω | e ∈ O ω}) →\n      ∀ b : ℝ, 1 < b → ENNReal.ofReal b < ENNReal.ofReal p * branchingNumber G ρ →\n        ∃ B : Set Ω, MeasurableSet B ∧ 0 < Q B ∧ ∀ ω ∈ B, (cluster G ρ (O ω)).Infinite ∧\n          ∃ (S : Set V) (root_mem : ρ ∈ S), S ⊆ cluster G ρ (O ω) ∧ S.Infinite ∧\n            (G.induce S).IsTree ∧ branchingNumber (G.induce S) ⟨ρ, root_mem⟩ > ENNReal.ofReal b) :=",
+          "elaborated": "fdd8cbc3634e3da9fecce4373c584a68e539a05c973b0be04c492e249eb51213"
+        }
+      ]
+    },
+    {
+      "name": "The sums (21) and (22)",
+      "paper": {
+        "file": "paper/main.tex",
+        "first_line": 636,
+        "last_line": 644,
+        "text": "Let $(Y_j)_{j\\ge1}$ be independent real-valued random variables. For each $j\\ge1$ and $x\\in\\R$, let\n\\begin{equation}\\label{eq:mgf}\n\\psi_j(x):=j\\log\\E[e^{xY_j}].\n\\end{equation}\nDefine $S_k:=\\sum_{j=1}^kY_j$ and, for integers $N\\ge1$ and $n\\ge2$, define the process\n\\begin{equation}\\label{eq:Wn}\nW_{N,n}(t):=\\frac{S_{\\lfloor Nn^t\\rfloor}-S_N}{\\log n},\\quad t\\in[0,1].\n\\end{equation}\nLet $D[0,1]$ be the space of c\\`adl\\`ag functions on $[0,1]$ equipped with the topology of uniform convergence."
+      },
+      "lean": [
+        {
+          "file": "StatementCheck/Definitions.lean",
+          "name": "psi",
+          "kind": "def",
+          "text": "noncomputable def psi (j : ℕ) (x : ℝ) : EReal :=\n  (j : EReal) * ENNReal.log (∫⁻ ω, ENNReal.ofReal (Real.exp (x * Y j ω)) ∂P)",
+          "elaborated": "5b55ef0e4b3d6ce9e27964c4df8b33b1cabefe38cdb5814f4d690276d98d30e4"
+        },
+        {
+          "file": "StatementCheck/Definitions.lean",
+          "name": "partialSum",
+          "kind": "def",
+          "text": "noncomputable def partialSum (k : ℕ) (ω : Ω) : ℝ := ∑ j ∈ Finset.Icc 1 k, Y j ω",
+          "elaborated": "8e211b3038a64a9b30e5ed7d6b409b681e44040fd98954be358626018eae1c16"
+        },
+        {
+          "file": "StatementCheck/Definitions.lean",
+          "name": "rescaledSum",
+          "kind": "def",
+          "text": "noncomputable def rescaledSum (N n : ℕ) (t : ℝ) (ω : Ω) : ℝ :=\n  (partialSum Y ⌊(N : ℝ) * (n : ℝ) ^ t⌋₊ ω - partialSum Y N ω) / Real.log n",
+          "elaborated": "e978f7ae49c880e65baad0f566543181eef4dd89ba9a97a3e765d8bd721c7fd2"
+        }
+      ]
+    },
+    {
+      "name": "Proposition 4.1",
+      "paper": {
+        "file": "paper/main.tex",
+        "first_line": 646,
+        "last_line": 652,
+        "text": "\\begin{proposition}\\label{thm:Wn}\nLet $\\lambda>0$ and assume that $\\E[e^{\\lambda(S_{Nn}-S_N)}]<\\infty$. Then, for every $\\gamma\\in D[0,1]$, we have\n\\begin{equation}\\label{func.LDP_upper}\n\\P\\left(\\sup_{t\\in[0,1]}(W_{N,n}(t)-\\gamma(t))\\ge0\\right)\n\\le\\sup_{t\\in[0,1]}n^{-\\lambda\\gamma(t)}\\E\\left[e^{\\lambda(S_{\\lfloor Nn^t\\rfloor}-S_N)}\\right].\n\\end{equation}\n\\end{proposition}"
+      },
+      "lean": [
+        {
+          "file": "StatementCheck/Lemmas.lean",
+          "name": "proposition_4_1",
+          "kind": "theorem",
+          "text": "theorem proposition_4_1 {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω) [IsProbabilityMeasure P]\n    -- independent random variables `Y_1, Y_2, …`\n    (Y : ℕ → Ω → ℝ) (measurable : ∀ j, Measurable (Y j)) (independent : iIndepFun Y P)\n    -- integers `N ≥ 1` and `n ≥ 2`, and `λ > 0` with `E[e^{λ (S_{N n} - S_N)}] < ∞`\n    (N n : ℕ) (_N_pos : 1 ≤ N) (n_ge : 2 ≤ n) (lam : ℝ) (lam_pos : 0 < lam)\n    (finite : ∫⁻ ω, ENNReal.ofReal (Real.exp (lam * (partialSum Y (N * n) ω - partialSum Y N ω))) ∂P < ∞)\n    (γ : ℝ → ℝ) :\n    P {ω | ⨆ t ∈ Set.Icc (0 : ℝ) 1, ((rescaledSum Y N n t ω - γ t : ℝ) : EReal) ≥ 0} ≤\n      ⨆ t ∈ Set.Icc (0 : ℝ) 1, ENNReal.ofReal ((n : ℝ) ^ (-lam * γ t)) *\n        ∫⁻ ω, ENNReal.ofReal\n          (Real.exp (lam * (partialSum Y ⌊(N : ℝ) * (n : ℝ) ^ t⌋₊ ω - partialSum Y N ω))) ∂P :=",
+          "elaborated": "4304af854b3fdc06a382cd51a8bbd0440327e51d799323a511a86df85ecf421f"
+        }
+      ]
+    },
+    {
+      "name": "Proposition 4.2",
+      "paper": {
+        "file": "paper/main.tex",
+        "first_line": 665,
+        "last_line": 675,
+        "text": "\\begin{proposition}\\label{thm:Wn.lower}\nFor $N<j\\le Nn$, let $\\lambda_j\\in\\R$ be such that $\\psi_j$ is finite in a neighbourhood of $\\lambda_j$. Assume that for some $C<\\infty$,\n$$\\sum_{j=N+1}^{Nn}\\frac{(1+\\lambda_j^2)\\psi_j''(\\lambda_j)}j\\le C\\log n.$$\nDefine\n$$\\gamma(t):=\\frac1{\\log n}\\sum_{j=N+1}^{\\lfloor Nn^t\\rfloor}\\frac{\\psi_j'(\\lambda_j)}j\\quad\\text{for }t\\in[0,1].$$\nThen, for every $\\eta,\\varepsilon>0$ and all sufficiently large $n$, depending only on $C,\\eta,\\varepsilon$, we have\n\\begin{align}\\label{func.LDP_rate}\n\\P\\left(\\sup_{t\\in[0,1]}|W_{N,n}(t)-\\gamma(t)|<\\eta\\right)\n\\ge n^{-\\varepsilon}\\exp\\left(-\\sum_{j=N+1}^{Nn}\\frac{\\lambda_j\\psi_j'(\\lambda_j)-\\psi_j(\\lambda_j)}j\\right).\n\\end{align}\n\\end{proposition}"
+      },
+      "lean": [
+        {
+          "file": "StatementCheck/Lemmas.lean",
+          "name": "proposition_4_2",
+          "kind": "theorem",
+          "text": "theorem proposition_4_2 (C η ε : ℝ) (η_pos : 0 < η) (ε_pos : 0 < ε) :\n    ∃ n₀ : ℕ, ∀ n ≥ n₀, ∀ N ≥ 1,\n      -- independent random variables `Y_1, Y_2, …`\n      ∀ {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω) [IsProbabilityMeasure P] (Y : ℕ → Ω → ℝ),\n      (∀ j, Measurable (Y j)) → iIndepFun Y P →\n      -- numbers `λ_j` such that `ψ_j` is finite in a neighbourhood of `λ_j`\n      ∀ lam : ℕ → ℝ, (∀ j ∈ Finset.Ioc N (N * n), ∀ᶠ x in 𝓝 (lam j), psi P Y j x < ⊤) →\n      -- the first and the second derivatives of `ψ_j` at `λ_j`\n      ∀ ψ' ψ'' : ℕ → ℝ, (∀ j, ψ' j = deriv (fun x ↦ (psi P Y j x).toReal) (lam j)) →\n      (∀ j, ψ'' j = deriv (deriv fun x ↦ (psi P Y j x).toReal) (lam j)) →\n      ∑ j ∈ Finset.Ioc N (N * n), (1 + lam j ^ 2) * ψ'' j / j ≤ C * Real.log n →\n      ∀ γ : ℝ → ℝ, (∀ t, γ t = 1 / Real.log n * ∑ j ∈ Finset.Ioc N ⌊(N : ℝ) * (n : ℝ) ^ t⌋₊, ψ' j / j) →\n      P {ω | ⨆ t ∈ Set.Icc (0 : ℝ) 1, ((|rescaledSum Y N n t ω - γ t| : ℝ) : EReal) < (η : EReal)} ≥\n        ENNReal.ofReal ((n : ℝ) ^ (-ε) * Real.exp\n          (-∑ j ∈ Finset.Ioc N (N * n), (lam j * ψ' j - (psi P Y j (lam j)).toReal) / j)) :=",
+          "elaborated": "dbf960f64f4359939b7fc990d997b9758d97fd806ee0ee24fc867d3aa94d4dac"
+        }
+      ]
+    },
+    {
+      "name": "The function I (25)",
+      "paper": {
+        "file": "paper/main.tex",
+        "first_line": 697,
+        "last_line": 700,
+        "text": "For $y\\in\\R$, let\n\\begin{equation}\\label{eq:psi.dual}\nI(y):=\\sup_{0<x<1}\\left(xy-\\liminf_{j\\to\\infty}\\psi_j(x)\\right).\n\\end{equation}"
+      },
+      "lean": [
+        {
+          "file": "StatementCheck/Definitions.lean",
+          "name": "rateFunction",
+          "kind": "def",
+          "text": "noncomputable def rateFunction (y : ℝ) : EReal :=\n  ⨆ x ∈ Set.Ioo (0 : ℝ) 1, (((x * y : ℝ) : EReal) - liminf (fun j ↦ psi P Y j x) atTop)",
+          "elaborated": "b5146c8b783049fea281792c85033d9aed6f944d86485afbae7bb3c4b8725afb"
+        }
+      ]
+    },
+    {
+      "name": "Theorem 4.3",
+      "paper": {
+        "file": "paper/main.tex",
+        "first_line": 702,
+        "last_line": 712,
+        "text": "\\begin{theorem}\\label{thm:path.laplace}\nAssume that for every $x\\in(0,1)$,\n\\begin{equation}\\label{eq:path.moments}\n\\limsup_{j\\to\\infty}|\\psi_j(x)|<\\infty.\n\\end{equation}\nLet $U$ be uniformly distributed on $(0,1)$ and independent of $(Y_j)_{j\\ge1}$. Then, for every absolutely continuous function $\\gamma:[0,1]\\to\\R$ with $\\gamma(0)=0$ and every $\\varepsilon>0$, for all sufficiently large $n$ and every $N\\ge1$, we have\n\\begin{equation}\\label{eq:path.laplace}\n\\P\\left(W_{N,n}(t)\\ge\\gamma(t)+\\frac{\\log U}{\\log n}\\quad\\text{for all }t\\in[0,1]\\right)\n\\ge n^{-\\int_0^1 I(\\gamma'(t))\\rmd t-\\varepsilon}.\n\\end{equation}\n\\end{theorem}"
+      },
+      "lean": [
+        {
+          "file": "StatementCheck/Lemmas.lean",
+          "name": "theorem_4_3",
+          "kind": "theorem",
+          "text": "theorem theorem_4_3 {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω) [IsProbabilityMeasure P]\n    -- independent random variables `Y_1, Y_2, …`\n    (Y : ℕ → Ω → ℝ) (measurable : ∀ j, Measurable (Y j)) (independent : iIndepFun Y P)\n    -- the condition (26)\n    (condition_26 : ∀ x ∈ Set.Ioo (0 : ℝ) 1, limsup (fun j ↦ (psi P Y j x).abs) atTop < ∞)\n    -- a uniform random variable on `(0, 1)`, independent of `Y_1, Y_2, …`\n    (U : Ω → ℝ) (U_measurable : Measurable U) (U_law : P.map U = volume.restrict (Set.Ioo 0 1))\n    (U_independent : IndepFun U (fun ω j ↦ Y j ω) P) :\n    -- the function `I` is finite and non-negative\n    (∀ y, 0 ≤ rateFunction P Y y ∧ rateFunction P Y y < ⊤) ∧\n    -- an absolutely continuous function `γ` on `[0, 1]` with `γ(0) = 0`\n    ∀ γ : ℝ → ℝ, AbsolutelyContinuousOnInterval γ 0 1 → γ 0 = 0 →\n      IntervalIntegrable (fun t ↦ (rateFunction P Y (deriv γ t)).toReal) volume 0 1 ∧\n      ∀ ε : ℝ, 0 < ε → ∀ᶠ n : ℕ in atTop, ∀ N ≥ 1,\n        P {ω | ∀ t ∈ Set.Icc (0 : ℝ) 1, rescaledSum Y N n t ω ≥ γ t + Real.log (U ω) / Real.log n} ≥\n          ENNReal.ofReal\n            ((n : ℝ) ^ (-(∫ t in (0 : ℝ)..1, (rateFunction P Y (deriv γ t)).toReal) - ε)) :=",
+          "elaborated": "5817d8e3d34314f435dc2f93419f1929b9fc9bfb59754b7ff45fcba7d8da67d5"
+        }
+      ]
+    },
+    {
+      "name": "Proposition 4.4",
+      "paper": {
+        "file": "paper/main.tex",
+        "first_line": 786,
+        "last_line": 797,
+        "text": "\\begin{proposition}\\label{kappa.lem}\nFor $n\\ge2$, let\n\\begin{equation}\\label{eq:kappa}\n\\kappa_n:=\\left(\\sum_{k=1}^{n-1}e^{-S_k}\\right)^{-1}.\n\\end{equation}\nAssume that $\\E[e^{Y_1}]<\\infty$ and that for some $\\lambda\\in(0,1)$, $b<\\lambda$ and $C<\\infty$,\n$$\\E[e^{\\lambda(S_k-Y_1)}]\\le Ck^b\\quad\\text{for }1\\le k\\le n.$$\nThen, for some $C_{\\lambda,b}<\\infty$ depending only on $\\lambda$ and $b$, we have\n\\begin{align}\\label{kappa.order}\n\\E[\\kappa_n]\\le C_{\\lambda,b}C\\,\\E[e^{Y_1}]\\,n^{b-\\lambda}.\n\\end{align}\n\\end{proposition}"
+      },
+      "lean": [
+        {
+          "file": "StatementCheck/Lemmas.lean",
+          "name": "proposition_4_4",
+          "kind": "theorem",
+          "text": "theorem proposition_4_4 (lam b : ℝ) (lam_pos : 0 < lam) (lam_lt : lam < 1) (b_lt : b < lam) :\n    ∃ C_lam_b : ℝ, 0 < C_lam_b ∧\n      -- independent random variables `Y_1, Y_2, …`\n      ∀ {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω) [IsProbabilityMeasure P] (Y : ℕ → Ω → ℝ),\n      (∀ j, Measurable (Y j)) → iIndepFun Y P →\n      ∀ (n : ℕ) (C : ℝ), 2 ≤ n → ∫⁻ ω, ENNReal.ofReal (Real.exp (Y 1 ω)) ∂P < ∞ →\n      (∀ k, 1 ≤ k → k ≤ n → ∫⁻ ω, ENNReal.ofReal (Real.exp (lam * (partialSum Y k ω - Y 1 ω))) ∂P ≤\n        ENNReal.ofReal (C * (k : ℝ) ^ b)) →\n      -- `E[κ_n] ≤ C_{λ,b} C E[e^{Y_1}] n^(b - λ)`, where `κ_n = (∑_{k = 1}^{n - 1} e^{-S_k})⁻¹`\n      ∫⁻ ω, ENNReal.ofReal (∑ k ∈ Finset.Icc 1 (n - 1), Real.exp (-partialSum Y k ω))⁻¹ ∂P ≤\n        ENNReal.ofReal (C_lam_b * C) * (∫⁻ ω, ENNReal.ofReal (Real.exp (Y 1 ω)) ∂P) *\n          ENNReal.ofReal ((n : ℝ) ^ (b - lam)) :=",
+          "elaborated": "52272edb2e11be1c3230cf170384c9f2ea6841aea8677ad7488a4cf3784e870b"
+        }
+      ]
+    },
+    {
+      "name": "The tree with the vertices at the levels of a geometric sequence",
+      "paper": {
+        "file": "paper/main.tex",
+        "first_line": 822,
+        "last_line": 828,
+        "text": "Let $n_0\\ge 2$ be a fixed integer. Let $\\Tcal^{n_0}=(V^{n_0}, E^{n_0})$ be the tree whose vertex set and edge set are respectively\n$$V^{n_0}=\\{\\rho\\}\\cup\\{v\\in V: |v|=n_0^k \\text{ for some integer }k\\ge0\\}$$\nand\n$$E^{n_0}=\\{\\{\\rho,v\\}: |v|=1\\}\\cup\\{\\{u,v\\}: u,v\\in V^{n_0}\\setminus\\{\\rho\\},\\ u\\le v \\text{ and } |v|/|u|=n_0\\}.$$\nFor an edge $\\sigma=\\{u,v\\}\\in E^{n_0}$ with $u\\le v$, define\n$$|\\sigma|_2=|v|_2:=1+\\log|v|/\\log(n_0)$$\nwhich is the distance from $\\sigma$ to the root in $\\Tcal^{n_0}$."
+      },
+      "lean": [
+        {
+          "file": "StatementCheck/Definitions.lean",
+          "name": "PowerVertex",
+          "kind": "abbrev",
+          "text": "abbrev PowerVertex (n₀ : ℕ) : Type _ := {v : V // v = ρ ∨ ∃ k : ℕ, G.dist ρ v = n₀ ^ k}",
+          "elaborated": "1576cdb1a1e1c5a59757b74ccc3fb42ba8f8eb4b35432f1766ff4b6f581ee2a0"
+        },
+        {
+          "file": "StatementCheck/Definitions.lean",
+          "name": "powerGraph",
+          "kind": "def",
+          "text": "def powerGraph (n₀ : ℕ) : SimpleGraph (PowerVertex G ρ n₀) :=\n  SimpleGraph.fromRel fun u v ↦ ((u : V) = ρ ∧ G.dist ρ (v : V) = 1) ∨\n    ((u : V) ≠ ρ ∧ (v : V) ≠ ρ ∧ IsAncestor G ρ (u : V) v ∧ G.dist ρ (v : V) = n₀ * G.dist ρ (u : V))",
+          "elaborated": "cffdb4ea0d125d4baa45ae3fca0048dfa616f35d4dc8c03f8dfb6df533f1e3b3"
+        }
+      ]
+    },
+    {
+      "name": "Lemma 4.5",
+      "paper": {
+        "file": "paper/main.tex",
+        "first_line": 830,
+        "last_line": 833,
+        "text": "\\begin{lemma}\\label{eq:branch}\nWe have\n\\begin{equation*}\\br(\\Tcal^{n_0})=n_0^{\\br_r(\\Tcal)}.\\end{equation*}\n\\end{lemma}"
+      },
+      "lean": [
+        {
+          "file": "StatementCheck/Lemmas.lean",
+          "name": "lemma_4_5",
+          "kind": "theorem",
+          "text": "theorem lemma_4_5 {V : Type*} [Infinite V] (G : SimpleGraph V) [G.LocallyFinite] (isTree : G.IsTree)\n    (ρ : V) (n₀ : ℕ) (n₀_ge : 2 ≤ n₀) :\n    (powerGraph G ρ n₀).IsTree ∧ branchingNumber (powerGraph G ρ n₀) ⟨ρ, Or.inl rfl⟩ =\n      EReal.exp ((branchingRuinNumber G ρ : EReal) * (Real.log n₀ : EReal)) :=",
+          "elaborated": "dba3251ca4c4d5aded033b69944a97d5dba8b4b403debc62fb0f2aa6b2020079"
+        }
+      ]
+    },
+    {
+      "name": "The hypotheses and the uniform random variables of Lemma 4.6",
+      "paper": {
+        "file": "paper/main.tex",
+        "first_line": 882,
+        "last_line": 887,
+        "text": "Assume that $\\br_r(\\Tcal)>\\underline q$ and $\\overline\\varphi(x)<\\infty$ for every $x\\in[0,1)$. Recall that\n\\begin{equation}\\label{eq:q.def.trans}\n\\underline q=\\sup_{0\\le\\lambda\\le1}\\bigl(\\lambda-\\underline\\varphi(\\lambda)\\bigr).\n\\end{equation}\n\nLet $(U_u)_{u\\in V\\setminus\\{\\rho\\}}$ be independent random variables uniformly distributed on $(0,1)$ and independent of the environment. For edges $\\sigma=\\{u,v\\}\\in E^{n_0}$ with the same parent $u\\ne\\rho$, we use the same random variable $U_u$."
+      },
+      "lean": []
+    },
+    {
+      "name": "Lemma 4.6",
+      "paper": {
+        "file": "paper/main.tex",
+        "first_line": 889,
+        "last_line": 894,
+        "text": "\\begin{lemma}\\label{lem:block.lower}\nFor every $\\varepsilon>0$, for all sufficiently large $n_0$ and every $\\sigma=\\{u,v\\}\\in E^{n_0}$ with $n_0\\le|u|<|v|$, we have\n\\begin{align}\\label{eq:block.lowerbound}\n\\P\\Big(\\log\\frac{c_\\omega(e)}{c_\\omega(u^{-1},u)}\\ge\\sum_{j=|u|+1}^{|e|}\\frac1j+\\log U_u\\quad\\text{for all }e\\in\\mathcal P_v\\setminus\\mathcal P_u\\Big)\\ge n_0^{-\\underline q-\\varepsilon}.\n\\end{align}\n\\end{lemma}"
+      },
+      "lean": [
+        {
+          "file": "StatementCheck/Lemmas.lean",
+          "name": "lemma_4_6",
+          "kind": "theorem",
+          "text": "theorem lemma_4_6 {V : Type*} [Infinite V] (G : SimpleGraph V) [G.LocallyFinite] (isTree : G.IsTree)\n    (ρ : V) {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω) [IsProbabilityMeasure P]\n    (env : Ω → V → V → ℝ) (isRandomEnvironment : IsRandomEnvironment G P env)\n    (lowerQ_lt : (branchingRuinNumber G ρ : EReal) > lowerQ G ρ P env)\n    (upperPhi_lt : ∀ x ∈ Set.Ico (0 : ℝ) 1, upperPhi G ρ P env x < ⊤)\n    -- uniform random variables `U_u` on `(0, 1)`, independent of the environment\n    (U : V → Ω → ℝ) (U_measurable : ∀ u, Measurable (U u))\n    (U_law : ∀ u, P.map (U u) = volume.restrict (Set.Ioo 0 1))\n    (U_independent : ∀ u, IndepFun (U u) (fun x (p : {p : V × V // G.Adj p.1 p.2}) ↦ env x p.1.1 p.1.2) P) :\n    -- for every `ε > 0` and all sufficiently large `n₀`\n    ∀ ε : ℝ, 0 < ε → ∀ᶠ n₀ : ℕ in atTop,\n      -- for every edge `σ = {u, v}` of `𝒯^{n₀}` with `n₀ ≤ |u| < |v|`\n      ∀ u v : PowerVertex G ρ n₀, (powerGraph G ρ n₀).Adj u v → n₀ ≤ G.dist ρ (u : V) →\n        G.dist ρ (u : V) < G.dist ρ (v : V) →\n        P {x | ∀ w : V, IsAncestor G ρ w v → ¬IsAncestor G ρ w u →\n          Real.log (conductance G ρ (env x) w / conductance G ρ (env x) u) ≥\n            ∑ j ∈ Finset.Ioc (G.dist ρ (u : V)) (G.dist ρ w), (1 / j : ℝ) + Real.log (U u x)} ≥\n        ENNReal.ofReal ((n₀ : ℝ) ^ (-(lowerQ G ρ P env).toReal - ε)) :=",
+          "elaborated": "766409c1ea60b2e31cbc3cef41b916a7e040b59e1b5e02221206fdd4792c9176"
+        }
+      ]
+    },
+    {
+      "name": "Proposition 5.1",
+      "paper": {
+        "file": "paper/main.tex",
+        "first_line": 982,
+        "last_line": 986,
+        "text": "\\begin{proposition}\\label{lem.conduct}\nSuppose that $\\gr_p(\\Tcal)<\\infty$ and Assumption~\\ref{assum}(a)--(c) is fulfilled.\nThen for each $\\eps>0$ and for $\\P$-almost every $\\omega\\in\\Omega$, there exists $n=n(\\omega)$ such that for all $|e|\\ge n$, we have\n$$|e|^{-\\alpha-\\eps}\\le c_\\omega(e)\\le |e|^{-\\alpha+\\eps}.$$\n\\end{proposition}"
+      },
+      "lean": [
+        {
+          "file": "StatementCheck/Lemmas.lean",
+          "name": "proposition_5_1",
+          "kind": "theorem",
+          "text": "theorem proposition_5_1 {V : Type*} [Infinite V] (G : SimpleGraph V) [G.LocallyFinite]\n    (isTree : G.IsTree) (ρ : V) (growth_finite : growthExponent G ρ < ⊤)\n    {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω) [IsProbabilityMeasure P] (env : Ω → V → V → ℝ)\n    (isRandomEnvironment : IsRandomEnvironment G P env)\n    -- Assumption 1.3(a)-(c)\n    (α : ℝ) (assumption_a : MeanCondition G ρ P env α) (assumption_b : MomentCondition G ρ P env)\n    (assumption_c : VarianceCondition G ρ P env) :\n    ∀ ε : ℝ, 0 < ε → ∀ᵐ ω ∂P, ∃ n : ℕ, ∀ v, n ≤ G.dist ρ v →\n      (G.dist ρ v : ℝ) ^ (-α - ε) ≤ conductance G ρ (env ω) v ∧\n        conductance G ρ (env ω) v ≤ (G.dist ρ v : ℝ) ^ (-α + ε) :=",
+          "elaborated": "359fd102cf77a1301dd11f84c0fe24b428a1978cee950476ac5f49d5f0611716"
+        }
+      ]
+    },
+    {
+      "name": "Lemma 5.2",
+      "paper": {
+        "file": "paper/main.tex",
+        "first_line": 1032,
+        "last_line": 1037,
+        "text": "\\begin{lemma}\\label{hitting.lem}\nUnder the assumptions of Theorem~\\ref{thm.1}(b), if $\\alpha<\\br_r(\\Tcal)-1$, then for $\\P$-almost every $\\omega\\in\\Omega$,\n\\begin{align}\\label{hit.prob}\n    \\lim_{n\\to\\infty}\\max_{|v|=n}\\left|\\frac{\\log h_\\omega(v)}{\\log n}-\\big(\\alpha-\\br_r(\\Tcal)+1\\big)\\right|=0.\n\\end{align}\n\\end{lemma}"
+      },
+      "lean": [
+        {
+          "file": "StatementCheck/Lemmas.lean",
+          "name": "lemma_5_2",
+          "kind": "theorem",
+          "text": "theorem lemma_5_2 {V : Type*} [Infinite V] [MeasurableSpace V] [DiscreteMeasurableSpace V]\n    (G : SimpleGraph V) [G.LocallyFinite] (isTree : G.IsTree) (ρ : V)\n    -- the assumptions of Theorem 1.4(b)\n    (growth_finite : growthExponent G ρ < ⊤) (condition_6 : GrowthCondition G ρ)\n    (condition_7 : DepthCondition G ρ)\n    {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω) [IsProbabilityMeasure P] (env : Ω → V → V → ℝ)\n    (isRandomEnvironment : IsRandomEnvironment G P env)\n    (α : ℝ) (assumption_a : MeanCondition G ρ P env α) (assumption_b : MomentCondition G ρ P env)\n    (assumption_c : VarianceCondition G ρ P env) (assumption_d : CoreVarianceCondition G ρ P env)\n    -- `α < br_r(𝒯) - 1`\n    (α_lt : (α : EReal) < (branchingRuinNumber G ρ : EReal) - 1) :\n    ∀ᵐ ω ∂P, Tendsto (fun n : ℕ ↦ ⨆ v : {v // G.dist ρ v = n},\n      |Real.log (hitProb G (env ω) {ρ} v) / Real.log n - (α - (branchingRuinNumber G ρ).toReal + 1)|)\n        atTop (𝓝 0) :=",
+          "elaborated": "e9eeed2198439e49e7a0fcdb389ed2514cf4f2e701656ae74c4b86b6cdf47e84"
+        }
+      ]
+    },
+    {
+      "name": "Lemma 6.1",
+      "paper": {
+        "file": "paper/main.tex",
+        "first_line": 1262,
+        "last_line": 1268,
+        "text": "\\begin{lemma}\\label{ERRW.lem}\nThe process $\\Y$ is a random walk in the Dirichlet random environment $(\\omega_{x,y})_{x\\in V, y\\in\\mathcal{N}_x}$ defined as follows. For each vertex $x\\in V\\setminus\\{\\rho\\}$ which has children $y_1, y_2, \\cdots, y_k$, we have\n\\begin{equation}\\label{en.Dir}\n\\big(\\omega_{x,x^{-1}},\\omega_{x,y_1},\\omega_{x,y_2}, \\cdots, \\omega_{x,y_k}\\big) \\stackrel{d}{=} {\\rm Dirichlet}\\left( \\frac{1+\\delta(x)}{2\\delta(x)}, \\frac{1}{2\\delta(x)},\\cdots, \\frac{1}{2\\delta(x)} \\right).\n\\end{equation}\nAt the root $\\rho$, all the parameters of the Dirichlet distribution are equal to $1/(2\\delta(\\rho))$.\n\\end{lemma}"
+      },
+      "lean": [
+        {
+          "file": "StatementCheck/Definitions.lean",
+          "name": "dirichletLaw",
+          "kind": "def",
+          "text": "noncomputable def dirichletLaw {ι : Type*} [Fintype ι] (a : ι → ℝ) : Measure (ι → ℝ) :=\n  (Measure.pi fun i ↦ gammaMeasure (a i) 1).map fun x i ↦ x i / ∑ j, x j",
+          "elaborated": "f2944a37a589d12f0f898378f2a3deefe72c41a8daef60c733f64442d21f01de"
+        },
+        {
+          "file": "StatementCheck/Lemmas.lean",
+          "name": "lemma_6_1",
+          "kind": "theorem",
+          "text": "theorem lemma_6_1 {V : Type*} [Infinite V] [MeasurableSpace V] [DiscreteMeasurableSpace V]\n    (G : SimpleGraph V) [G.LocallyFinite] (isTree : G.IsTree) (ρ : V)\n    -- the edge-reinforced random walk with the parameters `δ(v) > 0`\n    {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω) [IsProbabilityMeasure P] (δ : V → ℝ)\n    (δ_pos : ∀ v, 0 < δ v) (Y : ℕ → Ω → V) (isEdgeReinforcedWalk : IsEdgeReinforcedWalk G ρ P δ Y)\n    -- the Dirichlet random environment\n    {Ω' : Type*} [MeasurableSpace Ω'] (P' : Measure Ω') [IsProbabilityMeasure P'] (env : Ω' → V → V → ℝ)\n    (isRandomEnvironment : IsRandomEnvironment G P' env)\n    (env_law : ∀ x, P'.map (fun ω (y : G.neighborFinset x) ↦ env ω x y) =\n      dirichletLaw fun y : G.neighborFinset x ↦\n        if x ≠ ρ ∧ (y : V) = parent G ρ x then (1 + δ x) / (2 * δ x) else 1 / (2 * δ x))\n    (B : Set (ℕ → V)) (measurableSet : MeasurableSet B) :\n    P {ω | (fun n ↦ Y n ω) ∈ B} = ∫⁻ ω, quenchedLaw G (env ω) ρ B ∂P' :=",
+          "elaborated": "53be9c195f4e0d26285827f7c7b65aa46df76f4968cf327982a267c419efda9f"
+        },
+        {
+          "file": "StatementCheck/Examples.lean",
+          "name": "exists_dirichletEnvironment",
+          "kind": "theorem",
+          "text": "theorem exists_dirichletEnvironment {V : Type u} [Infinite V] (G : SimpleGraph V) [G.LocallyFinite]\n    (isTree : G.IsTree) (a : V → V → ℝ) (a_pos : ∀ v, ∀ u ∈ G.neighborFinset v, 0 < a v u) :\n    ∃ (Ω : Type u) (_ : MeasurableSpace Ω) (P : Measure Ω) (env : Ω → V → V → ℝ),\n      IsProbabilityMeasure P ∧ IsRandomEnvironment G P env ∧\n        ∀ v, P.map (fun ω (u : G.neighborFinset v) ↦ env ω v u) =\n          dirichletLaw fun u : G.neighborFinset v ↦ a v u :=",
+          "elaborated": "c6ff26f94edbcd4fd029c6f95fd84207a204a0c72c2db59b4b806f4964ed5ad0"
+        }
+      ]
+    },
+    {
+      "name": "Lemma 7.1",
+      "paper": {
+        "file": "paper/main.tex",
+        "first_line": 1353,
+        "last_line": 1357,
+        "text": "\\begin{lemma}\\label{VRJP.nonexplosion}\nAssume that $\\br(\\Tcal)<\\infty$ and that\n$$\\lim_{n\\to\\infty}\\frac{1}{n}\\max_{|v|=n}\\ell_v=0.$$\nThen the process $\\mathbf{Z}$ is a.s. non-explosive.\n\\end{lemma}"
+      },
+      "lean": [
+        {
+          "file": "StatementCheck/Lemmas.lean",
+          "name": "lemma_7_1",
+          "kind": "theorem",
+          "text": "theorem lemma_7_1 {V : Type*} [Infinite V] [MeasurableSpace V] [DiscreteMeasurableSpace V]\n    (G : SimpleGraph V) [G.LocallyFinite] (isTree : G.IsTree) (ρ : V)\n    (branchingNumber_finite : branchingNumber G ρ < ∞)\n    -- the vertex-reinforced jump process with the initial values `ℓ_v > 0`\n    {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω) [IsProbabilityMeasure P] (ℓ : V → ℝ)\n    (ℓ_pos : ∀ v, 0 < ℓ v) (Z : ℝ → Ω → V) (X : ℕ → Ω → V) (S : ℕ → Ω → ℝ)\n    (isVertexReinforcedJumpProcess : IsVertexReinforcedJumpProcess G ρ P ℓ Z X S)\n    -- `max_{|v| = n} ℓ_v / n → 0`\n    (limit : Tendsto (fun n : ℕ ↦ 1 / (n : ℝ) * ⨆ v : {v // G.dist ρ v = n}, ℓ v) atTop (𝓝 0)) :\n    ∀ᵐ ω ∂P, Tendsto (fun n ↦ jumpTime (fun k ↦ S k ω) n) atTop atTop :=",
+          "elaborated": "824b269fc19b33eb2df3ba0add89b40a69321ad70aff3d6a9856fb3974eae53e"
+        }
+      ]
+    },
+    {
+      "name": "The time change of the vertex-reinforced jump process",
+      "paper": {
+        "file": "paper/main.tex",
+        "first_line": 1379,
+        "last_line": 1380,
+        "text": "Let $$D(t)=\\sum_{v\\in V} \\left(  L(v,t)^2-\\ell_v^2\\right)=2\\int_0^{t} L({Z_s},s) \\rmd s.$$ \nDefine $$\\widetilde{Z}_t:=Z_{D^{-1}(t)}.$$ "
+      },
+      "lean": [
+        {
+          "file": "StatementCheck/Definitions.lean",
+          "name": "clock",
+          "kind": "def",
+          "text": "noncomputable def clock {V : Type*} (ℓ : V → ℝ) (z : ℝ → V) (t : ℝ) : ℝ :=\n  ∑' v, (localTime ℓ z v t ^ 2 - ℓ v ^ 2)",
+          "elaborated": "8da05ed8b12fbf3f97783276e3a70ae935a7fcf1bb772a3cb026eac849dd9c9a"
+        },
+        {
+          "file": "StatementCheck/Definitions.lean",
+          "name": "BeforeExplosion",
+          "kind": "def",
+          "text": "def BeforeExplosion (s : ℕ → ℝ) (t : ℝ) : Prop := 0 ≤ t ∧ ∃ n, t < jumpTime s n",
+          "elaborated": "ab2c5e9a88769265717e885feedda60906c8ca39aea2f13ba7569da0d490a634"
+        }
+      ]
+    },
+    {
+      "name": "The inverse Gaussian distribution",
+      "paper": {
+        "file": "paper/main.tex",
+        "first_line": 1382,
+        "last_line": 1383,
+        "text": "We say a random variable $\\xi$ is inverse Gaussian distributed with mean $\\mu>0$ and shape parameter $\\lambda>0$, denoted by $\\xi\\sim {\\rm IG}(\\mu,\\lambda)$, if its probability density function is given by\n$${\\displaystyle f_{\\xi}(x)=\\1_{\\R_+}(x){\\sqrt {\\frac {\\lambda }{2\\pi x^{3}}}}\\exp {\\biggl (}-{\\frac {\\lambda (x-\\mu )^{2}}{2\\mu ^{2}x}}{\\biggr )}}.$$"
+      },
+      "lean": [
+        {
+          "file": "StatementCheck/Definitions.lean",
+          "name": "inverseGaussianLaw",
+          "kind": "def",
+          "text": "noncomputable def inverseGaussianLaw (μ lam : ℝ) : Measure ℝ :=\n  volume.withDensity fun x ↦ ENNReal.ofReal (if 0 < x then\n    √(lam / (2 * Real.pi * x ^ 3)) * Real.exp (-(lam * (x - μ) ^ 2 / (2 * μ ^ 2 * x))) else 0)",
+          "elaborated": "183e58c27706bea909a47ce1d5e2d33e0735c63deac7e460c5518feb340aed15"
+        }
+      ]
+    },
+    {
+      "name": "Lemma 7.2",
+      "paper": {
+        "file": "paper/main.tex",
+        "first_line": 1390,
+        "last_line": 1392,
+        "text": "\\begin{lemma}[Theorem 3 in \\cite{CZ2018}]\\label{lem.IG} Assume that $Z_0=\\rho$. Let $(\\Lambda_v)_{v\\in V\\setminus\\{\\rho\\}}$ be independent inverse Gaussian distributed random variables such that $\\Lambda_v\\sim {\\rm IG}\\big(1, \\ell_v\\ell_{v^{-1}}\\big)$. Let $(\\Upsilon_t)$ be a mixture of Markov jump processes on $\\Tcal$ starting from $\\rho$ such that, conditional on $(\\Lambda_v)_{v\\in V\\setminus\\{\\rho\\}}$, it is a Markov jump process that jumps from $v$ to $v^{-1}$ with rate $\\frac{1}{2}\\frac{\\ell_{v^{-1}}}{\\ell_v\\Lambda_v}$ and from $v^{-1}$ to $v$ with rate $\\frac{1}{2}\\frac{\\ell_v\\Lambda_v}{\\ell_{v^{-1}}}$.\nThen $(\\widetilde{Z}_t)$ has the same law as $(\\Upsilon_t)$. \n\\end{lemma}"
+      },
+      "lean": [
+        {
+          "file": "StatementCheck/Definitions.lean",
+          "name": "mixtureRate",
+          "kind": "def",
+          "text": "noncomputable def mixtureRate {V : Type*} (G : SimpleGraph V) (ρ : V) (ℓ lam : V → ℝ) (v u : V) : ℝ :=\n  if IsParent G ρ v u then 1 / 2 * (ℓ u * lam u / ℓ v) else 1 / 2 * (ℓ u / (ℓ v * lam v))",
+          "elaborated": "dce023ec195cdb0ba1880d4c6fac390529a435711725c9a63263742bf76eeaeb"
+        },
+        {
+          "file": "StatementCheck/Definitions.lean",
+          "name": "IsMixture",
+          "kind": "structure",
+          "text": "structure IsMixture [G.LocallyFinite] (ℓ : V → ℝ) (Λ : V → Ω → ℝ) (Z : ℝ → Ω → V) (X : ℕ → Ω → V)\n    (S : ℕ → Ω → ℝ) : Prop where\n  measurable : ∀ v, v ≠ ρ → Measurable (Λ v)\n  indep : iIndepFun (fun v : {v // v ≠ ρ} ↦ Λ v) P\n  law : ∀ v, v ≠ ρ → P.map (Λ v) = inverseGaussianLaw 1 (ℓ v * ℓ (parent G ρ v))\n  process : IsJumpProcess G ρ P (⨆ v : {v // v ≠ ρ}, MeasurableSpace.comap (Λ v) inferInstance)\n    (fun n ω u ↦ mixtureRate G ρ ℓ (fun v ↦ Λ v ω) (X n ω) u) Z X S",
+          "elaborated": "fdc17607b0f63a7fc726dd8fefc689dde7e7b52debad7d320c32be9ffc2733b6"
+        },
+        {
+          "file": "StatementCheck/Lemmas.lean",
+          "name": "lemma_7_2",
+          "kind": "theorem",
+          "text": "theorem lemma_7_2 {V : Type*} [Infinite V] [MeasurableSpace V] [DiscreteMeasurableSpace V]\n    (G : SimpleGraph V) [G.LocallyFinite] (isTree : G.IsTree) (ρ : V) (ℓ : V → ℝ) (ℓ_pos : ∀ v, 0 < ℓ v)\n    -- the vertex-reinforced jump process\n    {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω) [IsProbabilityMeasure P] (Z : ℝ → Ω → V)\n    (X : ℕ → Ω → V) (S : ℕ → Ω → ℝ)\n    (isVertexReinforcedJumpProcess : IsVertexReinforcedJumpProcess G ρ P ℓ Z X S)\n    -- the mixture `Υ` of Markov jump processes\n    {Ω' : Type*} [MeasurableSpace Ω'] (P' : Measure Ω') [IsProbabilityMeasure P'] (Λ : V → Ω' → ℝ)\n    (Υ : ℝ → Ω' → V) (X' : ℕ → Ω' → V) (S' : ℕ → Ω' → ℝ) (isMixture : IsMixture G ρ P' ℓ Λ Υ X' S') :\n    ∀ {ι : Type*} [Finite ι] (t : ι → ℝ) (v : ι → V),\n      P {ω | ∀ i, ∃ r, BeforeExplosion (fun k ↦ S k ω) r ∧ clock ℓ (fun s ↦ Z s ω) r = t i ∧\n        Z r ω = v i} =\n      P' {ω | ∀ i, BeforeExplosion (fun k ↦ S' k ω) (t i) ∧ Υ (t i) ω = v i} :=",
+          "elaborated": "c6cad39b605b9ad2bf3920276337dcf06676262bbf5994647f55a2d133627182"
+        },
+        {
+          "file": "StatementCheck/Examples.lean",
+          "name": "exists_isMixture",
+          "kind": "theorem",
+          "text": "theorem exists_isMixture {V : Type u} [Infinite V] [MeasurableSpace V] [DiscreteMeasurableSpace V]\n    (G : SimpleGraph V) [G.LocallyFinite] (isTree : G.IsTree) (ρ : V) (ℓ : V → ℝ)\n    (ℓ_pos : ∀ v, 0 < ℓ v) :\n    ∃ (Ω : Type u) (_ : MeasurableSpace Ω) (P : Measure Ω) (Λ : V → Ω → ℝ) (Υ : ℝ → Ω → V)\n      (X : ℕ → Ω → V) (S : ℕ → Ω → ℝ), IsProbabilityMeasure P ∧ IsMixture G ρ P ℓ Λ Υ X S :=",
+          "elaborated": "4dcb38a11fe1993ba00fadbe9061301b07709ff400127c018aac52da5b30e21b"
+        }
+      ]
+    },
+    {
+      "name": "The abscissa of convergence of a Dirichlet series",
+      "paper": {
+        "file": "paper/main.tex",
+        "first_line": 1462,
+        "last_line": 1467,
+        "text": "For each  $s\\in \\mathbb C$ and a sequence $(a_n)_{n\\in\\N}\\subset \\mathbb C$, the formal function \n$\\zeta(s)=\\sum_{n=1}^{\\infty}\\frac{a_n}{n^s}$\nis called a Dirichlet series. Let $L=\\sum_{k=1}^{\\infty}a_{k}$ if it is finite, otherwise set $L=0$.\nThe limit $$\\sigma =\\limsup_{n\\to \\infty }\\frac {\\log |\\sum_{k=1}^{n}a_{k}-L|}{\\log n}.\n$$ is called\nthe abscissa of convergence of $\\zeta(s)$."
+      },
+      "lean": []
+    },
+    {
+      "name": "Lemma A.1",
+      "paper": {
+        "file": "paper/main.tex",
+        "first_line": 1468,
+        "last_line": 1471,
+        "text": "\\begin{lemma}[Hardy and Riesz, Theorem 7 in \\cite{HR1914}]\n    \\label{abscissa}\n    The Dirichlet series $\\zeta(s)$ converges for ${\\rm Re}(s)>\\sigma$ and diverges for ${\\rm Re}(s)<\\sigma$.\n\\end{lemma}"
+      },
+      "lean": [
+        {
+          "file": "StatementCheck/Lemmas.lean",
+          "name": "lemma_A_1",
+          "kind": "theorem",
+          "text": "theorem lemma_A_1 (a : ℕ → ℂ)\n    -- `L` is the sum of the series `∑ a_k` if it converges, and `0` otherwise\n    (L : ℂ) (L_def : Tendsto (fun n : ℕ ↦ ∑ k ∈ Finset.Icc 1 n, a k) atTop (𝓝 L) ∨\n      ((¬∃ l, Tendsto (fun n : ℕ ↦ ∑ k ∈ Finset.Icc 1 n, a k) atTop (𝓝 l)) ∧ L = 0))\n    -- `σ = limsup_n log |∑_{k = 1}^n a_k - L| / log n`\n    (σ : EReal) (σ_def : σ = limsup (fun n : ℕ ↦\n      ENNReal.log (ENNReal.ofReal ‖∑ k ∈ Finset.Icc 1 n, a k - L‖) / (Real.log n : EReal)) atTop)\n    (s : ℂ) :\n    ((s.re : EReal) > σ →\n      ∃ l, Tendsto (fun N : ℕ ↦ ∑ n ∈ Finset.Icc 1 N, a n / (n : ℂ) ^ s) atTop (𝓝 l)) ∧\n    ((s.re : EReal) < σ →\n      ¬∃ l, Tendsto (fun N : ℕ ↦ ∑ n ∈ Finset.Icc 1 N, a n / (n : ℂ) ^ s) atTop (𝓝 l)) :=",
+          "elaborated": "2a5c974790ade2159b1e76c0a0979425d86180580b6502008baf956ada711ed8"
+        }
+      ]
+    },
+    {
+      "name": "Proposition B.1",
+      "paper": {
+        "file": "paper/main.tex",
+        "first_line": 1478,
+        "last_line": 1483,
+        "text": "\\begin{proposition}[Theorem 2 in \\cite{PB2009}] \\label{Mink.dim}  \nAssume that $\\Tcal$ has no leaves. \n%Let $a_n=\\max\\{\\deg(v)-1 : |v|\\le n\\}.$ Assume that $\\Tcal$ has no leaves, each vertex eventually has a descendant with two children and $\\log a_n=o(\\log(n))$.\nThen\n$$\\overline{\\dim}(\\partial\\Tcal)=\\gr_p(\\Tcal).$$\n\\end{proposition}"
+      },
+      "lean": [
+        {
+          "file": "StatementCheck/Lemmas.lean",
+          "name": "proposition_B_1",
+          "kind": "theorem",
+          "text": "theorem proposition_B_1 {V : Type*} [Infinite V] (G : SimpleGraph V) [G.LocallyFinite]\n    (isTree : G.IsTree) (ρ : V)\n    -- there are no leaves, except possibly the root\n    (no_leaves : ∀ v, v ≠ ρ → G.degree v ≠ 1)\n    (D : Type*) [MetricSpace D] (e : D ≃ {ξ : ℕ → V // IsRay G ρ ξ})\n    (dist_def : ∀ x y, IsBoundaryDist (e x).1 (e y).1 (dist x y)) :\n    upperMinkowskiDimension D = growthExponent G ρ :=",
+          "elaborated": "0f4a5c4bcb3953f30e6c8b886c24f71e60e566683ef8abd420bd7bfe9892949b"
+        }
+      ]
+    },
+    {
+      "name": "Lemma B.2",
+      "paper": {
+        "file": "paper/main.tex",
+        "first_line": 1527,
+        "last_line": 1529,
+        "text": "\\begin{lemma}\\label{br.ineq} We have that\n    $${\\rm br}_r(\\Tcal)\\le\\liminf_{n \\to\\infty}\\frac{\\log(M_n)}{\\log(n)}\\le \\gr_p(\\Tcal)\\le\\limsup_{n \\to\\infty}\\frac{\\log(M_n)}{\\log(n)}.$$\n\\end{lemma}"
+      },
+      "lean": [
+        {
+          "file": "StatementCheck/Lemmas.lean",
+          "name": "lemma_B_2",
+          "kind": "theorem",
+          "text": "theorem lemma_B_2 {V : Type*} [Infinite V] (G : SimpleGraph V) [G.LocallyFinite] (isTree : G.IsTree)\n    (ρ : V) :\n    (branchingRuinNumber G ρ : EReal) ≤\n      liminf (fun n : ℕ ↦ ((Real.log (levelCard G ρ n) / Real.log n : ℝ) : EReal)) atTop ∧\n    liminf (fun n : ℕ ↦ ((Real.log (levelCard G ρ n) / Real.log n : ℝ) : EReal)) atTop ≤\n      growthExponent G ρ ∧\n    growthExponent G ρ ≤\n      limsup (fun n : ℕ ↦ ((Real.log (levelCard G ρ n) / Real.log n : ℝ) : EReal)) atTop :=",
+          "elaborated": "ff6ee75437d1efe594fa9c7269d9523ef748060b6b15387985ff8fac1c72b934"
+        }
+      ]
+    },
+    {
+      "name": "Lemma C.1",
+      "paper": {
+        "file": "paper/main.tex",
+        "first_line": 1549,
+        "last_line": 1552,
+        "text": "\\begin{lemma} \\label{zetasum}\nFor $s>1$, we have\n$$\\sum_{n=1}^{\\infty}\\left( x+n\\right)^{-s}\\sim (s-1)^{-1}x^{-s+1}$$ as $x\\to\\infty$.\n\\end{lemma}"
+      },
+      "lean": [
+        {
+          "file": "StatementCheck/Lemmas.lean",
+          "name": "lemma_C_1",
+          "kind": "theorem",
+          "text": "theorem lemma_C_1 (s : ℝ) (hs : 1 < s) :\n    Asymptotics.IsEquivalent atTop (fun x : ℝ ↦ ∑' n : ℕ, (x + (n + 1 : ℕ)) ^ (-s))\n      fun x : ℝ ↦ (s - 1)⁻¹ * x ^ (-s + 1) :=",
+          "elaborated": "6c776b3490b9734210d11f14db00333e52b722403b7664ce3b4e63d36ed29a49"
+        }
+      ]
+    }
+  ]
+}
