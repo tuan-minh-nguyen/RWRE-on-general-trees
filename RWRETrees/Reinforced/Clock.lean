@@ -12,6 +12,7 @@ For a path `z = (z_t)` and initial values `ℓ_v` let `L(v, t) = ℓ_v + ∫_0^t
 * `IsJumpPath z x s`: the path `z` has the positions `x_n` and the holding times `s_n`.
 * `IsJumpPath.occupation_eq`: at the `n`-th jump time `L(v, τ_n)` is the number `vrjpWeight ℓ x s n v`, and
   `L(v, t)` does not change between two jumps for `v ≠ z_t`.
+* `IsJumpPath.clock_eq_integral`: the formula `D(t) = 2 ∫_0^t L(z_s, s) ds`.
 * `IsJumpPath.jumpTime_le_clock`, `IsJumpPath.clock_lt_jumpTime`: the time-changed path `t ↦ z_{D^{-1}(t)}` has
   the positions `x_n` and the holding times `timeChange ℓ x s n`.
 * `jumpPath x s t`: the state at time `t` of the path with the positions `x` and the holding times `s`.
@@ -148,6 +149,57 @@ theorem clock_eq (h : IsJumpPath z x s) (n : ℕ) {t : ℝ} (h1 : jumpTime s n �
   rw [clock]
   simp only [h3]
   exact h4.tsum_eq
+
+/-- The integral of `L(z_r, r)` between the `n`-th jump and the time `t` before the next jump. -/
+theorem integral_occupation_eq (h : IsJumpPath z x s) (n : ℕ) {t : ℝ} (h1 : jumpTime s n ≤ t)
+    (h2 : t ≤ jumpTime s (n + 1)) :
+    IntervalIntegrable (fun r ↦ occupation ℓ z (z r) r) volume (jumpTime s n) t ∧
+      2 * ∫ r in jumpTime s n..t, occupation ℓ z (z r) r =
+        (vrjpWeight ℓ x s n (x n) + (t - jumpTime s n)) ^ 2 - vrjpWeight ℓ x s n (x n) ^ 2 := by
+  classical
+  set L := vrjpWeight ℓ x s n (x n) with hL
+  have h3 : ∀ᵐ r, r ∈ Set.uIoc (jumpTime s n) t →
+      L + (r - jumpTime s n) = occupation ℓ z (z r) r := by
+    have h4 : ∀ᵐ r : ℝ, r ≠ t := by simp [ae_iff]
+    filter_upwards [h4] with r hr hr'
+    rw [Set.uIoc_of_le h1] at hr'
+    have h5 : r < jumpTime s (n + 1) := (lt_of_le_of_ne hr'.2 hr).trans_le h2
+    have h6 := h.occupation_eq (ℓ := ℓ) (x n) n hr'.1.le h5.le
+    rw [if_pos rfl] at h6
+    rw [h.eq n r hr'.1.le h5]
+    exact h6.symm
+  have h4 : Continuous fun r : ℝ ↦ L + (r - jumpTime s n) := by fun_prop
+  refine ⟨(h4.intervalIntegrable _ _).congr_ae ((ae_restrict_iff' measurableSet_uIoc).2 h3), ?_⟩
+  have h5 : ∀ r ∈ Set.uIcc (jumpTime s n) t,
+      HasDerivAt (fun r ↦ (L + (r - jumpTime s n)) ^ 2 / 2) (L + (r - jumpTime s n)) r := fun r _ ↦ by
+    have h6 := ((((hasDerivAt_id r).sub_const (jumpTime s n)).const_add L).pow 2).div_const 2
+    simpa using h6
+  rw [← intervalIntegral.integral_congr_ae h3,
+    intervalIntegral.integral_eq_sub_of_hasDerivAt h5 (h4.intervalIntegrable _ _), sub_self, add_zero]
+  ring
+
+/-- **The clock as an integral**: `∑_v (L(v, t)^2 - ℓ_v^2) = 2 ∫_0^t L(z_r, r) dr`. -/
+theorem clock_eq_integral (h : IsJumpPath z x s) (n : ℕ) {t : ℝ} (h1 : jumpTime s n ≤ t)
+    (h2 : t ≤ jumpTime s (n + 1)) : clock ℓ z t = 2 * ∫ r in (0 : ℝ)..t, occupation ℓ z (z r) r := by
+  have key : ∀ n, IntervalIntegrable (fun r ↦ occupation ℓ z (z r) r) volume 0 (jumpTime s n) ∧
+      2 * ∫ r in (0 : ℝ)..jumpTime s n, occupation ℓ z (z r) r = jumpTime (timeChange ℓ x s) n := by
+    intro n
+    induction n with
+    | zero =>
+      rw [jumpTime_zero, jumpTime_zero]
+      exact ⟨IntervalIntegrable.refl, by simp⟩
+    | succ n ih =>
+      have hle : jumpTime s n ≤ jumpTime s (n + 1) := by
+        rw [jumpTime_succ]
+        linarith [h.pos n]
+      obtain ⟨h3, h4⟩ := h.integral_occupation_eq (ℓ := ℓ) n hle le_rfl
+      refine ⟨ih.1.trans h3, ?_⟩
+      rw [← intervalIntegral.integral_add_adjacent_intervals ih.1 h3, mul_add, ih.2, h4, jumpTime_succ,
+        jumpTime_succ, add_sub_cancel_left]
+      rfl
+  obtain ⟨h3, h4⟩ := h.integral_occupation_eq (ℓ := ℓ) n h1 h2
+  rw [← intervalIntegral.integral_add_adjacent_intervals (key n).1 h3, mul_add, (key n).2, h4,
+    h.clock_eq n h1 h2]
 
 variable (hℓ : ∀ v, 0 < ℓ v)
 include hℓ

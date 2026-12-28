@@ -265,7 +265,8 @@ theorem lemma_3_1 {V : Type*} [Infinite V] [MeasurableSpace V] [DiscreteMeasurab
   simp only [h2]
   exact h1
 
-/-- **Proposition 3.2.** -/
+/-- **Proposition 3.2.** In part (b) there is an event `B` with positive probability on which the cluster `𝒦_ρ` is
+infinite and has an infinite subtree `𝒯*` with `br(𝒯*) > b`. The tree `𝒯*` is given by its set `S` of vertices. -/
 theorem proposition_3_2 {V : Type*} [Infinite V] (G : SimpleGraph V) [G.LocallyFinite]
     (isTree : G.IsTree) (ρ : V)
     -- a percolation, where `O` is the random set of the open edges, and a number `p ∈ (0, 1]`
@@ -284,9 +285,9 @@ theorem proposition_3_2 {V : Type*} [Infinite V] (G : SimpleGraph V) [G.LocallyF
     -- (b)
     (ENNReal.ofReal p > (branchingNumber G ρ)⁻¹ → (∀ e ∈ G.edgeSet, 0 < Q.real {ω | e ∈ O ω}) →
       ∀ b : ℝ, 1 < b → ENNReal.ofReal b < ENNReal.ofReal p * branchingNumber G ρ →
-        0 < Q {ω | (cluster G ρ (O ω)).Infinite ∧ ∃ (S : Set V) (root_mem : ρ ∈ S),
-          S ⊆ cluster G ρ (O ω) ∧ S.Infinite ∧ (G.induce S).IsTree ∧
-            branchingNumber (G.induce S) ⟨ρ, root_mem⟩ > ENNReal.ofReal b}) := by
+        ∃ B : Set Ω, MeasurableSet B ∧ 0 < Q B ∧ ∀ ω ∈ B, (cluster G ρ (O ω)).Infinite ∧
+          ∃ (S : Set V) (root_mem : ρ ∈ S), S ⊆ cluster G ρ (O ω) ∧ S.Infinite ∧
+            (G.induce S).IsTree ∧ branchingNumber (G.induce S) ⟨ρ, root_mem⟩ > ENNReal.ofReal b) := by
   have h := represents_ofGraph G isTree ρ
   set T := RWRETrees.RootedTree.ofGraph G isTree ρ with hT
   have hbr : branchingNumber G ρ = T.br := h.branchingNumber_eq
@@ -331,10 +332,10 @@ theorem proposition_3_2 {V : Type*} [Infinite V] (G : SimpleGraph V) [G.LocallyF
     rw [hopen e he]
     exact hn₀ _ (hedge e he) (by rwa [show edgeDist G ρ (edge G T.root e) = T.level e from
       h.edgeDist_edge he])
-  · have h1 := RWRETrees.Percolation.measure_exists_subtree_pos p_pos hlow hO hind
+  · obtain ⟨B, hBm, hB, hB'⟩ := RWRETrees.Percolation.exists_event_subtree p_pos hlow hO hind
       (fun e he ↦ by rw [hopen e he]; exact hpos _ (hedge e he)) hb1 hb
-    refine h1.trans_le (measure_mono fun ω ↦ ?_)
-    rintro ⟨h2, S, hSsub, hS, hSinf, hSbr⟩
+    refine ⟨B, hBm, hB, fun ω hω ↦ ?_⟩
+    obtain ⟨h2, S, hSsub, hS, hSinf, hSbr⟩ := hB' ω hω
     have h3 := h.represents_restrict hS
     refine ⟨h2, S, hS.root_mem, hSsub, hSinf, h3.isTree, ?_⟩
     have h4 : branchingNumber (G.induce S) ⟨ρ, hS.root_mem⟩ = (T.restrict S hS).br :=
@@ -788,5 +789,92 @@ theorem lemma_C_1 (s : ℝ) (hs : 1 < s) :
     Asymptotics.IsEquivalent atTop (fun x : ℝ ↦ ∑' n : ℕ, (x + (n + 1 : ℕ)) ^ (-s))
       fun x : ℝ ↦ (s - 1)⁻¹ * x ^ (-s + 1) :=
   RWRETrees.isEquivalent_tsum_add_rpow_neg hs
+
+/-! ### Assertions in the text -/
+
+/-- **The independence after (4)**: for each infinite self-avoiding path `ξ` from the root, the random variables
+`A_e` for the edges `e` of this path are independent. The edge `{ξ_n, ξ_{n+1}}` is described by its endpoint
+`ξ_{n+1}`. -/
+theorem independent_on_ray {V : Type*} (G : SimpleGraph V) [G.LocallyFinite] (isTree : G.IsTree) (ρ : V)
+    {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω) [IsProbabilityMeasure P] (env : Ω → V → V → ℝ)
+    (isRandomEnvironment : IsRandomEnvironment G P env) (ξ : ℕ → V) (isRay : IsRay G ρ ξ) :
+    iIndepFun (fun (n : ℕ) ω ↦ ratio G ρ (env ω) (ξ (n + 1))) P := by
+  have h := represents_ofGraph G isTree ρ
+  obtain ⟨η, rfl⟩ := h.isRay_iff.1 isRay
+  refine (h.isRandomEnv isRandomEnvironment).iIndepFun_ratio (J := Set.univ) (e := fun n ↦ η (n + 1))
+    (φ := fun _ y ↦ y) ?_ (fun _ ↦ measurable_id) (fun n _ ↦ ?_) (c := fun _ ↦ 0)
+    fun n hn ↦ absurd (Set.mem_univ n) hn
+  · intro i _ j _ hij
+    simp only [RWRETrees.RootedTree.Ray.parent_succ] at hij
+    exact isRay.injective hij
+  · funext ω
+    exact h.ratio_eq (isRandomEnvironment.isEnvironment ω) (η.succ_ne_root n)
+
+/-- **The abscissa of convergence** (Section 1.1): the Dirichlet series `ℳ(s) = ∑ M_n / n^s` converges for
+`Re s > gr_p(𝒯) + 1`, and it diverges for `Re s < gr_p(𝒯) + 1`. -/
+theorem abscissa_of_convergence {V : Type*} [Infinite V] (G : SimpleGraph V) [G.LocallyFinite]
+    (isTree : G.IsTree) (ρ : V) (s : ℂ) :
+    ((s.re : EReal) > growthExponent G ρ + 1 → ∃ l, Tendsto
+      (fun N : ℕ ↦ ∑ n ∈ Finset.Icc 1 N, (levelCard G ρ n : ℂ) / (n : ℂ) ^ s) atTop (𝓝 l)) ∧
+    ((s.re : EReal) < growthExponent G ρ + 1 → ¬∃ l, Tendsto
+      (fun N : ℕ ↦ ∑ n ∈ Finset.Icc 1 N, (levelCard G ρ n : ℂ) / (n : ℂ) ^ s) atTop (𝓝 l)) := by
+  have h := represents_ofGraph G isTree ρ
+  have h1 := h.growthExponent_eq
+  have h2 := h.levelCard_eq
+  simp only [RWRETrees.RootedTree.root_ofGraph] at h1 h2
+  simp only [h1, h2, ← RWRETrees.RootedTree.abscissa_levelCard]
+  exact ⟨RWRETrees.dirichletConverges_of_abscissa_lt, RWRETrees.not_dirichletConverges_of_lt_abscissa⟩
+
+/-- **The function `h_ω^W` is harmonic** on `V ∖ W` (Section 2.3). -/
+theorem hitProb_eq_sum {V : Type*} [Infinite V] [MeasurableSpace V] [DiscreteMeasurableSpace V]
+    (G : SimpleGraph V) [G.LocallyFinite] (isTree : G.IsTree) (ω : V → V → ℝ)
+    (isEnvironment : IsEnvironment G ω) (W : Set V) (v : V) (hv : v ∉ W) :
+    hitProb G ω W v = ∑ u ∈ G.neighborFinset v, ω v u * hitProb G ω W u := by
+  obtain ⟨ρ⟩ : Nonempty V := inferInstance
+  have h := represents_ofGraph G isTree ρ
+  simp only [h.hitProb_eq isEnvironment]
+  rw [RWRETrees.Env.hit_eq_sum _ hv (Set.notMem_empty v), h.neighborFinset]
+  exact Finset.sum_congr rfl fun u hu ↦ by rw [h.toEnv_prob isEnvironment hu]
+
+/-- **The two inequalities in Definition 2 are equivalent.** -/
+theorem isQuasiIndependent_iff_cond {V : Type*} [Infinite V] (G : SimpleGraph V) [G.LocallyFinite]
+    (isTree : G.IsTree) (ρ : V) {Ω : Type*} [MeasurableSpace Ω] (Q : Measure Ω) [IsProbabilityMeasure Q]
+    (O : Ω → Set (Sym2 V)) (measurable : ∀ e ∈ G.edgeSet, MeasurableSet {ω | e ∈ O ω}) :
+    IsQuasiIndependent G ρ Q O ↔ ∃ K : ℝ, 0 < K ∧ ∀ x y z, x ≠ ρ → y ≠ ρ → IsMeet G ρ z x y →
+      (ProbabilityTheory.cond Q {ω | z ∈ cluster G ρ (O ω)}).real
+          {ω | x ∈ cluster G ρ (O ω) ∧ y ∈ cluster G ρ (O ω)} ≤
+        K * (ProbabilityTheory.cond Q {ω | z ∈ cluster G ρ (O ω)}).real {ω | x ∈ cluster G ρ (O ω)} *
+          (ProbabilityTheory.cond Q {ω | z ∈ cluster G ρ (O ω)}).real {ω | y ∈ cluster G ρ (O ω)} := by
+  have h := represents_ofGraph G isTree ρ
+  have h1 : ∀ x, {ω | x ∈ cluster G ρ (O ω)} = _ := fun x ↦ h.setOf_mem_cluster_eq (O := O) x
+  have hmeas : ∀ x, MeasurableSet {ω | x ∈ cluster G ρ (O ω)} := fun x ↦ by
+    rw [h1]
+    exact RWRETrees.Percolation.measurableSet_conn (h.measurableSet_open measurable) x
+  -- if the vertex `z` lies on the path to `x`, and `x` is in the cluster, then `z` is in the cluster
+  have hsub : ∀ {z x}, IsAncestor G ρ z x →
+      {ω | x ∈ cluster G ρ (O ω)} ⊆ {ω | z ∈ cluster G ρ (O ω)} := fun {z x} hz ↦ by
+    rw [h1, h1]
+    exact RWRETrees.Percolation.conn_anti (h.isAncestor_iff.1 hz)
+  refine exists_congr fun K ↦ and_congr_right fun _ ↦ forall_congr' fun x ↦ forall_congr' fun y ↦
+    forall_congr' fun z ↦ forall_congr' fun _ ↦ forall_congr' fun _ ↦ forall_congr' fun hz ↦ ?_
+  have h2 : ∀ B : Set Ω, B ⊆ {ω | z ∈ cluster G ρ (O ω)} →
+      (ProbabilityTheory.cond Q {ω | z ∈ cluster G ρ (O ω)}).real B =
+        (Q.real {ω | z ∈ cluster G ρ (O ω)})⁻¹ * Q.real B := fun B hB ↦ by
+    rw [Measure.real, ProbabilityTheory.cond_apply (hmeas z), Set.inter_eq_self_of_subset_right hB,
+      ENNReal.toReal_mul, ENNReal.toReal_inv]
+    rfl
+  have h3 : {ω | x ∈ cluster G ρ (O ω) ∧ y ∈ cluster G ρ (O ω)} ⊆ {ω | z ∈ cluster G ρ (O ω)} :=
+    fun ω hω ↦ hsub hz.1.1 hω.1
+  rw [h2 _ h3, h2 _ (hsub hz.1.1), h2 _ (hsub hz.1.2)]
+  rcases (measureReal_nonneg (μ := Q) (s := {ω | z ∈ cluster G ρ (O ω)})).eq_or_lt with h4 | h4
+  · -- the event that `z` is in the cluster has probability zero
+    have h5 : Q.real {ω | x ∈ cluster G ρ (O ω)} = 0 :=
+      le_antisymm (h4 ▸ measureReal_mono (hsub hz.1.1)) measureReal_nonneg
+    simp [← h4, h5]
+  · have h6 : ∀ a b c d : ℝ, 0 < d → (a * d ≤ K * b * c ↔ d⁻¹ * a ≤ K * (d⁻¹ * b) * (d⁻¹ * c)) := by
+      intro a b c d hd
+      rw [show K * (d⁻¹ * b) * (d⁻¹ * c) = d⁻¹ * (d⁻¹ * (K * b * c)) by ring,
+        mul_le_mul_iff_right₀ (inv_pos.2 hd), le_inv_mul_iff₀ hd, mul_comm]
+    exact h6 _ _ _ _ h4
 
 end StatementCheck

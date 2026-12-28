@@ -40,7 +40,8 @@ theorem represents_halfLine : Represents halfLine (SimpleGraph.hasse ℕ) := fun
   rw [Finset.mem_singleton]
   omega
 
-noncomputable instance : (SimpleGraph.hasse ℕ).LocallyFinite := fun v ↦
+/-- Each vertex of the half-line has finitely many neighbours. -/
+@[reducible] noncomputable def locallyFinite_hasse : (SimpleGraph.hasse ℕ).LocallyFinite := fun v ↦
   Fintype.ofFinset (halfLine.nbrs v) fun u ↦ by
     rw [SimpleGraph.mem_neighborSet, SimpleGraph.adj_comm]
     exact (represents_halfLine u v).symm

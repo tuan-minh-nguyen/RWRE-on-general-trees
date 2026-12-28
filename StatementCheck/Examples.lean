@@ -166,6 +166,7 @@ theorem frequently_le_mul_exampleVariance (M : ℝ) : ∃ᶠ n : ℕ in atTop, M
   have h4 : 0 ≤ ((2 ^ k : ℕ) : ℝ) * (1 / ((2 ^ k : ℕ) : ℝ) ^ 2) := by positivity
   linarith
 
+open scoped Classical in
 /-- **The example after Theorem 1.4.** On each tree and for each `α ∈ ℝ` there is a random environment such
 that `B_e = log A_e` has the normal distribution with mean `-α / |e|` and variance
 `1 / |e|² + 1{log₂ |e| ∈ ℕ} / √|e|` if `|e| ≥ 2`. It satisfies Assumption 1.3, but neither of the two criteria
@@ -175,8 +176,9 @@ theorem example_after_theorem_1_4 {V : Type u} [Infinite V] (G : SimpleGraph V) 
     ∃ (Ω : Type u) (_ : MeasurableSpace Ω) (P : Measure Ω) (env : Ω → V → V → ℝ),
       IsProbabilityMeasure P ∧ IsRandomEnvironment G P env ∧
       -- the distribution of `B_e`
-      (∀ v, 2 ≤ G.dist ρ v → P.map (logRatio G ρ env v) =
-        gaussianReal (-α / G.dist ρ v) (Real.toNNReal (exampleVariance (G.dist ρ v)))) ∧
+      (∀ v, 2 ≤ G.dist ρ v → P.map (logRatio G ρ env v) = gaussianReal (-α / G.dist ρ v)
+        (Real.toNNReal (1 / (G.dist ρ v : ℝ) ^ 2 +
+          if ∃ k : ℕ, G.dist ρ v = 2 ^ k then 1 / √(G.dist ρ v) else 0))) ∧
       -- Assumption 1.3
       MeanCondition G ρ P env α ∧ MomentCondition G ρ P env ∧ VarianceCondition G ρ P env ∧
       CoreVarianceCondition G ρ P env ∧
@@ -191,7 +193,8 @@ theorem example_after_theorem_1_4 {V : Type u} [Infinite V] (G : SimpleGraph V) 
     h.momentCondition_gaussianEnv _ summable_exampleVariance.tendsto_atTop_zero,
     h.varianceCondition_gaussianEnv _ exampleVariance_nonneg summable_exampleVariance,
     h.coreVarianceCondition_gaussianEnv _ exampleVariance_nonneg summable_exampleVariance, ?_, ?_⟩
-  · refine (h.hasLaw_logRatio_gaussianEnv _ _ hv).map_eq.trans ?_
+  · rw [← exampleVariance]
+    refine (h.hasLaw_logRatio_gaussianEnv _ _ hv).map_eq.trans ?_
     congr 1
     refine NNReal.coe_injective ?_
     rw [Real.coe_toNNReal _ (exampleVariance_nonneg _)]
@@ -210,7 +213,8 @@ that satisfies all assumptions in Theorem 1.4, and `br_r(𝒯) = gr_p(𝒯) = 0`
 occur: the walk is transient for `α < -1`, null recurrent for `-1 < α < 1` and positive recurrent for `α > 1`,
 and it is strongly transient for `α < -3` and weakly transient for `-3 < α < -1`. -/
 theorem halfLine_example (α : ℝ) :
-    (SimpleGraph.hasse ℕ).IsTree ∧ branchingRuinNumber (SimpleGraph.hasse ℕ) 0 = 0 ∧
+    ∃ _ : (SimpleGraph.hasse ℕ).LocallyFinite,
+      (SimpleGraph.hasse ℕ).IsTree ∧ branchingRuinNumber (SimpleGraph.hasse ℕ) 0 = 0 ∧
       growthExponent (SimpleGraph.hasse ℕ) 0 = 0 ∧ GrowthCondition (SimpleGraph.hasse ℕ) 0 ∧
       DepthCondition (SimpleGraph.hasse ℕ) 0 ∧
       ∃ (Ω : Type) (_ : MeasurableSpace Ω) (P : Measure Ω) (env : Ω → ℕ → ℕ → ℝ),
@@ -218,9 +222,10 @@ theorem halfLine_example (α : ℝ) :
         MeanCondition (SimpleGraph.hasse ℕ) 0 P env α ∧ MomentCondition (SimpleGraph.hasse ℕ) 0 P env ∧
         VarianceCondition (SimpleGraph.hasse ℕ) 0 P env ∧
         CoreVarianceCondition (SimpleGraph.hasse ℕ) 0 P env := by
+  let _ := locallyFinite_hasse
   obtain ⟨h1, h2, h3, h4, h5⟩ := halfLine_conditions
   obtain ⟨Ω, _, P, env, h6, h7, -, h8, h9, h10, h11, -⟩ :=
     example_after_theorem_1_4 (SimpleGraph.hasse ℕ) h1 0 α
-  exact ⟨h1, h2, h3, h4, h5, Ω, _, P, env, h6, h7, h8, h9, h10, h11⟩
+  exact ⟨locallyFinite_hasse, h1, h2, h3, h4, h5, Ω, _, P, env, h6, h7, h8, h9, h10, h11⟩
 
 end StatementCheck

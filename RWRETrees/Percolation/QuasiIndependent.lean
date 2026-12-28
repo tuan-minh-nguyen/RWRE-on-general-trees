@@ -8,8 +8,8 @@ public import RWRETrees.Percolation.SecondMoment
   of edges with distinct upper endpoints, the events that these edges are open are independent.
 * `Percolation.isQuasiIndependent`: such a percolation is quasi-independent, if the edges far from
   the root are open with probability at least `p - ε`.
-* `Percolation.ae_finite_cluster`: Proposition 3.2(a).
-* `Percolation.measure_exists_subtree_pos`: Proposition 3.2(b).
+
+Parts (a) and (b) of Proposition 3.2 are in the file `BranchingNumber.lean`.
 -/
 
 @[expose] public section

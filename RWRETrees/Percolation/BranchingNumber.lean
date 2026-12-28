@@ -8,7 +8,7 @@ This file contains the proofs of parts (a) and (b) of Proposition 3.2.
 
 * `Percolation.ae_finite_cluster`: Proposition 3.2(a).
 * `Percolation.measure_infinite_cluster_pos_of_lt`: the first part of Proposition 3.2(b).
-* `Percolation.measure_exists_subtree_pos`: Proposition 3.2(b).
+* `Percolation.exists_event_subtree`, `Percolation.measure_exists_subtree_pos`: Proposition 3.2(b).
 -/
 
 @[expose] public section
@@ -227,17 +227,16 @@ theorem infinitePi_bernoulli {p : ℝ} [IsProbabilityMeasure (bernoulli p)] (F :
 
 /-- **Proposition 3.2(b).** Assume that the edges far from the root are open with probability at
 least `p - ε`, and that each edge is open with positive probability. If `p > 1 / br(𝒯)`, then for
-each finite `b` with `1 < b < p br(𝒯)`, with positive probability the cluster `𝒦_ρ` is infinite and
-there is an infinite subtree `𝒯*` of `𝒦_ρ` with `br(𝒯*) > b`. -/
-theorem measure_exists_subtree_pos [Infinite V] {p : ℝ} (hp0 : 0 < p)
+each finite `b` with `1 < b < p br(𝒯)` there is an event with positive probability on which the
+cluster `𝒦_ρ` is infinite and there is an infinite subtree `𝒯*` of `𝒦_ρ` with `br(𝒯*) > b`. -/
+theorem exists_event_subtree [Infinite V] {p : ℝ} (hp0 : 0 < p)
     (hlow : ∀ ε > 0, ∃ n₀ : ℕ, ∀ e, e ≠ T.root → n₀ ≤ T.level e → p - ε ≤ openProb Q O e)
     (hO : ∀ e, MeasurableSet {ω | e ∈ O ω})
     (hind : HasIndependentOpenings T Q O) (hpos : ∀ e, e ≠ T.root → 0 < openProb Q O e)
     {b : ℝ} (hb1 : 1 < b) (hb : ENNReal.ofReal b < ENNReal.ofReal p * T.br) :
-    0 < Q {ω | (T.cluster (O ω)).Infinite ∧ ∃ S ⊆ T.cluster (O ω), ∃ hS : T.IsSubtree S,
-      S.Infinite ∧ ENNReal.ofReal b < (T.restrict S hS).br} := by
-  by_contra hcon
-  rw [not_lt, nonpos_iff_eq_zero, measure_eq_zero_iff_ae_notMem] at hcon
+    ∃ B, MeasurableSet B ∧ 0 < Q B ∧ ∀ ω ∈ B, (T.cluster (O ω)).Infinite ∧
+      ∃ S ⊆ T.cluster (O ω), ∃ hS : T.IsSubtree S,
+        S.Infinite ∧ ENNReal.ofReal b < (T.restrict S hS).br := by
   have := T.countable
   have hb0 : 0 < b := zero_lt_one.trans hb1
   -- choose `p' ∈ (0, 1)` with `p p' > 1 / br(𝒯)` and `p' b < 1`
@@ -306,10 +305,15 @@ theorem measure_exists_subtree_pos [Infinite V] {p : ℝ} (hp0 : 0 < p)
     exact h1
   have hinf := measure_infinite_cluster_pos_of_lt hlow' hO'meas hind'
     (fun e he ↦ by rw [hopen]; exact mul_pos (hpos e he) hp'0) hlt'
-  -- on the other hand the second percolation has only finite clusters, by part (a)
-  refine hinf.ne' ?_
-  rw [Measure.measure_prod_null (measurableSet_infinite hO'meas)]
-  filter_upwards [hcon] with ω hω
+  -- the event that, given the first percolation, the second one has an infinite cluster with positive
+  -- probability
+  rw [Measure.prod_apply (measurableSet_infinite hO'meas), lintegral_pos_iff_support
+    (measurable_measure_prodMk_left (measurableSet_infinite hO'meas))] at hinf
+  refine ⟨_, measurableSet_support (measurable_measure_prodMk_left (measurableSet_infinite hO'meas)),
+    hinf, fun ω hω0 ↦ ?_⟩
+  -- otherwise the second percolation has only finite clusters, by part (a)
+  by_contra hω
+  refine hω0 ?_
   change ν {x | (T.cluster (O ω ∩ {e | x e = true})).Infinite} = 0
   have hsub : ∀ x : V → Bool, T.cluster (O ω ∩ {e | x e = true}) ⊆ T.cluster (O ω) :=
     fun x v hv e he ↦ (hv e he).1
@@ -345,5 +349,17 @@ theorem measure_exists_subtree_pos [Infinite V] {p : ℝ} (hp0 : 0 < p)
     · rw [Set.indicator_of_notMem he]
       refine le_of_eq (measure_mono_null (fun x hx ↦ ?_) measure_empty)
       exact he (hsub x hx)
+
+/-- The probability that the cluster `𝒦_ρ` is infinite and has an infinite subtree `𝒯*` with
+`br(𝒯*) > b` is positive. -/
+theorem measure_exists_subtree_pos [Infinite V] {p : ℝ} (hp0 : 0 < p)
+    (hlow : ∀ ε > 0, ∃ n₀ : ℕ, ∀ e, e ≠ T.root → n₀ ≤ T.level e → p - ε ≤ openProb Q O e)
+    (hO : ∀ e, MeasurableSet {ω | e ∈ O ω})
+    (hind : HasIndependentOpenings T Q O) (hpos : ∀ e, e ≠ T.root → 0 < openProb Q O e)
+    {b : ℝ} (hb1 : 1 < b) (hb : ENNReal.ofReal b < ENNReal.ofReal p * T.br) :
+    0 < Q {ω | (T.cluster (O ω)).Infinite ∧ ∃ S ⊆ T.cluster (O ω), ∃ hS : T.IsSubtree S,
+      S.Infinite ∧ ENNReal.ofReal b < (T.restrict S hS).br} := by
+  obtain ⟨B, -, hB, hB'⟩ := exists_event_subtree hp0 hlow hO hind hpos hb1 hb
+  exact hB.trans_le (measure_mono hB')
 
 end RWRETrees.Percolation

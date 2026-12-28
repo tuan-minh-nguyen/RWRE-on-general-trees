@@ -448,7 +448,8 @@ def IsVertexReinforcedJumpProcess [G.LocallyFinite] (ℓ : V → ℝ) (Z : ℝ �
   IsJumpProcess G ρ P ⊥
     (fun n ω u ↦ localTime ℓ (fun s ↦ Z s ω) u (jumpTime (fun k ↦ S k ω) n)) Z X S
 
-/-- The clock `D(t) = ∑_{v ∈ V} (L(v, t)² - ℓ_v²)` of the time change in Section 7, for a path `z`. -/
+/-- The clock `D(t) = ∑_{v ∈ V} (L(v, t)² - ℓ_v²)` of the time change in Section 7, for a path `z`. The
+formula `D(t) = 2 ∫_0^t L(z_s, s) ds` is proved in `Reinforced.lean`. -/
 noncomputable def clock {V : Type*} (ℓ : V → ℝ) (z : ℝ → V) (t : ℝ) : ℝ :=
   ∑' v, (localTime ℓ z v t ^ 2 - ℓ v ^ 2)
 
