@@ -26,6 +26,8 @@ public import RWRETrees.Main.EdgeReinforced
 public import RWRETrees.Main.PhaseTransition
 public import RWRETrees.Main.Recurrence
 public import RWRETrees.Main.Transience
+public import RWRETrees.Markov.JumpPath
+public import RWRETrees.Markov.JumpProcess
 public import RWRETrees.Markov.PathLaw
 public import RWRETrees.Percolation.BranchingNumber
 public import RWRETrees.Percolation.QuasiIndependent
@@ -40,6 +42,8 @@ public import RWRETrees.Reinforced.Crossings
 public import RWRETrees.Reinforced.DirichletEnv
 public import RWRETrees.Reinforced.EdgeReinforced
 public import RWRETrees.Reinforced.Existence
+public import RWRETrees.Reinforced.NonExplosion
+public import RWRETrees.Reinforced.VertexReinforced
 public import RWRETrees.Tree.Basic
 public import RWRETrees.Tree.BoundaryMeasure
 public import RWRETrees.Tree.Core
