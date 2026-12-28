@@ -177,6 +177,22 @@ theorem chainLaw_cyl_succ (v : V) (a : ℕ → V) (n : ℕ) :
   rw [h2]
   exact h1.symm
 
+/-- The joint law of two consecutive states. -/
+theorem chainLaw_pair [Countable V] (v : V) (n : ℕ) (S : Set (V × V)) :
+    chainLaw κ v {x | (x n, x (n + 1)) ∈ S} =
+      ∫⁻ x, κ (x n) {w | (x n, w) ∈ S} ∂chainLaw κ v := by
+  have h := Kernel.partialTraj_compProd_eq_map_traj (X := fun _ ↦ V) (κ := pastKernel κ)
+    (Nat.zero_le n) (x₀ := fun _ ↦ v)
+  have hS : MeasurableSet {q : ((i : Iic n) → V) × V | (q.1 ⟨n, by simp⟩, q.2) ∈ S} := by
+    have hm : Measurable fun q : ((i : Iic n) → V) × V ↦ (q.1 ⟨n, by simp⟩, q.2) := by fun_prop
+    exact hm (.of_discrete (s := S))
+  have h1 := congrArg (fun μ ↦ μ {q : ((i : Iic n) → V) × V | (q.1 ⟨n, by simp⟩, q.2) ∈ S}) h
+  beta_reduce at h1
+  rw [Measure.map_apply (by fun_prop) hS, Measure.compProd_apply hS,
+    ← Kernel.traj_map_frestrictLe_apply, lintegral_map (Measurable.of_discrete)
+      (measurable_frestrictLe n)] at h1
+  exact h1.symm
+
 /-- Conditioning on the first step: `P_v(E) = ∫ P_w((v, X_0, X_1, …) ∈ E) κ(v, dw)`. -/
 theorem chainLaw_apply [Countable V] (v : V) {E : Set (ℕ → V)} (hE : MeasurableSet E) :
     chainLaw κ v E = ∫⁻ w, chainLaw κ w (consPath v ⁻¹' E) ∂κ v := by

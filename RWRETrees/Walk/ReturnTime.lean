@@ -1,5 +1,6 @@
 module
 
+public import RWRETrees.Tree.Edge
 public import RWRETrees.Walk.Lyapunov
 
 /-! # Return times, positive and null recurrence
@@ -221,36 +222,11 @@ theorem HasConductance.tsum_mass_mul_hit (h : ω.HasConductance c)
 
 end Env
 
-/-! ### Sums over the edges -/
+/-! ### The total mass -/
 
 namespace RootedTree
 
 variable (T : RootedTree V)
-
-/-- The edges of the tree, identified with their lower endpoints. -/
-abbrev Edge : Type _ := {v : V // v ≠ T.root}
-
-omit [MeasurableSpace V] [DiscreteMeasurableSpace V] in
-theorem tsum_edge (f : V → ℝ≥0∞) :
-    ∑' e : T.Edge, f e = ∑' v, {v | v ≠ T.root}.indicator f v := tsum_subtype _ f
-
-omit [MeasurableSpace V] [DiscreteMeasurableSpace V] in
-theorem tsum_sum_children (f : V → ℝ≥0∞) :
-    ∑' v, ∑ w ∈ T.children v, f w = ∑' e : T.Edge, f e := by
-  classical
-  have h1 : ∀ v, ∑ w ∈ T.children v, f w = ∑' w, if w ∈ T.children v then f w else 0 := by
-    intro v
-    rw [tsum_eq_sum (s := T.children v) fun w hw ↦ if_neg hw]
-    exact Finset.sum_congr rfl fun w hw ↦ (if_pos hw).symm
-  simp only [h1]
-  rw [ENNReal.tsum_comm, tsum_edge]
-  refine tsum_congr fun w ↦ ?_
-  by_cases hw : w = T.root
-  · rw [Set.indicator_of_notMem (by simpa using hw)]
-    simp [T.mem_children, hw]
-  · rw [Set.indicator_of_mem hw, tsum_eq_single (T.parent w), if_pos (T.mem_children_parent hw)]
-    intro v hv
-    exact if_neg fun h ↦ hv (T.parent_of_mem_children h).symm
 
 omit [MeasurableSpace V] [DiscreteMeasurableSpace V] in
 /-- The total mass of `π` is twice the sum of the conductances. -/
@@ -268,13 +244,6 @@ theorem tsum_mass {c : V → ℝ} (hc : ∀ v, v ≠ T.root → 0 < c v) :
         ENNReal.ofReal_add (hc v hv).le (Finset.sum_nonneg h2), ENNReal.ofReal_sum_of_nonneg h2]
   simp only [h1]
   rw [ENNReal.tsum_add, T.tsum_sum_children, ← tsum_edge, two_mul]
-
-omit [MeasurableSpace V] [DiscreteMeasurableSpace V] in
-theorem summable_edge_iff {f : V → ℝ} (hf : ∀ v, v ≠ T.root → 0 ≤ f v) :
-    Summable (fun e : T.Edge ↦ f e) ↔ ∑' e : T.Edge, ENNReal.ofReal (f e) ≠ ∞ := by
-  refine ⟨fun h ↦ h.tsum_ofReal_ne_top, fun h ↦ ?_⟩
-  refine (ENNReal.summable_toReal h).congr fun e ↦ ?_
-  exact ENNReal.toReal_ofReal (hf e e.2)
 
 end RootedTree
 
