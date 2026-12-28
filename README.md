@@ -10,7 +10,7 @@ and Jack Thatcher.
 
 [LaTeX](paper/main.tex) · [PDF](paper/main.pdf)
 
-The verification table follows the manuscript in `paper/main.tex`, added on 28 December 2026.
+The verification table follows the manuscript in `paper/main.tex`, version of 29 December 2026.
 
 ## Model
 

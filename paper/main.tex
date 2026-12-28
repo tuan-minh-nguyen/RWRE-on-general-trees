@@ -110,7 +110,7 @@ $$\mathsf{P}_{v_0}(\cdot)=\int_{\Omega}P_{\omega,v_0}(\cdot) \text{d}\P(\omega)$
 which defines a probability measure on the space of nearest neighbour trajectories on $\Tcal$. We call $\mathsf P_{v_0}$ the \textbf{annealed law} of $\mathbf X$. We denote by $\E$, $E_{\omega,v_0}$
   and $\mathsf E_{v_0}$ the expectations corresponding to the probability measures $\P$, $P_{\omega,v_0}$ and $\mathsf P_{v_0}$ respectively.
 
-In order to characterise the growth of trees, it will be useful to introduce the notion of cutsets. A cutset in $\Tcal$ is a minimal set $\pi$ of edges that separates the root from infinity. That is, for any infinite self avoiding path $(v_i)_{i\ge 0}$ with $v_0=\rho$, there exists a unique $i$ such that $\{v_i, v_{i+1}\} \in \pi$. Denote $|\pi| := \min\{|e|: e\in\pi \}$. We say that $\pi\to\infty$ when $|\pi|\to\infty$. Let $\Pi$ be the set of all cutsets in $\Tcal$. 
+In order to characterise the growth of trees, it will be useful to introduce the notion of cutsets. A cutset in $\Tcal$ is a minimal set $\pi$ of edges that separates the root from infinity. In particular, for any infinite self avoiding path $(v_i)_{i\ge 0}$ with $v_0=\rho$, there exists a unique $i$ such that $\{v_i, v_{i+1}\} \in \pi$. Denote $|\pi| := \min\{|e|: e\in\pi \}$. We say that $\pi\to\infty$ when $|\pi|\to\infty$. Let $\Pi$ be the set of all cutsets in $\Tcal$.
 A parameter we will use is a quantity to measure the polynomial growth of trees introduced in \cite{CKS2020} as the \textbf{branching-ruin number} of a tree.
 \begin{equation}\label{brr2}
 \text{br}_r(\Tcal):= \sup\left\{\lambda > 0: \inf_{\pi\in \Pi}\sum_{e\in\pi}|e|^{-\lambda} > 0\right\}.
@@ -134,7 +134,7 @@ Note that $\text{br}_r(\Tcal)\le \gr_p(\Tcal)$ (see Lemma \ref{br.ineq} in the a
 See Lemma \ref{abscissa} in the appendix for further details.
 
 Let $\partial \Tcal$ stand for the boundary of $\Tcal$, which is the set of all infinite self-avoiding paths connecting the root and $\infty$. We define the metric between any two infinite paths $\xi, \eta \in  \partial \Tcal$ with the last common edge $e$ to be equal to $d(\xi, \eta) = 1/|e|$, and $d(\xi, \eta) = 1$ if they have no common edge. 
-We notice that ${\rm br}_r(\Tcal)$ and $\gr_p(\Tcal)$ are respectively equal to the Hausdorff dimension and the upper Minkowski dimension of $\partial \Tcal$ corresponding to the above-mentioned metric $d$. We explain these geometrical parameters in more detail in Section \ref{geo.sec}.  
+We notice that ${\rm br}_r(\Tcal)$ and, if $\Tcal$ has no leaves, $\gr_p(\Tcal)$ are respectively equal to the Hausdorff dimension and the upper Minkowski dimension of $\partial \Tcal$ corresponding to the above-mentioned metric $d$. We explain these geometrical parameters in more detail in Section \ref{geo.sec}.
 
 We say that the process $\X$ is \textit{a.s. recurrent}, \textit{a.s. transient}, \textit{a.s. positive recurrent}, or \textit{a.s. null recurrent} if, for $\P$-almost every environment $\omega$, the process $\X$ under $P_{\omega,v_0}$ is recurrent, transient, positive recurrent, or null recurrent, respectively.
 
@@ -181,7 +181,7 @@ The process $\X$ is
 \begin{corollary}[Sharp phase transition]\label{cor:main}
 Assume that there exists a proper,
 lower semicontinuous, convex function $\varphi:\mathbb R\to(-\infty,+\infty]$ with
-$\varphi(0)=0$, finite on $[0,1]$, such that, for every $e\in E$ and every $x\in\mathbb R$
+$\varphi(0)=0$, finite on $[0,1]$, such that, for every $x\in\mathbb R$
 with $\varphi(x)<\infty$, we have
 \begin{align} \label{assump.1}
 \underline\varphi(x)=\overline\varphi(x)=\varphi(x).
@@ -225,7 +225,7 @@ $$\sum_{k=1}^n\max_{\substack{e\in E_\infty\\ |e|=k}}\Var(B_e)=o(\log n).$$
  \begin{theorem}\label{thm.1}
 Assume that $\gr_p(\Tcal)<\infty$ and that Assumption~\ref{assum}(a)--(c) is fulfilled.
 \begin{itemize}
-    \item[(a)] The process $\X$ is a.s. transient if $\alpha<\br_r(\Tcal)-1$ and recurrent if $\alpha>\br_r(\Tcal)-1$.
+    \item[(a)] The process $\X$ is a.s. transient if $\alpha<\br_r(\Tcal)-1$ and a.s. recurrent if $\alpha>\br_r(\Tcal)-1$.
     In the recurrent phase, the process is a.s. null recurrent if $\br_r(\Tcal)-1<\alpha<\gr_p(\Tcal)+1$ and a.s. positive recurrent if $\alpha>\gr_p(\Tcal)+1$.
     \item[(b)] Assume in addition that Assumption~\ref{assum}(d) is fulfilled and that
     \begin{align}
@@ -274,8 +274,8 @@ and is a.s. transient if $\br_r(\Tcal)>q_{\beta}$.
 
 Let $(\ell_v)_{v\in V}$ be a collection of positive real numbers. Let $\mathbf{Z}=(Z_t)_{t\ge0}$ be a \textbf{vertex-reinforced jump process} on $\Tcal$. It is a continuous-time jump process on $\Tcal$ starting at $Z_0=\rho$, whose transition law is defined as follows. Conditional on the event $\{Z_t\sim v\}$,
 $$\P\Big(Z_{t+h}=v\ | \ \mathcal{H}_t\Big)=L(v,t) h + o(h)$$
-almost surely as $h\to 0$, where $\mathcal{H}_t=\sigma(Z_s: s\in [0,t])$, and $$L(v,t)=\ell_v+\int_{0}^t\1_{\{Z_s=v\}}\rmd s$$ is initial value $\ell_v$ plus the total time spent by the process at $v$ up to time $t$. The vertex-reinforced jump process was originally proposed by Wendelin Werner and first studied by Davis and Volkov \cite{DV2002, DV2004}.
-We assume that $\br(\Tcal)<\infty$. Notice that the process is non-explosive, i.e. it undergoes only finitely many jumps in any finite time interval (see Lemma~\ref{VRJP.nonexplosion}).
+almost surely as $h\to 0$, where $\mathcal{H}_t=\sigma(Z_s: s\in [0,t])$, and $$L(v,t)=\ell_v+\int_{0}^t\1_{\{Z_s=v\}}\rmd s$$ is initial value $\ell_v$ plus the total time spent by the process at $v$ up to time $t$. More precisely, given $\mathcal{H}_t$, the process jumps from $Z_t$ to each neighbour $v$ of $Z_t$ with rate $L(v,t)$, and it has no other jumps. The vertex-reinforced jump process was originally proposed by Wendelin Werner and first studied by Davis and Volkov \cite{DV2002, DV2004}.
+We assume that $\br(\Tcal)<\infty$. Notice that, the process is non-explosive, i.e. it undergoes only finitely many jumps in any finite time interval (see Lemma~\ref{VRJP.nonexplosion}).
 
 \begin{theorem}\label{thm.VJRP}
 Assume that for some $\gamma>0$,
@@ -410,7 +410,7 @@ $\mathcal{H}_{\lambda}(U)=\lim_{\delta\downarrow 0}\mathcal{H}_{\lambda}^{\delta
 The \textit{Hausdorff dimension} of $\partial\Tcal$ is given by
 \begin{align*}\dim_{\mathcal H}(\partial\Tcal) & = \sup\Big\{\lambda>0: \mathcal{H}_{\lambda}(\partial \Tcal)>0 \Big\}.\end{align*}
 For each $e\in E$, let $U_e=\{\xi\in \partial\Tcal: \xi_{|e|}=e\}$. We have that ${\rm diam}(U_e)\le1/|e|$. Furthermore, one can easily show that a subset $\pi\subset E$ is a cutset if and only if $\{U_e : e\in \pi\}$ is a cover of $\partial \Tcal$ and no proper subset of $\pi$ has this property.  
-Hence \begin{align} \nonumber
+Hence, for $0<\delta<1$, \begin{align} \nonumber
 \mathcal{H}_{\lambda}^{\delta}(\partial \Tcal)
 &=\inf\Big\{ \sum_{e\in \pi}({\rm diam}(U_e))^{\lambda} : \pi \text{ a cutset }, {\rm diam}(U_e)\le \delta \text{ for all } e\in \pi\Big\} \\
 & = \inf\Big\{ \sum_{e\in \pi}|e|^{-\lambda} : \pi \text{ a cutset}, \min_{e\in \pi}|e|\ge 1/{\delta} \Big\}. \label{H.delta}
@@ -423,7 +423,7 @@ The upper \textit{Minkowski dimension} (which is also called the upper box dimen
 \overline{\dim}(\partial\Tcal) = \limsup_{\eps\downarrow 0} \frac{\log N_{\eps}(\partial\Tcal)}{\log (1/\eps)}, 
 \end{align*}
 where $$N_{\eps}(\partial\Tcal)=\inf\Big\{n\in \N: \text{ there exists a finite covering } \partial\Tcal\subset \bigcup_{k=1}^n C_k \text{ with } {\rm diam} C_k\le \eps  \Big\}.$$ 
-We notice that if $\Tcal$ has no leaves and each vertex eventually has a descendant with two children then 
+We notice that if $\Tcal$ has no leaves then 
 $$\overline{\dim}(\partial\Tcal)=\gr_p(\Tcal).$$
 We include a proof of the above identity in the appendix (see Proposition \ref{Mink.dim}).
 
@@ -444,7 +444,7 @@ Notice that $\mu_{\theta}$ can be extended to a probability measure on $\partial
 For $n>0$, let $\pi$ be a cutset such that $\min_{e\in \pi}|e|\ge n$. 
 %Note that \begin{align}\label{incl}  \bigcup_{e\in \pi} U_e\times U_e\subset \left\{(\xi,\eta)\in  \partial\Tcal\times \partial\Tcal: d(\xi,\eta)\le \frac{1}{n}\right\}\supseteq\left\{(\xi,\eta)\in  \partial\Tcal\times \partial\Tcal: \exists e\in \eta\cap \xi, |e|\ge n\right\}.\end{align}
     Using Fubini's theorem, we thus have
-\begin{align}\label{Ener.tail}\nonumber\sum_{e\in E} \frac{\theta^2(e)}{c(e)} & =\sum_{|e|\ge n}\frac{1}{c(e)} \int_{\partial \Tcal\times \partial\Tcal} \1_{e\in \eta\cap \xi} \text{d}\mu_{ \theta}(\xi)\text{d}\mu_{ \theta}(\eta) = \int_{\partial \Tcal\times \partial\Tcal}\sum_{|e|\ge n, e\in \eta\cap \xi}c(e)^{-1} \text{d}\mu_{ \theta}(\xi)\text{d}\mu_{ \theta}(\eta)
+\begin{align}\label{Ener.tail}\nonumber\sum_{e\in E} \frac{\theta^2(e)}{c(e)} & =\sum_{e\in E}\frac{1}{c(e)} \int_{\partial \Tcal\times \partial\Tcal} \1_{e\in \eta\cap \xi} \text{d}\mu_{ \theta}(\xi)\text{d}\mu_{ \theta}(\eta) = \int_{\partial \Tcal\times \partial\Tcal}\sum_{e\in \eta\cap \xi}c(e)^{-1} \text{d}\mu_{ \theta}(\xi)\text{d}\mu_{ \theta}(\eta)
 \\
 \nonumber & \ge  \sum_{e\in \pi}\int_{U_e\times U_e}\sum_{\sigma\in \eta\cap \xi}c(\sigma)^{-1} \text{d}\mu_{ \theta}(\xi)\text{d}\mu_{ \theta}(\eta)\\
 &\ge \sum_{e\in \pi} \sum_{\sigma\le e}c(\sigma)^{-1}{\mu_{\theta}(U_e)^2}= \sum_{e\in \pi} \sum_{\sigma\le e}c(\sigma)^{-1}\theta(e)^2,
@@ -1472,7 +1472,7 @@ the abscissa of convergence of $\zeta(s)$.
 
 
 
-\section{Growing-ruin number}
+\section{Polynomial growth exponent}
 The following result was proved for ultrametric Cantor sets in \cite{PB2009}. We include a simplified proof for polynomial trees for the sake of comprehensiveness. 
 
 \begin{proposition}[Theorem 2 in \cite{PB2009}] \label{Mink.dim}  
@@ -1488,11 +1488,11 @@ $$
 $$
 where \(N_\epsilon(\partial \mathcal{T})\) is the minimal number of sets of diameter at most \(\epsilon\) needed to cover \(\partial \mathcal{T}\).
 For $\frac{1}{n+1}\le \eps<  \frac{1}{n}$, we have $N_{\eps}(\partial\Tcal)=N_{\frac{1}{n+1}}(\partial\Tcal)$ and thus 
-$$\frac{\log N_{\frac{1}{n+1}}(\partial\Tcal)}{\log(n+1)}\le  \frac{\log N_{\eps}(\partial\Tcal)}{\log(1/\eps)}< \frac{\log N_{\frac{1}{n+1}}(\partial\Tcal)}{\log(n)}.$$
-For $v\in V$, recall that $U_v$ the set of all infinite ray that contains $v$. For each vertex $v$ with $|v|=n$, we note that $\diam(U_v)\le 1/n$, and the collection
+$$\frac{\log N_{\frac{1}{n+1}}(\partial\Tcal)}{\log(n+1)}\le  \frac{\log N_{\eps}(\partial\Tcal)}{\log(1/\eps)}\le \frac{\log N_{\frac{1}{n+1}}(\partial\Tcal)}{\log(n)}.$$
+For $v\in V$, recall that $U_v$ the set of all infinite rays that contain $v$. For each vertex $v$ with $|v|=n$, we note that $\diam(U_v)\le 1/n$, and the collection
 $\{U_v:|v|=n\}$ covers $\partial\Tcal$. Hence $$N_{\frac{1}{n}}(\partial\Tcal)\le M_n.$$ 
 
-Conversely, a set of diameter at most $1/n$ cannot intersect both $U_v$ and $U_w$ for two distinct vertices $v,w$ with $|v|=|w|=n$. Indeed, if $\xi\in U_v$ and $\eta\in U_w$, then the last common edge of $\xi$ and $\eta$ has distance at most $n-1$ from the root, and hence $d(\xi,\eta)>\frac{1}{n}$.
+Conversely, for $n\ge2$, a set of diameter at most $1/n$ cannot intersect both $U_v$ and $U_w$ for two distinct vertices $v,w$ with $|v|=|w|=n$. Indeed, if $\xi\in U_v$ and $\eta\in U_w$, then the last common edge of $\xi$ and $\eta$ has distance at most $n-1$ from the root, and hence $d(\xi,\eta)>\frac{1}{n}$.
 It follows that every cover of $\partial\Tcal$ by sets of diameter at most $1/n$ contains at least $M_n$ sets. 
 Hence,
 $$
@@ -1531,8 +1531,8 @@ $
 
 \begin{proof}
 Note that $$\inf_{\pi\in \Pi} \sum_{e\in \pi}|e|^{-\lambda}\le  \inf_{n\in\N} \sum_{|e|=n}|e|^{-\lambda}=\inf_{n\in\N} M_n n^{-\lambda}=\inf_{n\in\N} {\rm e}^{\log(M_n)-\lambda\log(n)}.$$
-Hence $\inf_{n\in\N} \sum_{|e|=n}|e|^{-\lambda}=0$ for any $\lambda<\liminf_{n \to\infty}\frac{\log(M_n)}{\log(n)}$. It follows that
-$$ {\rm br}_r(\Tcal) =\sup\Big\{\lambda>0: \inf_{\pi\in \Pi}  \sum_{e\in \pi}|e|^{-\lambda} \Big\}\le \liminf_{n \to\infty}\frac{\log(M_n)}{\log(n)}.$$ 
+Hence $\inf_{n\in\N} \sum_{|e|=n}|e|^{-\lambda}=0$ for any $\lambda>\liminf_{n \to\infty}\frac{\log(M_n)}{\log(n)}$. It follows that
+$$ {\rm br}_r(\Tcal) =\sup\Big\{\lambda>0: \inf_{\pi\in \Pi}  \sum_{e\in \pi}|e|^{-\lambda}>0 \Big\}\le \liminf_{n \to\infty}\frac{\log(M_n)}{\log(n)}.$$
 Let
 $$\beta_1 = \liminf_{n\to\infty} \frac{\log(M_n)}{\log(n)}  \quad\text{and}\quad\beta_2=\limsup_{n\to\infty}\frac{\log(M_n)}{\log(n)}.$$
 For any $\eps>0$, we have that $\beta_1-\eps\le \log(M_n)/\log(n)\le \beta_2+\eps$ for large $n$. Hence the series
