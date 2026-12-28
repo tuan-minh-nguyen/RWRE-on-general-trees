@@ -8,6 +8,7 @@ public import RWRETrees.Markov.PathLaw
 * `Env T`: the environments `ω = (ω_{v,u})` on the tree `T`.
 * `Env.law ω v`: the quenched law `P_{ω,v}` of the random walk in the environment `ω`.
 * `Env.law_real_eq_sum`: conditioning on the first step.
+* `hitTime W`: the hitting time `τ_W = inf {n ≥ 0 : X_n ∈ W}`.
 * `Env.hit ω W B v`: the probability that the walk started from `v` reaches `W` before `B`.
   For `W = {ρ}` and `B = ∅` this is the function `h_ω` of the paper.
 -/
@@ -107,6 +108,19 @@ theorem law_apply (ω : Env T) (v : V) {E : Set (ℕ → V)} (hE : MeasurableSet
   rw [law, chainLaw_apply _ _ hE, lintegral_stepKernel]
   rfl
 
+/-- Conditioning on the first step, for the expectations of functions of the path. -/
+theorem lintegral_law (ω : Env T) (v : V) {f : (ℕ → V) → ℝ≥0∞} (hf : Measurable f) :
+    ∫⁻ x, f x ∂ω.law v =
+      ∑ u ∈ T.nbrs v, ENNReal.ofReal (ω.prob v u) * ∫⁻ x, f (consPath v x) ∂ω.law u := by
+  have h1 : ω.law v = ∑ u ∈ T.nbrs v, ENNReal.ofReal (ω.prob v u) • (ω.law u).map (consPath v) := by
+    refine Measure.ext fun E hE ↦ ?_
+    rw [ω.law_apply v hE, Measure.finsetSum_apply]
+    exact Finset.sum_congr rfl fun u _ ↦ by
+      rw [Measure.smul_apply, Measure.map_apply (measurable_consPath v) hE, smul_eq_mul]
+  rw [h1, lintegral_finsetSum_measure]
+  refine Finset.sum_congr rfl fun u _ ↦ ?_
+  rw [lintegral_smul_measure, lintegral_map hf (measurable_consPath v), smul_eq_mul]
+
 /-- Conditioning on the first step. -/
 theorem law_real_eq_sum (ω : Env T) (v : V) {E : Set (ℕ → V)} (hE : MeasurableSet E) :
     (ω.law v).real E = ∑ u ∈ T.nbrs v, ω.prob v u * (ω.law u).real (consPath v ⁻¹' E) := by
@@ -196,6 +210,56 @@ theorem measurableSet_hitSet [MeasurableSpace V] [DiscreteMeasurableSpace V] (W 
   rw [hitSet_eq_iUnion]
   exact MeasurableSet.iUnion fun n ↦ measurableSet_hitSetLe W B n
 
+/-- The hitting time `τ_W = inf {n ≥ 0 : x_n ∈ W}`. -/
+noncomputable def hitTime (W : Set V) (x : ℕ → V) : ℕ∞ := ⨅ (n : ℕ) (_ : x n ∈ W), (n : ℕ∞)
+
+theorem hitTime_le_iff {W : Set V} {x : ℕ → V} {n : ℕ} :
+    hitTime W x ≤ n ↔ ∃ i ≤ n, x i ∈ W := by
+  rw [hitTime]
+  constructor
+  · intro h
+    by_contra! h'
+    have h1 : ((n + 1 : ℕ) : ℕ∞) ≤ ⨅ (n : ℕ) (_ : x n ∈ W), (n : ℕ∞) := by
+      refine le_iInf₂ fun i hi ↦ ?_
+      have : ¬i ≤ n := fun hin ↦ h' i hin hi
+      exact_mod_cast (by omega : n + 1 ≤ i)
+    have h2 := h1.trans h
+    have h3 : n + 1 ≤ n := by exact_mod_cast h2
+    omega
+  · rintro ⟨i, hi, hiW⟩
+    exact (iInf₂_le i hiW).trans (by exact_mod_cast hi)
+
+theorem hitTime_eq_coe_iff {W : Set V} {x : ℕ → V} {n : ℕ} :
+    hitTime W x = n ↔ x n ∈ W ∧ ∀ i < n, x i ∉ W := by
+  constructor
+  · intro h
+    have h1 : ∀ i < n, x i ∉ W := fun i hi hiW ↦ by
+      have h2 := hitTime_le_iff.2 ⟨i, le_rfl, hiW⟩
+      rw [h] at h2
+      exact absurd (by exact_mod_cast h2 : n ≤ i) (not_le.2 hi)
+    obtain ⟨i, hi, hiW⟩ := hitTime_le_iff.1 h.le
+    have h2 : i = n := by
+      by_contra hne
+      exact h1 i (by omega) hiW
+    exact ⟨h2 ▸ hiW, h1⟩
+  · rintro ⟨h1, h2⟩
+    refine le_antisymm (hitTime_le_iff.2 ⟨n, le_rfl, h1⟩) (le_iInf₂ fun i hi ↦ ?_)
+    exact_mod_cast not_lt.1 fun h3 ↦ h2 i h3 hi
+
+theorem hitTime_lt_top_iff {W : Set V} {x : ℕ → V} : hitTime W x < ⊤ ↔ ∃ n, x n ∈ W := by
+  constructor
+  · intro h
+    obtain ⟨n, hn⟩ := WithTop.ne_top_iff_exists.1 h.ne
+    obtain ⟨i, -, hi⟩ := hitTime_le_iff.1 (show hitTime W x ≤ (n : ℕ∞) from hn.symm.le)
+    exact ⟨i, hi⟩
+  · rintro ⟨n, hn⟩
+    exact (iInf₂_le n hn).trans_lt (WithTop.coe_lt_top _)
+
+theorem setOf_hitTime_lt_top (W : Set V) : {x : ℕ → V | hitTime W x < ⊤} = hitSet W ∅ := by
+  ext x
+  rw [Set.mem_ofPred_eq, hitTime_lt_top_iff]
+  exact ⟨fun ⟨n, hn⟩ ↦ ⟨n, hn, fun _ _ ↦ Set.notMem_empty _⟩, fun ⟨n, hn, _⟩ ↦ ⟨n, hn⟩⟩
+
 namespace Env
 
 variable {T : RootedTree V} [MeasurableSpace V] [DiscreteMeasurableSpace V]
@@ -267,39 +331,6 @@ theorem hit_eq_sum {v : V} (hW : v ∉ W) (hB : v ∉ B) :
   refine tendsto_nhds_unique ((ω.tendsto_hitLe v).comp (tendsto_add_atTop_nat 1)) ?_
   simp only [Function.comp_def, hitLe_succ ω hW hB]
   exact tendsto_finsetSum _ fun u _ ↦ (ω.tendsto_hitLe u).const_mul _
-
-/-- The hitting probability is bounded by each nonnegative function which is superharmonic outside
-`W` and `B` and at least `1` on `W`. This is optional stopping for the nonnegative supermartingale
-`g(X_n)`. -/
-theorem hitLe_le_of_superharmonic {g : V → ℝ} (h0 : ∀ v, 0 ≤ g v) (h1 : ∀ v ∈ W, v ∉ B → 1 ≤ g v)
-    (h : ∀ v, v ∉ W → v ∉ B → ∑ u ∈ T.nbrs v, ω.prob v u * g u ≤ g v) (n : ℕ) (v : V) :
-    ω.hitLe W B n v ≤ g v := by
-  induction n generalizing v with
-  | zero =>
-    by_cases hW : v ∈ W
-    · by_cases hB : v ∈ B
-      · rw [ω.hitLe_eq_zero hB]
-        exact h0 v
-      · rw [ω.hitLe_eq_one hW hB]
-        exact h1 v hW hB
-    · rw [ω.hitLe_zero hW]
-      exact h0 v
-  | succ n ih =>
-    by_cases hB : v ∈ B
-    · rw [ω.hitLe_eq_zero hB]
-      exact h0 v
-    · by_cases hW : v ∈ W
-      · rw [ω.hitLe_eq_one hW hB]
-        exact h1 v hW hB
-      · rw [ω.hitLe_succ hW hB]
-        exact (Finset.sum_le_sum fun u _ ↦
-          mul_le_mul_of_nonneg_left (ih u) (ω.nonneg v u)).trans (h v hW hB)
-
-theorem hit_le_of_superharmonic {g : V → ℝ} (h0 : ∀ v, 0 ≤ g v) (h1 : ∀ v ∈ W, v ∉ B → 1 ≤ g v)
-    (h : ∀ v, v ∉ W → v ∉ B → ∑ u ∈ T.nbrs v, ω.prob v u * g u ≤ g v) (v : V) :
-    ω.hit W B v ≤ g v :=
-  le_of_tendsto (ω.tendsto_hitLe v)
-    (Eventually.of_forall fun n ↦ ω.hitLe_le_of_superharmonic h0 h1 h n v)
 
 /-- The probability that the walk started from `v` hits the root, `h_ω(v)` in the paper. -/
 noncomputable def hitRoot (v : V) : ℝ := ω.hit {T.root} ∅ v

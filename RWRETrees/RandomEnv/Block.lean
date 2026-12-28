@@ -9,7 +9,7 @@ This file contains Lemma 4.6. For vertices `u ≤ v` with `|v| = n₀ |u|` it gi
 probability that the conductances of the edges between `u` and `v` are large.
 
 * `Env.BlockCond ω a u v`, `blockEvent env U u v`: the condition and the event in (36).
-* `IsRandomEnv.exists_path_sequence`: the sequence `Y_j = log A_{e_j}` in the proof of Lemma 4.6.
+* `exists_edge_sequence`: the sequence `Y_j = log A_{e_j}` in the proof of Lemma 4.6.
 * `IsRandomEnv.block_lower`: Lemma 4.6.
 -/
 

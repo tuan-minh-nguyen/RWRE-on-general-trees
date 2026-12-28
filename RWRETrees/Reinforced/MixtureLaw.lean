@@ -11,8 +11,6 @@ public import RWRETrees.Tree.Edge
   times `S` is a Markov jump process with the rates in Lemma 7.2.
 * `IsVRJP.map_timeChange_eq`: Lemma 7.2. The time-changed vertex-reinforced jump process has the same law
   as this mixture of Markov jump processes.
-* `IsVRJP.measure_cyl_eq`: the probabilities of the paths of the discrete-time process associated with the
-  vertex-reinforced jump process.
 -/
 
 @[expose] public section

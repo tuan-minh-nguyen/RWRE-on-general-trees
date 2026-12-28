@@ -8,6 +8,8 @@ public import RWRETrees.Tree.Growth
 * `RootedTree.restrict S`: the subtree with vertex set `S`.
 * `RootedTree.minCut_restrict`: the infimum over the cutsets of the subtree of `∑_{e ∈ π} w(e)` is
   equal to the infimum over the cutsets `π` of the tree of `∑_{e ∈ π ∩ S} w(e)`.
+* `RootedTree.brr_restrict`, `RootedTree.br_restrict`: the branching-ruin number and the branching number of a
+  subtree.
 * `RootedTree.cluster O`: the cluster of the root for the set `O` of open edges.
 -/
 
@@ -143,6 +145,34 @@ theorem restrict_powWeight (lam : ℝ) (e : S) :
 
 theorem restrict_expWeight (γ : ℝ) (e : S) :
     (T.restrict S hS).expWeight γ e = T.expWeight γ e := rfl
+
+/-- The branching-ruin number of a subtree. -/
+theorem brr_restrict (hS : T.IsSubtree S) : (T.restrict S hS).brr =
+    ⨆ (lam : ℝ) (_ : 0 < lam) (_ : 0 < T.minCut (S.indicator (T.powWeight lam))), ENNReal.ofReal lam := by
+  simp only [← minCut_restrict hS]
+  rfl
+
+/-- The branching number of a subtree. -/
+theorem br_restrict (hS : T.IsSubtree S) : (T.restrict S hS).br =
+    ⨆ (γ : ℝ) (_ : 1 ≤ γ) (_ : 0 < T.minCut (S.indicator (T.expWeight γ))), ENNReal.ofReal γ := by
+  simp only [← minCut_restrict hS]
+  rfl
+
+theorem brr_restrict_univ : (T.restrict Set.univ isSubtree_univ).brr = T.brr := by
+  rw [brr_restrict]
+  simp only [Set.indicator_univ]
+  rfl
+
+theorem br_restrict_univ : (T.restrict Set.univ isSubtree_univ).br = T.br := by
+  rw [br_restrict]
+  simp only [Set.indicator_univ]
+  rfl
+
+theorem br_restrict_mono {S' : Set V} (hS : T.IsSubtree S) (hS' : T.IsSubtree S') (h : S ⊆ S') :
+    (T.restrict S hS).br ≤ (T.restrict S' hS').br := by
+  rw [br_restrict, br_restrict]
+  exact iSup_mono fun γ ↦ iSup_mono fun _ ↦ iSup_mono' fun h1 ↦ ⟨h1.trans_le (minCut_mono fun e _ ↦
+    Set.indicator_le_indicator_of_subset h (fun _ ↦ zero_le) e), le_rfl⟩
 
 /-! ### Clusters -/
 

@@ -7,8 +7,9 @@ public import RWRETrees.Reinforced.MixtureLaw
 
 * `vrjpCond T ℓ lam`: the conductances (61), `c(e) = ℓ_v ℓ_{v⁻¹} Λ_v ∏_{ρ < u < e} Λ_u^2` for `e = {v⁻¹, v}`.
 * `condEnv T hT c hc`: the random environment defined by random conductances `c`.
-* `IsVRJP.map_pos_eq_annealedLaw`: the sequence of the positions of the vertex-reinforced jump process has
-  the annealed law of the random walk with the random conductances (61).
+* `IsMixedJumpProcess.map_pos_eq_annealedLaw`: the sequence of the positions of the mixture of Markov jump processes
+  has the annealed law of the random walk with the random conductances (61).
+* `IsVRJP.map_pos_eq_annealedLaw`: by Lemma 7.2 the same holds for the vertex-reinforced jump process.
 -/
 
 @[expose] public section
@@ -92,6 +93,18 @@ theorem edgeCond_div_mass_vrjpCond (hℓ : ∀ v, 0 < ℓ v) {lam : V → ℝ} (
       (Finset.prod_pos fun u _ ↦ pow_pos (hlam u) 2)).ne'
   rw [RootedTree.mass, Finset.sum_congr rfl fun w hw ↦ edgeCond_vrjpCond hℓ hlam hw,
     edgeCond_vrjpCond hℓ hlam hu, ← Finset.mul_sum, mul_div_mul_left _ _ h1]
+
+/-- The ratios of the transition probabilities: `ω_{v⁻¹,v} / ω_{v⁻¹,v⁻²} = ℓ_v / ℓ_{v⁻²} Λ_v Λ_{v⁻¹}` for `|v| ≥ 2`. -/
+theorem mixRate_div_mixRate (hℓ : ∀ v, 0 < ℓ v) {lam : V → ℝ} (hlam : ∀ v, 0 < lam v) {v : V}
+    (hv : T.parent v ≠ T.root) : mixRate T ℓ lam (T.parent v) v /
+      mixRate T ℓ lam (T.parent v) (T.parent (T.parent v)) =
+        ℓ v / ℓ (T.parent (T.parent v)) * lam v * lam (T.parent v) := by
+  have hv0 : v ≠ T.root := fun h ↦ hv (by rw [h, T.parent_root])
+  have h1 := (hℓ (T.parent v)).ne'
+  have h2 := (hℓ (T.parent (T.parent v))).ne'
+  have h3 := (hlam (T.parent v)).ne'
+  rw [mixRate_child (T.mem_children_parent hv0), mixRate_parent]
+  field_simp
 
 /-- The values of the random variables `Λ_v`, with values which are not positive replaced by `1`. Almost
 surely this does not change the values. -/
@@ -203,40 +216,44 @@ theorem randomCond_eq {Λ : T.Edge → Ω → ℝ} {ω : Ω} (h : ∀ v, 0 < ext
   funext v
   rw [randomCond, posValue_eq h]
 
-/-- **The discrete-time process** associated with the vertex-reinforced jump process has the annealed law
-of the random walk with the random conductances (61). -/
-theorem IsVRJP.map_pos_eq_annealedLaw [IsProbabilityMeasure μ] [IsProbabilityMeasure P]
-    (h : IsVRJP T ℓ μ Z X S) (hℓ : ∀ v, 0 < ℓ v) (hT : ∀ v, (T.nbrs v).Nonempty)
-    {Λ : T.Edge → Ω → ℝ} (hΛ : IsIGFamily T ℓ P Λ) :
-    μ.map (fun y n ↦ X n y) =
+/-- **The discrete-time process associated with the mixture of Markov jump processes** in Lemma 7.2. Given the random
+variables `Λ_v`, the process jumps from `v` to `u` with a probability proportional to the rate. Hence its positions have
+the annealed law of the random walk with the random conductances (61). -/
+theorem IsMixedJumpProcess.map_pos_eq_annealedLaw [IsProbabilityMeasure P] {Λ : T.Edge → Ω → ℝ}
+    {X' : ℕ → Ω → V} {S' : ℕ → Ω → ℝ} (h : IsMixedJumpProcess T ℓ P Λ X' S') (hℓ : ∀ v, 0 < ℓ v)
+    (hT : ∀ v, (T.nbrs v).Nonempty) : P.map (fun y n ↦ X' n y) =
       annealedLaw P (condEnv T hT (randomCond T ℓ Λ) (randomCond_pos hℓ Λ)) T.root := by
   classical
   have := T.countable
-  have hXm : Measurable fun y n ↦ X n y := measurable_pi_iff.2 h.measurable_pos
-  have := Measure.isProbabilityMeasure_map (μ := μ) hXm.aemeasurable
+  have hΛ := h.family
+  have hXm : Measurable fun y n ↦ X' n y := measurable_pi_iff.2 h.process.measurable_pos
+  have := Measure.isProbabilityMeasure_map (μ := P) hXm.aemeasurable
   have henv : ∀ v u, Measurable fun ω ↦
       (condEnv T hT (randomCond T ℓ Λ) (randomCond_pos hℓ Λ) ω).prob v u :=
     measurable_condEnv (measurable_randomCond hΛ)
   refine ext_of_cyl fun b n ↦ ?_
   rw [Measure.map_apply hXm (measurableSet_cyl b n)]
-  have h1 : (fun y n ↦ X n y) ⁻¹' cyl b n = {y | ∀ k ≤ n, X k y = b k} := rfl
+  have h1 : (fun y n ↦ X' n y) ⁻¹' cyl b n = {y | ∀ k ≤ n, X' k y = b k} := rfl
   by_cases h0 : b 0 = T.root
-  · rw [h1, annealedLaw_cyl henv h0]
-    have h2 := h.lintegral_timeChange hℓ hT h0 n (F := fun _ ↦ 1) measurable_const
+  · have hpos : ∀ᵐ ω ∂P, ∀ n u, 0 < mixRates T ℓ (extendEdge T fun e ↦ Λ e ω) (fun k ↦ X' k ω)
+        (fun k ↦ S' k ω) n u := by
+      filter_upwards [hΛ.ae_pos] with ω hω n u
+      exact mixRate_pos hℓ hω _ u
+    have h2 := h.process.lintegral_path (isRate_extend T ℓ) hT hpos h0 n (F := fun _ _ ↦ 1)
+      measurable_const
     rw [lintegral_one, Measure.restrict_apply_univ] at h2
-    rw [h2, ← hΛ.lmarginal_newDensity hℓ h0 n measurable_const]
+    rw [h1, annealedLaw_cyl henv h0, h2]
     refine lintegral_congr_ae ?_
     filter_upwards [hΛ.ae_pos] with ω hω
-    rw [lmarginal_mixDensity hℓ hT hω b n]
-    refine Finset.prod_congr rfl fun k _ ↦ ?_
+    refine (lmarginal_mixDensity hℓ hT hω b n).trans (Finset.prod_congr rfl fun k _ ↦ ?_)
     congr 1
     split_ifs with hk
     · rw [condEnv_prob ω hk, randomCond_eq hω, edgeCond_div_mass_vrjpCond hℓ hω hk]
     · rw [Env.eq_zero _ _ _ hk]
   · -- paths which do not start at the root
-    have h2 : μ {y | ∀ k ≤ n, X k y = b k} = 0 := by
+    have h2 : P {y | ∀ k ≤ n, X' k y = b k} = 0 := by
       rw [measure_eq_zero_iff_ae_notMem]
-      filter_upwards [h.start] with y hy hy'
+      filter_upwards [h.process.start] with y hy hy'
       exact h0 ((hy' 0 (Nat.zero_le n)).symm.trans hy)
     have h3 : annealedLaw P (condEnv T hT (randomCond T ℓ Λ) (randomCond_pos hℓ Λ)) T.root
         (cyl b n) = 0 := by
@@ -244,5 +261,19 @@ theorem IsVRJP.map_pos_eq_annealedLaw [IsProbabilityMeasure μ] [IsProbabilityMe
       exact lintegral_eq_zero_of_ae_eq_zero
         (Eventually.of_forall fun ω ↦ Env.law_cyl_of_ne _ h0 n)
     rw [h1, h2, h3]
+
+/-- **The discrete-time process** associated with the vertex-reinforced jump process has the annealed law of the random
+walk with the random conductances (61). By Lemma 7.2, the positions of the time-changed process, which are those of the
+vertex-reinforced jump process, have the same law as the positions of the mixture of Markov jump processes. -/
+theorem IsVRJP.map_pos_eq_annealedLaw [IsProbabilityMeasure μ] [IsProbabilityMeasure P]
+    (h : IsVRJP T ℓ μ Z X S) (hℓ : ∀ v, 0 < ℓ v) (hT : ∀ v, (T.nbrs v).Nonempty)
+    {Λ : T.Edge → Ω → ℝ} {X' : ℕ → Ω → V} {S' : ℕ → Ω → ℝ} (h' : IsMixedJumpProcess T ℓ P Λ X' S') :
+    μ.map (fun y n ↦ X n y) =
+      annealedLaw P (condEnv T hT (randomCond T ℓ Λ) (randomCond_pos hℓ Λ)) T.root := by
+  rw [← h'.map_pos_eq_annealedLaw hℓ hT]
+  have h1 := congrArg (Measure.map Prod.fst) (h.map_timeChange_eq h' hℓ hT)
+  rwa [Measure.map_map measurable_fst h.measurable_timeChange, Measure.map_map measurable_fst
+    ((measurable_pi_iff.2 h'.process.measurable_pos).prodMk
+      (measurable_pi_iff.2 h'.process.measurable_time))] at h1
 
 end RWRETrees

@@ -1,6 +1,7 @@
 module
 
 public import RWRETrees.Walk.Conductance
+public import RWRETrees.Walk.Martingale
 
 /-! # Lyapunov functions
 
@@ -76,7 +77,7 @@ variable [MeasurableSpace V] [DiscreteMeasurableSpace V]
 
 /-- A unit flow with bounded Lyapunov function gives transience. The function
 `φ = sup f - f` is nonnegative and harmonic outside the root, so `φ(X_{n ∧ τ})` is a nonnegative
-martingale and `P_{ω,v}(τ < ∞) ≤ φ(v) / φ(ρ)`. -/
+martingale and `P_{ω,v}(τ < ∞) ≤ φ(v) / φ(ρ)` by the martingale convergence theorem. -/
 theorem isTransient_of_bddAbove_lyapunov (h : ω.HasConductance c)
     (hc : ∀ v, v ≠ T.root → 0 < c v) {θ : T.Flow} (hθ : θ.IsUnit)
     (hb : BddAbove (Set.range (T.lyapunov c θ))) : ω.IsTransient := by
@@ -95,19 +96,16 @@ theorem isTransient_of_bddAbove_lyapunov (h : ω.HasConductance c)
     rw [hf, T.lyapunov_of_mem_children c θ hu₀, T.lyapunov_root, zero_add]
     exact div_pos hpos (hc _ (T.ne_root_of_mem_children hu₀))
   have hSpos : 0 < S := hfu.trans_le (hle u₀)
-  -- the function `φ / φ(ρ)`
+  -- the function `φ = sup f - f`, with `φ(ρ) = sup f`
   have key : ω.hitRoot u₀ ≤ (S - f u₀) / S := by
-    refine ω.hit_le_of_superharmonic (g := fun v ↦ (S - f v) / S)
-      (fun v ↦ div_nonneg (sub_nonneg.2 (hle v)) hSpos.le) ?_ ?_ u₀
-    · rintro v rfl -
-      rw [hf, T.lyapunov_root, sub_zero, div_self hSpos.ne']
-    · intro v hv _
-      have h1 : f v = ∑ w ∈ T.nbrs v, ω.prob v w * f w := lyapunov_eq_sum h hc θ hv
-      refine le_of_eq ?_
-      simp only [← mul_div_assoc]
-      rw [← Finset.sum_div]
-      simp only [mul_sub, Finset.sum_sub_distrib]
-      rw [← Finset.sum_mul, ω.sum_eq_one, one_mul, ← h1]
+    have h1 := ω.hitRoot_mul_le_of_harmonic (g := fun v ↦ S - f v) (S := S)
+      (fun v ↦ sub_nonneg.2 (hle v))
+      (fun v ↦ sub_le_self _ (RootedTree.lyapunov_nonneg hc θ v)) (fun v hv ↦ by
+        have h2 : f v = ∑ w ∈ T.nbrs v, ω.prob v w * f w := lyapunov_eq_sum h hc θ hv
+        simp only [mul_sub, Finset.sum_sub_distrib]
+        rw [← Finset.sum_mul, ω.sum_eq_one, one_mul, ← h2]) u₀
+    rw [hf, T.lyapunov_root, sub_zero, ← hf] at h1
+    exact (le_div_iff₀ hSpos).2 h1
   refine ω.isTransient_of_hitRoot_lt_one (h.pos hc) (key.trans_lt ?_)
   rw [div_lt_one hSpos]
   linarith

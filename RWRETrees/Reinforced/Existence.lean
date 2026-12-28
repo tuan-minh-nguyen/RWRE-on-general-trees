@@ -1,6 +1,6 @@
 module
 
-public import RWRETrees.Reinforced.EdgeReinforced
+public import RWRETrees.Reinforced.PolyaUrn
 
 /-! # Existence of the edge-reinforced random walk
 
@@ -145,26 +145,7 @@ theorem exists_isERRW [Infinite V] (T : RootedTree V) {δ : V → ℝ} (hδ : �
     ae_annealedLaw henv.measurable (Env.measurableSet_setOf_eq 0 T.root)
       (Eventually.of_forall fun x ↦ (vectorEnv T x).law_ae_zero T.root)
   refine ⟨_, hprob, fun n ↦ measurable_pi_apply n, h0, ?_⟩
-  refine condProb_of_cyl_succ h0 (errwProb_nonneg hδ) (errwProb_le_one hδ)
-    (fun b b' n y h ↦ errwProb_congr h y) fun b hb n ↦ ?_
-  have hle : ∀ (ν : Measure (ℕ → V)) (n : ℕ), ν (cyl b (n + 1)) ≤ ν (cyl b n) := fun ν n ↦
-    measure_mono fun x hx k hk ↦ hx k (hk.trans (Nat.le_succ n))
-  by_cases h1 : ∀ k < n + 1, b (k + 1) ∈ T.nbrs (b k)
-  · have h2 := henv.annealedLaw_cyl_succ (fun v u _ ↦ errwParam_pos hδ v u) h1
-    rw [hb] at h2
-    rw [h2, errwProb_eq hδ hb (fun k hk ↦ h1 k (hk.trans (Nat.lt_succ_self n)))
-      (h1 n (Nat.lt_succ_self n))]
-  · -- a path with a jump
-    push Not at h1
-    obtain ⟨k, hk, hk'⟩ := h1
-    have h2 : ∀ j, k < j → annealedLaw P (vectorEnv T) T.root (cyl b j) = 0 := fun j hj ↦ by
-      rw [annealedLaw_cyl henv.measurable hb]
-      refine lintegral_eq_zero_of_ae_eq_zero (Eventually.of_forall fun x ↦ ?_)
-      exact Finset.prod_eq_zero (Finset.mem_range.2 hj)
-        (by rw [(vectorEnv T x).eq_zero _ _ hk', ENNReal.ofReal_zero])
-    rw [h2 (n + 1) hk]
-    rcases Nat.lt_succ_iff_lt_or_eq.1 hk with hk | rfl
-    · rw [h2 n hk, zero_mul]
-    · rw [errwProb, if_neg hk', ENNReal.ofReal_zero, mul_zero]
+  exact condProb_of_cyl_succ h0 (errwProb_nonneg hδ) (errwProb_le_one hδ)
+    (fun b b' n y h ↦ errwProb_congr h y) fun b hb n ↦ henv.annealedLaw_cyl_succ hδ hb n
 
 end RWRETrees

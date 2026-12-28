@@ -5,7 +5,7 @@ public import RWRETrees.LargeDeviation.Convexity
 /-! # The rate function of Theorem 4.3
 
 * `rate P Y`: the function `I(y) = sup_{0 < x < 1} (x y - liminf_j ψ_j(x))` in (25).
-* `BoundedPsi.rate_nonneg`, `BoundedPsi.rate_le`, `BoundedPsi.convexOn_rate`,
+* `BoundedPsi.rate_nonneg`, `BoundedPsi.exists_rate_le`, `BoundedPsi.convexOn_rate`,
   `BoundedPsi.continuous_rate`: the function `I` is nonnegative, of linear growth, convex and
   continuous.
 * `BoundedPsi.exists_tilt`: the choice of the parameter `λ` in (28).

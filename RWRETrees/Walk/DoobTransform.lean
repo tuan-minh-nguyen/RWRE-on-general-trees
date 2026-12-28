@@ -4,7 +4,6 @@ public import RWRETrees.Walk.ReturnTime
 
 /-! # Conditioned random walks
 
-* `hitTime W`: the hitting time `τ_W = inf {n ≥ 0 : X_n ∈ W}`.
 * `Env.doob ω W h`: the environment `ω̃` in (18), the Doob transform of `ω` for the event that `W` is
   reached.
 * `Env.cond_law_eq_doob_law`: Proposition 2.6. Up to time `τ_W`, the walk in the environment `ω`
@@ -22,38 +21,21 @@ namespace RWRETrees
 
 variable {V : Type*}
 
-/-- The hitting time `τ_W = inf {n ≥ 0 : x_n ∈ W}`. -/
-noncomputable def hitTime (W : Set V) (x : ℕ → V) : ℕ∞ := ⨅ (n : ℕ) (_ : x n ∈ W), (n : ℕ∞)
-
-theorem hitTime_le_iff {W : Set V} {x : ℕ → V} {n : ℕ} :
-    hitTime W x ≤ n ↔ ∃ i ≤ n, x i ∈ W := by
-  rw [hitTime]
-  constructor
-  · intro h
-    by_contra! h'
-    have h1 : ((n + 1 : ℕ) : ℕ∞) ≤ ⨅ (n : ℕ) (_ : x n ∈ W), (n : ℕ∞) := by
-      refine le_iInf₂ fun i hi ↦ ?_
-      have : ¬i ≤ n := fun hin ↦ h' i hin hi
-      exact_mod_cast (by omega : n + 1 ≤ i)
-    have h2 := h1.trans h
-    have h3 : n + 1 ≤ n := by exact_mod_cast h2
-    omega
-  · rintro ⟨i, hi, hiW⟩
-    exact (iInf₂_le i hiW).trans (by exact_mod_cast hi)
-
-theorem hitTime_lt_top_iff {W : Set V} {x : ℕ → V} : hitTime W x < ⊤ ↔ ∃ n, x n ∈ W := by
-  constructor
-  · intro h
-    obtain ⟨n, hn⟩ := WithTop.ne_top_iff_exists.1 h.ne
-    obtain ⟨i, -, hi⟩ := hitTime_le_iff.1 (show hitTime W x ≤ (n : ℕ∞) from hn.symm.le)
-    exact ⟨i, hi⟩
-  · rintro ⟨n, hn⟩
-    exact (iInf₂_le n hn).trans_lt (WithTop.coe_lt_top _)
-
-theorem setOf_hitTime_lt_top (W : Set V) : {x : ℕ → V | hitTime W x < ⊤} = hitSet W ∅ := by
-  ext x
-  rw [Set.mem_ofPred_eq, hitTime_lt_top_iff]
-  exact ⟨fun ⟨n, hn⟩ ↦ ⟨n, hn, fun _ _ ↦ Set.notMem_empty _⟩, fun ⟨n, hn, _⟩ ↦ ⟨n, hn⟩⟩
+/-- The return time after a first step from `v` is the hitting time of the walk after this step plus one. -/
+theorem returnTime_consPath (a v : V) (x : ℕ → V) :
+    returnTime a (consPath v x) = hitTime {a} x + 1 := by
+  refine le_antisymm ?_ (le_iInf₂ fun n hn ↦ ?_)
+  · rcases eq_or_ne (hitTime {a} x) ⊤ with h | h
+    · rw [h, top_add]
+      exact le_top
+    · obtain ⟨m, hm⟩ := ENat.ne_top_iff_exists.1 h
+      rw [← hm]
+      refine (iInf₂_le (m + 1) ⟨by omega, ?_⟩).trans (by push_cast; exact le_rfl)
+      exact (hitTime_eq_coe_iff.1 hm.symm).1
+  · obtain ⟨j, rfl⟩ : ∃ j, n = j + 1 := ⟨n - 1, by omega⟩
+    have h1 : hitTime {a} x ≤ j := hitTime_le_iff.2 ⟨j, le_rfl, hn.2⟩
+    push_cast
+    gcongr
 
 /-- The `σ`-field `ℱ_n = σ(X_0, …, X_n)`. -/
 @[reducible] def pastField (V : Type*) [MeasurableSpace V] (n : ℕ) : MeasurableSpace (ℕ → V) :=
@@ -269,6 +251,65 @@ theorem cond_law_eq_doob_law (v : V) {B : Set (ℕ → V)} (_hB : MeasurableSet 
   exact measure_inter_conull ((prob_compl_eq_zero_iff (measurableSet_hitSet _ _)).2
     (doob_law_hitSet v))
 
+omit [DiscreteMeasurableSpace V] in
+theorem measurable_hitTime [DiscreteMeasurableSpace V] (W : Set V) :
+    Measurable (hitTime W : (ℕ → V) → ℕ∞) := by
+  have h1 : ∀ i, MeasurableSet {x : ℕ → V | x i ∈ W} := fun i ↦ measurable_pi_apply i .of_discrete
+  refine measurable_to_countable' fun m ↦ ?_
+  induction m using ENat.recTopCoe with
+  | top =>
+    have h2 : (hitTime W : (ℕ → V) → ℕ∞) ⁻¹' {⊤} = (hitSet W ∅)ᶜ := by
+      rw [← setOf_hitTime_lt_top]
+      ext x
+      simp
+    rw [h2]
+    exact (measurableSet_hitSet _ _).compl
+  | coe n =>
+    have h2 : (hitTime W : (ℕ → V) → ℕ∞) ⁻¹' {(n : ℕ∞)} =
+        {x | x n ∈ W} ∩ ⋂ i ∈ Finset.range n, {x : ℕ → V | x i ∈ W}ᶜ := by
+      ext x
+      simp [hitTime_eq_coe_iff]
+    rw [h2]
+    exact (h1 n).inter (Finset.measurableSet_biInter _ fun i _ ↦ (h1 i).compl)
+
+/-- By Proposition 2.6, `E_{ω,v}[τ_W ∣ τ_W < ∞] = E_{ω̃,v}[τ_W]`. -/
+theorem lintegral_hitTime_cond_eq (v : V) :
+    ∫⁻ x, (hitTime W x : ℝ≥0∞) ∂ProbabilityTheory.cond (ω.law v) {x | hitTime W x < ⊤} =
+      ∫⁻ x, (hitTime W x : ℝ≥0∞) ∂(ω.doob W h).law v := by
+  have hτ := measurable_hitTime W
+  have hf : Measurable fun m : ℕ∞ ↦ (m : ℝ≥0∞) := .of_discrete
+  -- the laws of `τ_W` agree, since the events `τ_W ∈ B` belong to `ℱ_{τ_W}`
+  have hmap : (ProbabilityTheory.cond (ω.law v) {x | hitTime W x < ⊤}).map (hitTime W) =
+      ((ω.doob W h).law v).map (hitTime W) := by
+    refine Measure.ext fun B hB ↦ ?_
+    rw [Measure.map_apply hτ hB, Measure.map_apply hτ hB]
+    refine cond_law_eq_doob_law v (hτ hB) fun n ↦ ?_
+    classical
+    have h1 : ∀ i ≤ n, MeasurableSet[pastField V n] {x : ℕ → V | x i ∈ W} := fun i hi ↦
+      ⟨{s | s ⟨i, mem_Iic.2 hi⟩ ∈ W}, measurable_pi_apply _ .of_discrete, rfl⟩
+    have h2 : hitTime W ⁻¹' B ∩ {x | hitTime W x ≤ n} =
+        ⋃ m ∈ (Finset.range (n + 1)).filter fun m : ℕ ↦ (m : ℕ∞) ∈ B,
+          ({x : ℕ → V | x m ∈ W} ∩ ⋂ i ∈ Finset.range m, {x : ℕ → V | x i ∈ W}ᶜ) := by
+      ext x
+      simp only [Set.mem_inter_iff, Set.mem_preimage, Set.mem_ofPred_eq, Set.mem_iUnion,
+        Finset.mem_filter, Finset.mem_range, Set.mem_iInter, Set.mem_compl_iff, exists_prop]
+      constructor
+      · rintro ⟨hB', hn⟩
+        obtain ⟨m, hm⟩ := ENat.ne_top_iff_exists.1 (ne_top_of_le_ne_top (ENat.natCast_ne_top n) hn)
+        rw [← hm] at hB' hn
+        exact ⟨m, ⟨Nat.lt_succ_of_le (by exact_mod_cast hn), hB'⟩, hitTime_eq_coe_iff.1 hm.symm⟩
+      · rintro ⟨m, ⟨hmn, hmB⟩, hm⟩
+        rw [← hitTime_eq_coe_iff] at hm
+        rw [hm]
+        exact ⟨hmB, by exact_mod_cast Nat.le_of_lt_succ hmn⟩
+    rw [h2]
+    refine @Finset.measurableSet_biUnion _ _ (pastField V n) _ _ fun m hm ↦ ?_
+    have hmn : m ≤ n := Nat.le_of_lt_succ (Finset.mem_range.1 (Finset.mem_filter.1 hm).1)
+    refine @MeasurableSet.inter _ (pastField V n) _ _ (h1 m hmn)
+      (@Finset.measurableSet_biInter _ _ (pastField V n) _ _ fun i hi ↦ ?_)
+    exact @MeasurableSet.compl _ _ (pastField V n) (h1 i ((Finset.mem_range.1 hi).le.trans hmn))
+  rw [← lintegral_map hf hτ, hmap, lintegral_map hf hτ]
+
 /-! ### Strong transience -/
 
 variable (ω) in
@@ -333,112 +374,6 @@ theorem cond_doobRoot (hω : ω.Pos) {v : V} (hv : v ≠ T.root) :
       have := (hpos (T.anc (T.parent v) 1)).ne'
       field_simp
 
-/-- The event `τ⁺ = n + 1`, in terms of the walk after the first step. -/
-theorem law_returnTime_eq (ω : Env T) (n : ℕ) :
-    ω.law T.root {x | returnTime T.root x = ((n + 1 : ℕ) : ℕ∞)} =
-      ∑ w ∈ T.nbrs T.root, ENNReal.ofReal (ω.prob T.root w) *
-        ω.law w {x | x n = T.root ∧ ∀ i < n, x i ≠ T.root} := by
-  have h1 : {x : ℕ → V | returnTime T.root x = ((n + 1 : ℕ) : ℕ∞)} =
-      {x | x (n + 1) = T.root ∧ ∀ i < n, x (i + 1) ≠ T.root} := by
-    ext x
-    simp only [Set.mem_ofPred_eq]
-    constructor
-    · intro hx
-      have h2 : (n : ℕ∞) < returnTime T.root x := by
-        rw [hx]
-        exact_mod_cast n.lt_succ_self
-      have h3 : ¬((n + 1 : ℕ) : ℕ∞) < returnTime T.root x := by rw [hx]; exact lt_irrefl _
-      rw [lt_returnTime_iff] at h2 h3
-      push Not at h3
-      obtain ⟨i, hi1, hi, hir⟩ := h3
-      have : i = n + 1 := by
-        by_contra hne
-        exact h2 i hi1 (by omega) hir
-      exact ⟨this ▸ hir, fun j hj ↦ h2 (j + 1) (by omega) (by omega)⟩
-    · rintro ⟨hx, hlt⟩
-      refine le_antisymm (iInf₂_le (n + 1) ⟨by omega, hx⟩) ?_
-      have h2 : (n : ℕ∞) < returnTime T.root x := lt_returnTime_iff.2 fun i hi1 hi ↦ by
-        obtain ⟨j, rfl⟩ : ∃ j, i = j + 1 := ⟨i - 1, by omega⟩
-        exact hlt j (by omega)
-      have := Order.add_one_le_of_lt h2
-      exact_mod_cast this
-  have hmeas : MeasurableSet {x : ℕ → V | x (n + 1) = T.root ∧ ∀ i < n, x (i + 1) ≠ T.root} := by
-    have : {x : ℕ → V | x (n + 1) = T.root ∧ ∀ i < n, x (i + 1) ≠ T.root} =
-        {x | x (n + 1) = T.root} ∩ ⋂ i ∈ Finset.range n, {x : ℕ → V | x (i + 1) = T.root}ᶜ := by
-      ext x
-      simp
-    rw [this]
-    exact (measurableSet_setOf_eq _ _).inter
-      (Finset.measurableSet_biInter _ fun i _ ↦ (measurableSet_setOf_eq _ _).compl)
-  rw [h1, ω.law_apply _ hmeas]
-  rfl
-
-theorem lintegral_returnTime_lt_top (μ : Measure (ℕ → V)) (a : V) :
-    ∫⁻ x in {x | returnTime a x < ⊤}, (returnTime a x : ℝ≥0∞) ∂μ =
-      ∑' n : ℕ, ((n + 1 : ℕ) : ℝ≥0∞) * μ {x | returnTime a x = ((n + 1 : ℕ) : ℕ∞)} := by
-  have hmeas : ∀ n : ℕ, MeasurableSet {x : ℕ → V | returnTime a x = ((n + 1 : ℕ) : ℕ∞)} := by
-    intro n
-    have : {x : ℕ → V | returnTime a x = ((n + 1 : ℕ) : ℕ∞)} =
-        {x | (n : ℕ∞) < returnTime a x} \ {x | ((n + 1 : ℕ) : ℕ∞) < returnTime a x} := by
-      ext x
-      simp only [Set.mem_ofPred_eq, Set.mem_sdiff, not_lt]
-      constructor
-      · intro hx
-        rw [hx]
-        exact ⟨by exact_mod_cast n.lt_succ_self, le_rfl⟩
-      · rintro ⟨h1, h2⟩
-        exact le_antisymm h2 (by exact_mod_cast Order.add_one_le_of_lt h1)
-    rw [this]
-    exact (measurableSet_lt_returnTime a n).diff (measurableSet_lt_returnTime a (n + 1))
-  have hunion : {x : ℕ → V | returnTime a x < ⊤} =
-      ⋃ n : ℕ, {x | returnTime a x = ((n + 1 : ℕ) : ℕ∞)} := by
-    ext x
-    simp only [Set.mem_ofPred_eq, Set.mem_iUnion]
-    constructor
-    · intro hx
-      obtain ⟨k, hk⟩ := WithTop.ne_top_iff_exists.1 hx.ne
-      have h0 : ((0 : ℕ) : ℕ∞) < returnTime a x := lt_returnTime_iff.2 fun i hi1 hi ↦ by omega
-      have hk0 : 0 < k := by
-        have : ((0 : ℕ) : ℕ∞) < (k : ℕ∞) := h0.trans_eq hk.symm
-        exact_mod_cast this
-      exact ⟨k - 1, by rw [Nat.sub_add_cancel hk0]; exact hk.symm⟩
-    · rintro ⟨n, hn⟩
-      rw [hn]
-      exact WithTop.coe_lt_top _
-  rw [hunion, lintegral_iUnion hmeas]
-  · refine tsum_congr fun n ↦ ?_
-    rw [setLIntegral_congr_fun (g := fun _ ↦ ((n + 1 : ℕ) : ℝ≥0∞)) (hmeas n) fun x hx ↦ by
-      rw [Set.mem_ofPred_eq] at hx
-      simp only [hx]
-      exact ENat.toENNReal_coe _, setLIntegral_const]
-  · intro m n hmn
-    rw [Function.onFun, Set.disjoint_left]
-    intro x hx hx'
-    rw [Set.mem_ofPred_eq] at hx hx'
-    rw [hx] at hx'
-    have : m + 1 = n + 1 := by exact_mod_cast hx'
-    exact hmn (by omega)
-
-/-- Comparison of the return times in the environments `ω` and `ω̃`. By Proposition 2.6,
-`P_{ω,w}(τ = n) = h_ω(w) P_{ω̃,w}(τ = n)`. -/
-theorem law_returnTime_eq_doobRoot (hω : ω.Pos) (n : ℕ) :
-    ω.law T.root {x | returnTime T.root x = ((n + 1 : ℕ) : ℕ∞)} =
-      ∑ w ∈ T.nbrs T.root, ENNReal.ofReal (ω.hitRoot w) * (ENNReal.ofReal (ω.prob T.root w) *
-        (ω.doobRoot hω).law w {x | x n = T.root ∧ ∀ i < n, x i ≠ T.root}) := by
-  rw [law_returnTime_eq]
-  refine Finset.sum_congr rfl fun w _ ↦ ?_
-  rw [law_inter_hitTime_eq (W := {T.root}) (h := fun v _ ↦ ω.hitRoot_pos hω v) (n := n) w ?_
-    fun x hx ↦ ⟨hx.1, fun i hi ↦ hx.2 i hi⟩]
-  · change _ * (ENNReal.ofReal (ω.hitRoot w) * _) = _
-    rw [mul_left_comm]
-    rfl
-  · have := T.countable
-    refine ⟨{s | s ⟨n, mem_Iic.2 le_rfl⟩ = T.root ∧ ∀ i : Iic n, (i : ℕ) < n → s i ≠ T.root},
-      .of_discrete, ?_⟩
-    ext x
-    simp only [Set.mem_ofPred_eq, Set.mem_preimage]
-    exact and_congr_right fun _ ↦ ⟨fun h i hi ↦ h ⟨i, mem_Iic.2 hi.le⟩ hi, fun h i hi ↦ h i hi⟩
-
 theorem measurableSet_returnTime_lt_top (a : V) :
     MeasurableSet {x : ℕ → V | returnTime a x < ⊤} := by
   have : {x : ℕ → V | returnTime a x < ⊤} = ⋃ n : ℕ, {x | x (n + 1) = a} := by
@@ -448,18 +383,6 @@ theorem measurableSet_returnTime_lt_top (a : V) :
       fun ⟨n, hn⟩ ↦ ⟨n + 1, by omega, hn⟩⟩
   rw [this]
   exact MeasurableSet.iUnion fun n ↦ measurableSet_setOf_eq _ _
-
-theorem IsRecurrent.ae_returnTime_lt_top (hR : ω.IsRecurrent) (a v : V) :
-    ∀ᵐ x ∂ω.law v, returnTime a x < ⊤ := by
-  filter_upwards [hR v] with x hx
-  obtain ⟨n, hn, hn'⟩ := (frequently_atTop.1 (hx a)) 1
-  exact returnTime_lt_top_iff.2 ⟨n, hn, hn'⟩
-
-theorem IsRecurrent.meanReturn_eq (hR : ω.IsRecurrent) (a : V) : ω.meanReturn a =
-    ∫⁻ x in {x | returnTime a x < ⊤}, (returnTime a x : ℝ≥0∞) ∂ω.law a := by
-  have h : (ω.law a).restrict {x | returnTime a x < ⊤} = ω.law a :=
-    Measure.restrict_eq_self_of_ae_mem (hR.ae_returnTime_lt_top a a)
-  rw [meanReturn, h]
 
 theorem lintegral_cond_lt_top_iff {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω}
     [IsFiniteMeasure μ] {s : Set Ω} (hs : μ s ≠ 0) (f : Ω → ℝ≥0∞) :
@@ -504,40 +427,73 @@ theorem law_returnTime_lt_top_ne_zero (hω : ω.Pos) :
     rw [hitRoot, hit, Measure.real, h3, ENNReal.toReal_zero] at h4
     exact lt_irrefl _ h4
 
-/-- The conditional expectation of `τ⁺` in the environment `ω` is finite if and only if the
-expectation of `τ⁺` in the environment `ω̃` is finite. -/
+/-- For the walk that starts at a neighbour `w` of the root, `E_{ω,w}[(τ + 1) 1{τ < ∞}] = h_ω(w) (E_{ω̃,w}[τ] + 1)`. -/
+theorem lintegral_hitTime_add_one (hω : ω.Pos) (w : V) :
+    ∫⁻ x in {x | hitTime {T.root} x < ⊤}, ((hitTime {T.root} x + 1 : ℕ∞) : ℝ≥0∞) ∂ω.law w =
+      ENNReal.ofReal (ω.hitRoot w) *
+        (∫⁻ x, (hitTime {T.root} x : ℝ≥0∞) ∂(ω.doobRoot hω).law w + 1) := by
+  have hmeas : MeasurableSet {x : ℕ → V | hitTime {T.root} x < ⊤} := by
+    rw [setOf_hitTime_lt_top]
+    exact measurableSet_hitSet _ _
+  have h1 : ω.law w {x | hitTime {T.root} x < ⊤} = ENNReal.ofReal (ω.hitRoot w) := by
+    rw [setOf_hitTime_lt_top]
+    exact (ENNReal.ofReal_toReal (measure_ne_top _ _)).symm
+  have h2 : ENNReal.ofReal (ω.hitRoot w) ≠ 0 := by
+    rw [Ne, ENNReal.ofReal_eq_zero, not_le]
+    exact ω.hitRoot_pos hω w
+  have h3 := lintegral_hitTime_cond_eq (ω := ω) (W := {T.root}) (h := fun v _ ↦ ω.hitRoot_pos hω v) w
+  rw [ProbabilityTheory.cond, lintegral_smul_measure, h1, smul_eq_mul] at h3
+  have h4 : ∀ x : ℕ → V, ((hitTime {T.root} x + 1 : ℕ∞) : ℝ≥0∞) = (hitTime {T.root} x : ℝ≥0∞) + 1 :=
+    fun x ↦ by rw [ENat.toENNReal_add, ENat.toENNReal_one]
+  simp only [h4]
+  rw [lintegral_add_right _ measurable_const, setLIntegral_const, one_mul, h1, mul_add, mul_one]
+  congr 1
+  exact ((ENNReal.mul_inv_cancel_left h2 ENNReal.ofReal_ne_top).symm.trans (congrArg _ h3))
+
+/-- The conditional expectation of `τ⁺` in the environment `ω` is finite if and only if the expectation of `τ⁺` in
+the environment `ω̃` is finite. After the first step to a neighbour `w` of the root, this follows from
+`E_{ω,w}[τ ∣ τ < ∞] = E_{ω̃,w}[τ]`. -/
 theorem lintegral_returnTime_lt_top_iff (hω : ω.Pos) :
     ∫⁻ x in {x | returnTime T.root x < ⊤}, (returnTime T.root x : ℝ≥0∞) ∂ω.law T.root < ∞ ↔
       (ω.doobRoot hω).meanReturn T.root < ∞ := by
-  have hpos := ω.hitRoot_pos hω
-  obtain ⟨u, hu, hmin⟩ := (T.nbrs T.root).exists_min_image ω.hitRoot (ω.nbrs_nonempty _)
-  -- the terms of the two expectations are comparable
-  have h1 : ∀ n : ℕ, ω.law T.root {x | returnTime T.root x = ((n + 1 : ℕ) : ℕ∞)} ≤
-      (ω.doobRoot hω).law T.root {x | returnTime T.root x = ((n + 1 : ℕ) : ℕ∞)} := by
-    intro n
-    rw [law_returnTime_eq_doobRoot hω, law_returnTime_eq]
-    refine Finset.sum_le_sum fun w _ ↦ ?_
+  have hmeas := measurableSet_returnTime_lt_top (V := V) T.root
+  have hret := measurable_returnTime (V := V) T.root
+  -- the first step in the environment `ω`
+  have h1 : ∫⁻ x in {x | returnTime T.root x < ⊤}, (returnTime T.root x : ℝ≥0∞) ∂ω.law T.root =
+      ∑ w ∈ T.nbrs T.root, ENNReal.ofReal (ω.prob T.root w) * (ENNReal.ofReal (ω.hitRoot w) *
+        (∫⁻ x, (hitTime {T.root} x : ℝ≥0∞) ∂(ω.doobRoot hω).law w + 1)) := by
+    rw [← lintegral_indicator hmeas, ω.lintegral_law _ (hret.indicator hmeas)]
+    refine Finset.sum_congr rfl fun w _ ↦ ?_
+    have hmeas' : MeasurableSet {x : ℕ → V | hitTime {T.root} x < ⊤} := by
+      rw [setOf_hitTime_lt_top]
+      exact measurableSet_hitSet _ _
+    rw [← lintegral_hitTime_add_one hω w, ← lintegral_indicator hmeas']
+    congr 1
+    refine lintegral_congr fun x ↦ ?_
+    have h2 : returnTime T.root (consPath T.root x) < ⊤ ↔ hitTime {T.root} x < ⊤ := by
+      rw [returnTime_consPath]
+      simp
+    by_cases hx : hitTime {T.root} x < ⊤
+    · rw [Set.indicator_of_mem (by exact h2.2 hx), Set.indicator_of_mem (by exact hx), returnTime_consPath]
+    · rw [Set.indicator_of_notMem (by exact fun h3 ↦ hx (h2.1 h3)), Set.indicator_of_notMem (by exact hx)]
+  -- the first step in the environment `ω̃`
+  have h2 : (ω.doobRoot hω).meanReturn T.root =
+      ∑ w ∈ T.nbrs T.root, ENNReal.ofReal (ω.prob T.root w) *
+        (∫⁻ x, (hitTime {T.root} x : ℝ≥0∞) ∂(ω.doobRoot hω).law w + 1) := by
+    rw [meanReturn, (ω.doobRoot hω).lintegral_law _ hret]
+    refine Finset.sum_congr rfl fun w _ ↦ ?_
     rw [doobRoot_prob_root]
-    exact mul_le_of_le_one_left zero_le (ENNReal.ofReal_le_one.2 (ω.hitRoot_le_one w))
-  have h2 : ∀ n : ℕ, ENNReal.ofReal (ω.hitRoot u) *
-      (ω.doobRoot hω).law T.root {x | returnTime T.root x = ((n + 1 : ℕ) : ℕ∞)} ≤
-        ω.law T.root {x | returnTime T.root x = ((n + 1 : ℕ) : ℕ∞)} := by
-    intro n
-    rw [law_returnTime_eq_doobRoot hω, law_returnTime_eq, Finset.mul_sum]
-    refine Finset.sum_le_sum fun w hw ↦ ?_
-    rw [doobRoot_prob_root]
-    exact mul_le_mul_left (ENNReal.ofReal_le_ofReal (hmin w hw)) _
-  rw [(doobRoot_isRecurrent hω).meanReturn_eq, lintegral_returnTime_lt_top,
-    lintegral_returnTime_lt_top]
-  constructor
-  · intro h
-    rw [← mul_lt_top_iff_of_pos (a := ENNReal.ofReal (ω.hitRoot u))
-      (by rw [Ne, ENNReal.ofReal_eq_zero, not_le]; exact hpos u) ENNReal.ofReal_ne_top,
-      ← ENNReal.tsum_mul_left]
-    refine lt_of_le_of_lt (ENNReal.tsum_le_tsum fun n ↦ ?_) h
-    rw [mul_left_comm]
-    exact mul_le_mul_right (h2 n) _
-  · exact fun h ↦ lt_of_le_of_lt (ENNReal.tsum_le_tsum fun n ↦ mul_le_mul_right (h1 n) _) h
+    congr 1
+    simp only [returnTime_consPath, ENat.toENNReal_add, ENat.toENNReal_one]
+    rw [lintegral_add_right _ measurable_const, lintegral_one, measure_univ]
+  have hpos : ∀ {r : ℝ}, 0 < r → ENNReal.ofReal r ≠ 0 := fun hr ↦ by
+    rw [Ne, ENNReal.ofReal_eq_zero, not_le]
+    exact hr
+  rw [h1, h2, ENNReal.sum_lt_top, ENNReal.sum_lt_top]
+  refine forall₂_congr fun w hw ↦ ?_
+  rw [mul_lt_top_iff_of_pos (hpos (hω _ _ hw)) ENNReal.ofReal_ne_top,
+    mul_lt_top_iff_of_pos (hpos (hω _ _ hw)) ENNReal.ofReal_ne_top,
+    mul_lt_top_iff_of_pos (hpos (ω.hitRoot_pos hω w)) ENNReal.ofReal_ne_top]
 
 theorem IsRecurrent.meanReturn_root_lt_top_iff (hR : ω.IsRecurrent) (hω : ω.Pos) :
     ω.meanReturn T.root < ∞ ↔ Summable fun e : T.Edge ↦ ω.cond e := by

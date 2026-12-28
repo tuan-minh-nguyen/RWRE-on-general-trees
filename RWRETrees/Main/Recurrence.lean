@@ -312,29 +312,39 @@ theorem ae_isRecurrent_of_moments (h : IsRandomEnv P env) (hpos : ∀ x, (env x)
     refine RootedTree.minCut_powWeight_eq_zero ?_
     rw [← EReal.coe_ennreal_lt_coe_ennreal_iff, EReal.coe_ennreal_ofReal, max_eq_left hs.le]
     exact hb
-  -- the expectation of `inf_π ∑_{e ∈ π} κ(e)` is zero
-  have hint : ∫⁻ x, T.minCut (fun e ↦ ENNReal.ofReal ((env x).pathKappa e)) ∂P = 0 := by
-    refine le_antisymm (le_trans ?_ (by rw [hzero, mul_zero] :
-      ENNReal.ofReal C * T.minCut (T.powWeight (lam - b)) ≤ 0)) zero_le
-    rw [← RootedTree.minCut_const_mul _ ENNReal.ofReal_ne_top]
-    refine le_iInf₂ fun π hπ ↦ ?_
-    have := hπ.finite.countable.to_subtype
-    calc ∫⁻ x, T.minCut (fun e ↦ ENNReal.ofReal ((env x).pathKappa e)) ∂P
-        ≤ ∫⁻ x, ∑' e : π, ENNReal.ofReal ((env x).pathKappa e) ∂P :=
-          lintegral_mono fun x ↦ RootedTree.minCut_le hπ _
-      _ ≤ ∑' e : π, ∫⁻ x, ENNReal.ofReal ((env x).pathKappa e) ∂P := by
-          rw [lintegral_tsum fun e ↦ ?_]
-          refine (Measurable.ennreal_ofReal (Measurable.inv ?_)).aemeasurable
-          exact Finset.measurable_fun_sum _ fun g _ ↦ (measurable_cond h.measurable g).inv
-      _ ≤ _ := ENNReal.tsum_le_tsum fun e ↦ by
-          refine (hC e (hπ.ne_root e.2)).trans_eq ?_
-          simp only [RootedTree.powWeight]
-          rw [← ENNReal.ofReal_mul hC0.le, neg_sub]
-  rw [lintegral_eq_zero_iff (measurable_minCut fun e ↦ ?_)] at hint
-  · filter_upwards [hint] with x hx
-    exact Env.isRecurrent_of_minCut_eq_zero (hpos x) hx
-  · refine Measurable.ennreal_ofReal (Measurable.inv ?_)
-    exact Finset.measurable_fun_sum _ fun g _ ↦ (measurable_cond h.measurable g).inv
+  have hκm : ∀ e, Measurable fun x ↦ ENNReal.ofReal ((env x).pathKappa e) := fun e ↦
+    (Finset.measurable_fun_sum _ fun g _ ↦ (measurable_cond h.measurable g).inv).inv.ennreal_ofReal
+  -- a sequence of cutsets along which the expectations of `∑_{e ∈ π} κ(e)` tend to zero
+  choose π hπ hsum using fun n : ℕ ↦ RootedTree.exists_isCutset_of_minCut_eq_zero hzero
+    (ENNReal.inv_pos.2 (ENNReal.natCast_ne_top (n + 1)))
+  have hint : ∀ n, ∫⁻ x, ∑' e : π n, ENNReal.ofReal ((env x).pathKappa e) ∂P ≤
+      ENNReal.ofReal C * ((n + 1 : ℕ) : ℝ≥0∞)⁻¹ := fun n ↦ by
+    have := (hπ n).finite.countable.to_subtype
+    calc ∫⁻ x, ∑' e : π n, ENNReal.ofReal ((env x).pathKappa e) ∂P
+        = ∑' e : π n, ∫⁻ x, ENNReal.ofReal ((env x).pathKappa e) ∂P :=
+          lintegral_tsum fun e ↦ (hκm e).aemeasurable
+      _ ≤ ∑' e : π n, ENNReal.ofReal C * T.powWeight (lam - b) e := ENNReal.tsum_le_tsum fun e ↦ by
+          refine (hC e ((hπ n).ne_root e.2)).trans_eq ?_
+          rw [RootedTree.powWeight, ← ENNReal.ofReal_mul hC0.le, neg_sub]
+      _ = ENNReal.ofReal C * ∑' e : π n, T.powWeight (lam - b) e := ENNReal.tsum_mul_left
+      _ ≤ _ := mul_le_mul_right (hsum n).le _
+  have hlim : Tendsto (fun n : ℕ ↦ ENNReal.ofReal C * ((n + 1 : ℕ) : ℝ≥0∞)⁻¹) atTop (𝓝 0) := by
+    have h1 := ENNReal.Tendsto.const_mul (a := ENNReal.ofReal C)
+      ((tendsto_add_atTop_iff_nat 1).2 ENNReal.tendsto_inv_nat_nhds_zero) (Or.inr ENNReal.ofReal_ne_top)
+    rwa [mul_zero] at h1
+  -- (34) by Fatou's lemma
+  have hfatou : ∫⁻ x, liminf (fun n ↦ ∑' e : π n, ENNReal.ofReal ((env x).pathKappa e)) atTop ∂P = 0 := by
+    refine le_antisymm ((lintegral_liminf_le fun n ↦ ?_).trans ?_) zero_le
+    · have := (hπ n).finite.countable.to_subtype
+      exact Measurable.tsum fun e ↦ hκm e
+    · exact (liminf_le_liminf (Eventually.of_forall hint)).trans_eq hlim.liminf_eq
+  rw [lintegral_eq_zero_iff (Measurable.liminf fun n ↦ ?_)] at hfatou
+  · filter_upwards [hfatou] with x hx
+    refine Env.isRecurrent_of_minCut_eq_zero (hpos x) (le_antisymm ?_ zero_le)
+    refine le_trans ?_ hx.le
+    exact le_liminf_of_le (by isBoundedDefault) (Eventually.of_forall fun n ↦ RootedTree.minCut_le (hπ n) _)
+  · have := (hπ n).finite.countable.to_subtype
+    exact Measurable.tsum fun e ↦ hκm e
 
 /-- **Theorem 1.1**, first part: the walk is almost surely recurrent if `br_r(𝒯) < q̄`. -/
 theorem IsRandomEnv.ae_isRecurrent [Infinite V] (h : IsRandomEnv P env)

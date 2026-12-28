@@ -10,10 +10,7 @@ public import RWRETrees.Reinforced.Crossings
 * `IsDirichletEnv P env a`: the random vectors `ω_v = (ω_{v,u})_u` are independent, and `ω_v` has the
   Dirichlet distribution with parameters `(a_{v,u})_u`.
 * `exists_isDirichletEnv`: such an environment exists.
-* `IsDirichletEnv.annealedLaw_cyl_succ`: the transition law under the annealed law. After a path with
-  the current position `x`, the walk moves to `u` with the probability to draw the colour `u` from a
-  Pólya urn with the initial weights `a_{x,u}`, after each colour `w` has been drawn as many times as
-  the path has moved from `x` to `w`.
+* `IsDirichletEnv.lintegral_prod_mul`: the predictive rule of the Dirichlet distribution at a vertex.
 * `IsDirichletEnv.edgeMoment_eq`: the moments `E[A_e^x]`.
 -/
 
@@ -171,91 +168,5 @@ theorem edgeMoment_eq (h : IsDirichletEnv P env a) (ha : ∀ v, ∀ u ∈ T.nbrs
   rw [Env.ratio, if_neg he]
 
 end IsDirichletEnv
-
-/-- The product of the transition probabilities along a path, ordered by the vertices from which the
-path moves. -/
-theorem prod_step_eq (f : V → V → ℝ≥0∞) {b : ℕ → V} {n : ℕ}
-    (hb : ∀ k < n, b (k + 1) ∈ T.nbrs (b k)) {W : Finset V} (hW : ∀ k < n, b k ∈ W) :
-    ∏ k ∈ range n, f (b k) (b (k + 1)) =
-      ∏ v ∈ W, ∏ u ∈ T.nbrs v, f v u ^ stepCount b n v u := by
-  classical
-  induction n with
-  | zero => simp [stepCount_zero]
-  | succ n ih =>
-    rw [Finset.prod_range_succ, ih (fun k hk ↦ hb k (hk.trans (Nat.lt_succ_self n)))
-      fun k hk ↦ hW k (hk.trans (Nat.lt_succ_self n))]
-    have h1 : f (b n) (b (n + 1)) =
-        ∏ v ∈ W, ∏ u ∈ T.nbrs v, f v u ^ (if b n = v ∧ b (n + 1) = u then 1 else 0) := by
-      rw [Finset.prod_eq_single_of_mem (b n) (hW n (Nat.lt_succ_self n)),
-        Finset.prod_eq_single_of_mem (b (n + 1)) (hb n (Nat.lt_succ_self n))]
-      · rw [if_pos ⟨rfl, rfl⟩, pow_one]
-      · intro u _ hu
-        rw [if_neg fun h ↦ hu h.2.symm, pow_zero]
-      · intro v _ hv
-        refine Finset.prod_eq_one fun u _ ↦ ?_
-        rw [if_neg fun h ↦ hv h.1.symm, pow_zero]
-    rw [h1, ← Finset.prod_mul_distrib]
-    refine Finset.prod_congr rfl fun v _ ↦ ?_
-    rw [← Finset.prod_mul_distrib]
-    refine Finset.prod_congr rfl fun u _ ↦ ?_
-    rw [stepCount_succ, pow_add]
-
-variable [MeasurableSpace V] [DiscreteMeasurableSpace V]
-
-/-- **The transition law under the annealed law.** After a path with the current position `x`, the
-walk moves to `u` with the probability to draw the colour `u` from a Pólya urn with the initial weights
-`a_{x,u}`, after each colour `w` has been drawn as many times as the path has moved from `x`
-to `w`. -/
-theorem IsDirichletEnv.annealedLaw_cyl_succ (h : IsDirichletEnv P env a)
-    (ha : ∀ v, ∀ u ∈ T.nbrs v, 0 < a v u) {b : ℕ → V} {n : ℕ}
-    (hb : ∀ k < n + 1, b (k + 1) ∈ T.nbrs (b k)) :
-    annealedLaw P env (b 0) (cyl b (n + 1)) = annealedLaw P env (b 0) (cyl b n) *
-      ENNReal.ofReal ((a (b n) (b (n + 1)) + stepCount b n (b n) (b (n + 1))) /
-        ∑ u ∈ T.nbrs (b n), (a (b n) u + stepCount b n (b n) u)) := by
-  classical
-  rw [annealedLaw_cyl h.measurable rfl, annealedLaw_cyl h.measurable rfl]
-  set W : Finset V := (range (n + 1)).image b with hW
-  have hbW : ∀ k < n, b k ∈ W := fun k hk ↦
-    Finset.mem_image_of_mem b (Finset.mem_range.2 (hk.trans (Nat.lt_succ_self n)))
-  have hnW : b n ∈ W := Finset.mem_image_of_mem b (Finset.mem_range.2 (Nat.lt_succ_self n))
-  have hb' : ∀ k < n, b (k + 1) ∈ T.nbrs (b k) := fun k hk ↦ hb k (hk.trans (Nat.lt_succ_self n))
-  -- the factors which depend on `ω_v`
-  set G : V → (V → ℝ) → ℝ≥0∞ := fun v y ↦
-    ∏ u ∈ T.nbrs v, ENNReal.ofReal (y u) ^ stepCount b n v u with hG
-  set G' : V → (V → ℝ) → ℝ≥0∞ := fun v y ↦
-    G v y * if v = b n then ENNReal.ofReal (y (b (n + 1))) else 1 with hG'
-  have hGm : ∀ v, Measurable (G v) := fun v ↦
-    Finset.measurable_fun_prod _ fun u _ ↦ (measurable_pi_apply u).ennreal_ofReal.pow_const _
-  have hG'm : ∀ v, Measurable (G' v) := fun v ↦ by
-    refine (hGm v).mul ?_
-    split_ifs
-    exacts [(measurable_pi_apply _).ennreal_ofReal, measurable_const]
-  have hvec : ∀ v, Measurable fun x ↦ (env x).prob v := fun v ↦ h.toIsRandomEnv.measurable_vector v
-  have h1 : ∀ x, ∏ k ∈ range n, ENNReal.ofReal ((env x).prob (b k) (b (k + 1))) =
-      ∏ v ∈ W, G v ((env x).prob v) := fun x ↦
-    prod_step_eq (fun v u ↦ ENNReal.ofReal ((env x).prob v u)) hb' hbW
-  have h2 : ∀ x, ∏ k ∈ range (n + 1), ENNReal.ofReal ((env x).prob (b k) (b (k + 1))) =
-      ∏ v ∈ W, G' v ((env x).prob v) := fun x ↦ by
-    rw [Finset.prod_range_succ, h1, hG', Finset.prod_mul_distrib, Finset.prod_ite_eq' W (b n),
-      if_pos hnW]
-  simp only [h1, h2]
-  -- the factors are independent
-  rw [lintegral_prod_eq_prod_lintegral_of_indepFun W (fun v x ↦ G v ((env x).prob v))
-      (h.indep.comp G hGm) fun v ↦ (hGm v).comp (hvec v),
-    lintegral_prod_eq_prod_lintegral_of_indepFun W (fun v x ↦ G' v ((env x).prob v))
-      (h.indep.comp G' hG'm) fun v ↦ (hG'm v).comp (hvec v),
-    ← Finset.mul_prod_erase W _ hnW, ← Finset.mul_prod_erase W _ hnW]
-  have h3 : ∏ v ∈ W.erase (b n), ∫⁻ x, G' v ((env x).prob v) ∂P =
-      ∏ v ∈ W.erase (b n), ∫⁻ x, G v ((env x).prob v) ∂P :=
-    Finset.prod_congr rfl fun v hv ↦ by
-      simp only [hG', if_neg (Finset.ne_of_mem_erase hv), mul_one]
-  have h4 : ∫⁻ x, G' (b n) ((env x).prob (b n)) ∂P =
-      ENNReal.ofReal ((a (b n) (b (n + 1)) + stepCount b n (b n) (b (n + 1))) /
-        ∑ u ∈ T.nbrs (b n), (a (b n) u + stepCount b n (b n) u)) *
-          ∫⁻ x, G (b n) ((env x).prob (b n)) ∂P := by
-    simp only [hG', if_true, hG]
-    exact h.lintegral_prod_mul ha (b n) (stepCount b n (b n)) (hb n (Nat.lt_succ_self n))
-  rw [h3, h4]
-  ring
 
 end RWRETrees

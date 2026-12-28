@@ -378,7 +378,16 @@ theorem grp_le_limsup [Infinite V] : T.grp ≤
 theorem brr_le_grp [Infinite V] : (T.brr : EReal) ≤ T.grp :=
   T.brr_le_liminf.trans T.liminf_le_grp
 
-theorem grp_nonneg [Infinite V] : 0 ≤ T.grp := (EReal.coe_ennreal_nonneg _).trans T.brr_le_grp
+/-- Each level of an infinite tree contains a vertex, so that `gr_p(𝒯) ≥ 0`. -/
+theorem grp_nonneg [Infinite V] : 0 ≤ T.grp := by
+  rw [grp]
+  refine le_limsup_of_frequently_le (Eventually.frequently ?_) (by isBoundedDefault)
+  filter_upwards [eventually_ge_atTop 1] with n hn
+  have hn0 : (0 : ℝ) < n := by exact_mod_cast hn
+  have h1 : (1 : ℝ) ≤ (∑ k ∈ Icc 1 n, (T.levelCard k : ℝ)) / n := by
+    rw [one_le_div hn0]
+    exact T.natCast_le_sum_levelCard n
+  exact_mod_cast div_nonneg (Real.log_nonneg h1) (Real.log_natCast_nonneg n)
 
 /-! ### Trees with `gr_p(𝒯) < ∞` -/
 

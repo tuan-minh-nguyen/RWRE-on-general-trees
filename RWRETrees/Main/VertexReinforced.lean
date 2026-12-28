@@ -3,61 +3,46 @@ module
 public import RWRETrees.Main.Criterion
 public import RWRETrees.Reinforced.ComparisonWalks
 public import RWRETrees.Reinforced.NonExplosion
+public import RWRETrees.Reinforced.VertexExistence
 
 /-! # The phase transition of the vertex-reinforced jump process
 
-* `exists_isIGFamily`: independent random variables `Λ_v ∼ IG(1, ℓ_v ℓ_{v⁻¹})` exist.
 * `tendsto_weight_div_level`: the limit (62), `ℓ_v ℓ_{v⁻¹} / |v| → γ^2`.
+* `isBigO_log_edgeMoment_truncEnv`: `log E[A_e^x] = x / |e| + x (2 x - 1) / (ℓ_v ℓ_{v⁻¹}) + O(1 / |e|^2)`
+  for the comparison walks.
 * `tendsto_edgeLog_truncEnv`: `|e| log E[A_e^x] → x + x (2 x - 1) / γ^2` for the comparison walks.
 * `IsVRJP.recurrence_transience`: Theorem 1.6.
 -/
 
 @[expose] public section
 
-open MeasureTheory ProbabilityTheory Finset Filter
+open MeasureTheory ProbabilityTheory Finset Filter Asymptotics
 open scoped ENNReal Topology
 
 namespace RWRETrees
 
 variable {V : Type*} {T : RootedTree V} {ℓ : V → ℝ} {γ : ℝ}
 
-/-- Independent random variables `Λ_v ∼ IG(1, ℓ_v ℓ_{v⁻¹})`, `v ≠ ρ`, exist. -/
-theorem exists_isIGFamily (T : RootedTree V) (hℓ : ∀ v, 0 < ℓ v) :
-    ∃ P : Measure (T.Edge → ℝ), IsProbabilityMeasure P ∧ IsIGFamily T ℓ P fun e ω ↦ ω e := by
-  have hP : ∀ e : T.Edge, IsProbabilityMeasure (invGaussian 1 (ℓ e * ℓ (T.parent e))) := fun e ↦
-    isProbabilityMeasure_invGaussian one_pos (mul_pos (hℓ _) (hℓ _))
-  refine ⟨Measure.infinitePi fun e : T.Edge ↦ invGaussian 1 (ℓ e * ℓ (T.parent e)), inferInstance,
-    fun e ↦ measurable_pi_apply e, ?_, fun e ↦ Measure.infinitePi_map_eval _ e⟩
-  exact iIndepFun_infinitePi (X := fun (_ : T.Edge) (y : ℝ) ↦ y) fun _ ↦ measurable_id
-
 /-! ### Limits over the levels -/
 
-/-- If `n h → c` with `n → ∞`, then `n log(1 + h) → c`. -/
-theorem tendsto_mul_log_one_add {α : Type*} {F : Filter α} {n h : α → ℝ} {c : ℝ}
-    (hn : Tendsto n F atTop) (hh : Tendsto (fun a ↦ n a * h a) F (𝓝 c)) :
-    Tendsto (fun a ↦ n a * Real.log (1 + h a)) F (𝓝 c) := by
-  have h0 : Tendsto h F (𝓝 0) := by
-    have h1 := hh.mul (tendsto_inv_atTop_zero.comp hn)
-    rw [mul_zero] at h1
-    refine h1.congr' ?_
-    filter_upwards [hn.eventually (eventually_gt_atTop 0)] with a ha
-    simp only [Function.comp_apply]
-    field_simp
-  have h1 : Tendsto (fun a ↦ dslope Real.log 1 (1 + h a)) F (𝓝 1) := by
-    have h2 : ContinuousAt (dslope Real.log 1) 1 :=
-      continuousAt_dslope_same.2 (Real.hasDerivAt_log one_ne_zero).differentiableAt
-    have h3 : Tendsto (fun a ↦ 1 + h a) F (𝓝 1) := by
-      have h4 := h0.const_add 1
-      rwa [add_zero] at h4
-    have h5 := h2.tendsto.comp h3
-    rw [dslope_same, Real.deriv_log, inv_one] at h5
-    exact h5
-  have h2 := hh.mul h1
-  rw [mul_one] at h2
-  refine h2.congr fun a ↦ ?_
-  have h3 := sub_smul_dslope Real.log 1 (1 + h a)
-  rw [Real.log_one, sub_zero, add_sub_cancel_left, smul_eq_mul] at h3
-  rw [mul_assoc, h3]
+/-- The Taylor expansion `log (1 + y) = y + O(y^2)` as `y → 0`. -/
+theorem isBigO_log_one_add_sub : (fun y : ℝ ↦ Real.log (1 + y) - y) =O[𝓝 0] fun y ↦ y ^ 2 := by
+  refine IsBigO.of_bound 2 ?_
+  have h1 : ∀ᶠ y : ℝ in 𝓝 0, |y| < 1 / 2 := by
+    have h2 : Tendsto (fun y : ℝ ↦ |y|) (𝓝 0) (𝓝 |0|) := continuous_abs.tendsto 0
+    rw [abs_zero] at h2
+    exact h2.eventually (gt_mem_nhds one_half_pos)
+  filter_upwards [h1] with y hy
+  have h2 := Real.abs_log_sub_add_sum_range_le (x := -y) (by rw [abs_neg]; linarith) 1
+  rw [abs_neg, sub_neg_eq_add] at h2
+  simp only [Finset.sum_range_succ, Finset.sum_range_zero] at h2
+  rw [Real.norm_eq_abs, Real.norm_of_nonneg (sq_nonneg y)]
+  refine le_trans (le_of_eq ?_) (h2.trans ?_)
+  · congr 1
+    push_cast
+    ring
+  · rw [div_le_iff₀ (by linarith), sq_abs]
+    nlinarith [sq_nonneg y]
 
 theorem tendsto_level_parent_div :
     Tendsto (fun v ↦ (T.level (T.parent v) : ℝ) / T.level v) (comap T.level atTop) (𝓝 1) := by
@@ -132,6 +117,116 @@ theorem exists_bounds_of_tendsto {f : V → ℝ} {c : ℝ} (hc : 0 < c) (hf : �
 variable {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} {Λ : Ω → V → ℝ} {m : ℝ → ℝ}
   {hT : ∀ v, (T.nbrs v).Nonempty} {hm : IsTruncation m}
 
+/-- The parameters `ℓ_v ℓ_{v⁻¹}` tend to infinity, and `1 / (ℓ_v ℓ_{v⁻¹}) = O(1 / |v|)`, by (62). -/
+theorem tendsto_weight_atTop (hγ : 0 < γ)
+    (hlim : Tendsto (fun v ↦ ℓ v / √(T.level v)) (comap T.level atTop) (𝓝 γ)) :
+    Tendsto (fun v ↦ ℓ v * ℓ (T.parent v)) (comap T.level atTop) atTop ∧
+      (fun v ↦ (ℓ v * ℓ (T.parent v))⁻¹) =O[comap T.level atTop] fun v ↦ ((T.level v : ℝ))⁻¹ := by
+  have hlev : Tendsto (fun v ↦ (T.level v : ℝ)) (comap T.level atTop) atTop := tendsto_level_atTop
+  have hq := tendsto_weight_div_level hlim
+  have hγ2 : 0 < γ ^ 2 := by positivity
+  constructor
+  · refine (hq.pos_mul_atTop hγ2 hlev).congr' ?_
+    filter_upwards [hlev.eventually (eventually_gt_atTop 0)] with v hv
+    field_simp
+  · have h1 := ((hq.inv₀ hγ2.ne').isBigO_one ℝ).mul
+      (isBigO_refl (fun v ↦ ((T.level v : ℝ))⁻¹) (comap T.level atTop))
+    refine h1.congr' ?_ (Eventually.of_forall fun v ↦ one_mul _)
+    filter_upwards [hlev.eventually (eventually_gt_atTop 0)] with v hv
+    rw [inv_div]
+    field_simp
+
+/-- **The expansion of the moments** for the comparison walks:
+`log E[A_e^x] = x / |e| + x (2 x - 1) / (ℓ_v ℓ_{v⁻¹}) + O(1 / |e|^2)` for `e = {v⁻¹, v}`. -/
+theorem isBigO_log_edgeMoment_truncEnv (hγ : 0 < γ)
+    (hlim : Tendsto (fun v ↦ ℓ v / √(T.level v)) (comap T.level atTop) (𝓝 γ)) (hΛm : Measurable Λ)
+    (hlaw : ∀ v, v ≠ T.root → P.map (fun ω ↦ Λ ω v) = invGaussian 1 (ℓ v * ℓ (T.parent v)))
+    (hpos : ∀ᵐ ω ∂P, ∀ v, 0 < Λ ω v) (x : ℝ) :
+    (∀ᶠ e in comap T.level atTop, 0 < edgeMoment P (fun ω ↦ truncEnv T hT m hm (Λ ω)) x e ∧
+      edgeMoment P (fun ω ↦ truncEnv T hT m hm (Λ ω)) x e < ∞) ∧
+    (fun e ↦ Real.log (edgeMoment P (fun ω ↦ truncEnv T hT m hm (Λ ω)) x e).toReal -
+      (x / T.level e + x * (2 * x - 1) / (ℓ e * ℓ (T.parent e)))) =O[comap T.level atTop]
+        fun e ↦ ((T.level e : ℝ))⁻¹ ^ 2 := by
+  obtain ⟨C, hC0, hC⟩ := hm.exists_integral x
+  have hlev : Tendsto (fun v ↦ (T.level v : ℝ)) (comap T.level atTop) atTop := tendsto_level_atTop
+  have hinv := tendsto_inv_atTop_zero.comp hlev
+  obtain ⟨hlam, hlamO⟩ := tendsto_weight_atTop hγ hlim
+  set lam₀ : V → ℝ := fun v ↦ ℓ v * ℓ (T.parent v) with hlam₀
+  set N : V → ℝ := fun v ↦ T.level v with hN
+  set I : V → ℝ := fun v ↦ ∫ y, m y ^ (2 * x) ∂invGaussian 1 (lam₀ v) with hI
+  -- `I_v = 1 + x (2 x - 1) / λ_v + O(1 / λ_v^2)`
+  have h1 : (fun v ↦ I v - 1 - x * (2 * x - 1) / lam₀ v) =O[comap T.level atTop] fun v ↦ (N v)⁻¹ ^ 2 := by
+    refine IsBigO.trans (g := fun v ↦ (lam₀ v)⁻¹ ^ 2) (IsBigO.of_bound C ?_) (hlamO.pow 2)
+    filter_upwards [hlam.eventually (eventually_ge_atTop 1)] with v hv
+    have h4 := (hC (lam₀ v) hv).2
+    rw [Real.norm_eq_abs, Real.norm_of_nonneg (by positivity), inv_pow, ← div_eq_mul_inv, sub_sub]
+    exact h4
+  have h2 : (fun v ↦ I v - 1) =O[comap T.level atTop] fun v ↦ (N v)⁻¹ := by
+    have h3 : (fun v ↦ (N v)⁻¹ ^ 2) =O[comap T.level atTop] fun v ↦ (N v)⁻¹ := by
+      have h4 := (hinv.isBigO_one ℝ).mul (isBigO_refl (fun v ↦ (N v)⁻¹) (comap T.level atTop))
+      exact h4.congr (fun v ↦ (sq _).symm) fun v ↦ one_mul _
+    have h5 : (fun v ↦ x * (2 * x - 1) / lam₀ v) =O[comap T.level atTop] fun v ↦ (N v)⁻¹ := by
+      simp only [div_eq_mul_inv]
+      exact (isBigO_const_mul_self _ _ _).trans hlamO
+    exact ((h1.trans h3).add h5).congr_left fun v ↦ by ring
+  have hI1 : Tendsto (fun v ↦ I v - 1) (comap T.level atTop) (𝓝 0) := h2.trans_tendsto hinv
+  have h3 : (fun v ↦ Real.log (1 + (I v - 1)) - (I v - 1)) =O[comap T.level atTop]
+      fun v ↦ (N v)⁻¹ ^ 2 := (isBigO_log_one_add_sub.comp_tendsto hI1).trans (h2.pow 2)
+  -- `|e| / (|e| - 1) = 1 + 1 / |e| + O(1 / |e|^2)`
+  set u : V → ℝ := fun v ↦ N v / N (T.parent v) - 1 with hu
+  have hNpar : ∀ᶠ v in comap T.level atTop, 2 ≤ N v ∧ N (T.parent v) = N v - 1 ∧ T.parent v ≠ T.root := by
+    filter_upwards [hlev.eventually (eventually_ge_atTop 2), eventually_parent_ne_root (T := T)] with v hv hv'
+    have hv0 : v ≠ T.root := fun h ↦ hv' (by rw [h, T.parent_root])
+    have h6 : (T.level v : ℝ) = T.level (T.parent v) + 1 := by
+      exact_mod_cast (T.level_parent_add_one hv0).symm
+    exact ⟨hv, by simp only [hN]; linarith, hv'⟩
+  have h4 : (fun v ↦ u v - (N v)⁻¹) =O[comap T.level atTop] fun v ↦ (N v)⁻¹ ^ 2 := by
+    refine IsBigO.of_bound 2 ?_
+    filter_upwards [hNpar] with v ⟨hv, hv', _⟩
+    have h6 : u v - (N v)⁻¹ = (N v)⁻¹ / (N v - 1) := by
+      have h7 : N v - 1 ≠ 0 := by linarith
+      have h8 : N v ≠ 0 := by linarith
+      simp only [hu, hv']
+      field_simp
+      ring
+    have h9 : 0 < N v := by linarith
+    have h10 : 0 < N v - 1 := by linarith
+    rw [h6, Real.norm_of_nonneg (by positivity), Real.norm_of_nonneg (by positivity),
+      div_le_iff₀ h10]
+    have h11 : 2 * (N v)⁻¹ ^ 2 * (N v - 1) = (N v)⁻¹ * (2 * (N v - 1) / N v) := by
+      field_simp
+    rw [h11]
+    refine le_mul_of_one_le_right (by positivity) ?_
+    rw [one_le_div h9]
+    linarith
+  have h5 : u =O[comap T.level atTop] fun v ↦ (N v)⁻¹ := by
+    have h6 : (fun v ↦ (N v)⁻¹ ^ 2) =O[comap T.level atTop] fun v ↦ (N v)⁻¹ := by
+      have h7 := (hinv.isBigO_one ℝ).mul (isBigO_refl (fun v ↦ (N v)⁻¹) (comap T.level atTop))
+      exact h7.congr (fun v ↦ (sq _).symm) fun v ↦ one_mul _
+    exact ((h4.trans h6).add (isBigO_refl _ _)).congr_left fun v ↦ by ring
+  have hu0 : Tendsto u (comap T.level atTop) (𝓝 0) := h5.trans_tendsto hinv
+  have h6 : (fun v ↦ Real.log (1 + u v) - u v) =O[comap T.level atTop] fun v ↦ (N v)⁻¹ ^ 2 :=
+    (isBigO_log_one_add_sub.comp_tendsto hu0).trans (h5.pow 2)
+  -- the moments
+  have hmom : ∀ᶠ e in comap T.level atTop, edgeMoment P (fun ω ↦ truncEnv T hT m hm (Λ ω)) x e =
+      ENNReal.ofReal ((1 + u e) ^ x * (1 + (I e - 1))) ∧ 0 < 1 + u e ∧ 0 < 1 + (I e - 1) := by
+    filter_upwards [hlam.eventually (eventually_ge_atTop 1), hNpar,
+      hI1.eventually (lt_mem_nhds (by norm_num : (-1 : ℝ) < 0))] with e he1 ⟨h7, h8, he⟩ hIe
+    have he0 : e ≠ T.root := fun h ↦ he (by rw [h, T.parent_root])
+    have h9 : 0 < N e / N (T.parent e) := div_pos (by linarith) (by rw [h8]; linarith)
+    refine ⟨?_, by simp only [hu]; linarith, by linarith⟩
+    rw [edgeMoment_truncEnv hΛm he1 he (hlaw e he0) hpos x, hu, add_sub_cancel, add_sub_cancel]
+  refine ⟨?_, ?_⟩
+  · filter_upwards [hmom] with e ⟨h7, h8, h9⟩
+    rw [h7]
+    exact ⟨ENNReal.ofReal_pos.2 (mul_pos (Real.rpow_pos_of_pos h8 x) h9), ENNReal.ofReal_lt_top⟩
+  · have h7 := (((h6.add h4).const_mul_left x).add h3).add h1
+    refine h7.congr' ?_ EventuallyEq.rfl
+    filter_upwards [hmom] with e ⟨h8, h9, h10⟩
+    rw [h8, ENNReal.toReal_ofReal (mul_pos (Real.rpow_pos_of_pos h9 x) h10).le,
+      Real.log_mul (Real.rpow_pos_of_pos h9 x).ne' h10.ne', Real.log_rpow h9]
+    ring
+
 /-- For the comparison walks, `|e| log E[A_e^x] → x + x (2 x - 1) / γ^2` as `|e| → ∞`. -/
 theorem tendsto_edgeLog_truncEnv (hγ : 0 < γ)
     (hlim : Tendsto (fun v ↦ ℓ v / √(T.level v)) (comap T.level atTop) (𝓝 γ)) (hΛm : Measurable Λ)
@@ -139,96 +234,29 @@ theorem tendsto_edgeLog_truncEnv (hγ : 0 < γ)
     (hpos : ∀ᵐ ω ∂P, ∀ v, 0 < Λ ω v) (x : ℝ) :
     Tendsto (edgeLog P (fun ω ↦ truncEnv T hT m hm (Λ ω)) x) (comap T.level atTop)
       (𝓝 ((x + x * (2 * x - 1) / γ ^ 2 : ℝ) : EReal)) := by
-  obtain ⟨C, hC0, hC⟩ := hm.exists_integral x
+  obtain ⟨hmom, hexp⟩ := isBigO_log_edgeMoment_truncEnv (hT := hT) (hm := hm) hγ hlim hΛm hlaw hpos x
   have hlev : Tendsto (fun v ↦ (T.level v : ℝ)) (comap T.level atTop) atTop := tendsto_level_atTop
-  have hq := tendsto_weight_div_level hlim
+  have hinv := tendsto_inv_atTop_zero.comp hlev
   have hγ2 : 0 < γ ^ 2 := by positivity
-  -- the parameters `λ_v = ℓ_v ℓ_{v⁻¹}` tend to infinity
-  set lam₀ : V → ℝ := fun v ↦ ℓ v * ℓ (T.parent v) with hlam₀
-  have hlam : Tendsto lam₀ (comap T.level atTop) atTop := by
-    have h1 := hq.pos_mul_atTop hγ2 hlev
-    refine h1.congr' ?_
-    filter_upwards [hlev.eventually (eventually_gt_atTop 0)] with v hv
-    simp only [hlam₀]
-    field_simp
-  set I : V → ℝ := fun v ↦ ∫ y, m y ^ (2 * x) ∂invGaussian 1 (lam₀ v) with hI
-  -- `λ_v (I_v - 1) → x (2 x - 1)`
-  have h1 : Tendsto (fun v ↦ lam₀ v * (I v - 1)) (comap T.level atTop) (𝓝 (x * (2 * x - 1))) := by
-    have h2 : Tendsto (fun v ↦ C * (lam₀ v)⁻¹) (comap T.level atTop) (𝓝 0) := by
-      have h3 := (tendsto_inv_atTop_zero.comp hlam).const_mul C
-      rwa [mul_zero] at h3
-    rw [tendsto_iff_dist_tendsto_zero]
-    refine squeeze_zero' (Eventually.of_forall fun v ↦ dist_nonneg) ?_ h2
-    filter_upwards [hlam.eventually (eventually_ge_atTop 1)] with v hv
-    have hv0 : 0 < lam₀ v := by linarith
-    have h4 := (hC (lam₀ v) hv).2
-    rw [Real.dist_eq]
-    have h5 : lam₀ v * (I v - 1) - x * (2 * x - 1) =
-        lam₀ v * (I v - (1 + x * (2 * x - 1) / lam₀ v)) := by
-      field_simp
-      ring
-    rw [h5, abs_mul, abs_of_pos hv0]
-    calc lam₀ v * |I v - (1 + x * (2 * x - 1) / lam₀ v)| ≤ lam₀ v * (C / lam₀ v ^ 2) :=
-          mul_le_mul_of_nonneg_left h4 hv0.le
-      _ = C * (lam₀ v)⁻¹ := by field_simp
-  -- `|v| (I_v - 1) → x (2 x - 1) / γ^2`
-  have h2 : Tendsto (fun v ↦ (T.level v : ℝ) * (I v - 1)) (comap T.level atTop)
-      (𝓝 (x * (2 * x - 1) / γ ^ 2)) := by
-    refine (h1.div hq hγ2.ne').congr' ?_
-    filter_upwards [hlam.eventually (eventually_ge_atTop 1), hlev.eventually (eventually_gt_atTop 0)]
-      with v hv hv'
-    have hv0 : lam₀ v ≠ 0 := by
-      have : 0 < lam₀ v := by linarith
-      exact this.ne'
-    change lam₀ v * (I v - 1) / (lam₀ v / T.level v) = _
-    field_simp
-  have h3 := tendsto_mul_log_one_add hlev h2
-  -- `|v| (|v| / |v⁻¹| - 1) → 1`
-  have h4 : Tendsto (fun v ↦ (T.level v : ℝ) * ((T.level v : ℝ) / T.level (T.parent v) - 1))
-      (comap T.level atTop) (𝓝 1) := by
-    have h5 := (tendsto_level_parent_div (T := T)).inv₀ one_ne_zero
-    rw [inv_one] at h5
-    refine h5.congr' ?_
-    filter_upwards [eventually_parent_ne_root (T := T)] with v hv
-    have hv0 : v ≠ T.root := fun h ↦ hv (by rw [h, T.parent_root])
-    have h6 : (T.level v : ℝ) = T.level (T.parent v) + 1 := by
-      exact_mod_cast (T.level_parent_add_one hv0).symm
-    have h7 : (0 : ℝ) < T.level (T.parent v) := by exact_mod_cast T.level_pos_iff.2 hv
-    rw [inv_div]
-    have h8 : (T.level v : ℝ) / T.level (T.parent v) - 1 = 1 / T.level (T.parent v) := by
-      rw [h6]
-      field_simp
-      ring
-    rw [h8]
-    ring
-  have h5 := tendsto_mul_log_one_add hlev h4
-  have h6 : Tendsto (fun v ↦ x * ((T.level v : ℝ) *
-      Real.log (1 + ((T.level v : ℝ) / T.level (T.parent v) - 1))) +
-        (T.level v : ℝ) * Real.log (1 + (I v - 1))) (comap T.level atTop)
-          (𝓝 (x + x * (2 * x - 1) / γ ^ 2)) := by
-    have h7 := (h5.const_mul x).add h3
-    rwa [mul_one] at h7
-  have hI1 : Tendsto I (comap T.level atTop) (𝓝 1) := by
-    have h7 : Tendsto (fun v ↦ I v - 1) (comap T.level atTop) (𝓝 0) := by
-      have h8 := h2.mul (tendsto_inv_atTop_zero.comp hlev)
-      rw [mul_zero] at h8
-      refine h8.congr' ?_
+  -- the error term multiplied by `|e|`
+  have h1 := ((isBigO_refl (fun v ↦ (T.level v : ℝ)) (comap T.level atTop)).mul hexp).trans_tendsto
+    (hinv.congr' (by
       filter_upwards [hlev.eventually (eventually_gt_atTop 0)] with v hv
       simp only [Function.comp_apply]
-      field_simp
-    have h8 := h7.add_const 1
-    simpa using h8
-  refine ((continuous_coe_real_ereal.tendsto _).comp h6).congr' ?_
-  filter_upwards [hlam.eventually (eventually_ge_atTop 1), eventually_parent_ne_root (T := T),
-    hI1.eventually (lt_mem_nhds zero_lt_one)] with e he1 he hIe
-  have he0 : e ≠ T.root := fun h ↦ he (by rw [h, T.parent_root])
-  have h7 : (0 : ℝ) < T.level e := by exact_mod_cast T.level_pos_iff.2 he0
-  have h8 : (0 : ℝ) < T.level (T.parent e) := by exact_mod_cast T.level_pos_iff.2 he
-  have h9 : (0 : ℝ) < T.level e / T.level (T.parent e) := by positivity
-  rw [Function.comp_apply, edgeLog, edgeMoment_truncEnv hΛm he1 he (hlaw e he0) hpos x,
-    ENNReal.log_ofReal_of_pos (mul_pos (Real.rpow_pos_of_pos h9 x) hIe), ← EReal.coe_coe_eq_natCast,
-    ← EReal.coe_mul, EReal.coe_eq_coe_iff, Real.log_mul (Real.rpow_pos_of_pos h9 x).ne' hIe.ne',
-    Real.log_rpow h9, add_sub_cancel, add_sub_cancel]
+      field_simp))
+  -- `|e| / (ℓ_v ℓ_{v⁻¹}) → 1 / γ^2`
+  have h2 := (((tendsto_weight_div_level hlim).inv₀ hγ2.ne').const_mul (x * (2 * x - 1))).const_add x
+  have h3 := h1.add h2
+  rw [zero_add, ← div_eq_mul_inv] at h3
+  refine ((continuous_coe_real_ereal.tendsto _).comp h3).congr' ?_
+  filter_upwards [hmom, hlev.eventually (eventually_gt_atTop 0)] with e ⟨he1, he2⟩ he3
+  have h4 : ENNReal.log (edgeMoment P (fun ω ↦ truncEnv T hT m hm (Λ ω)) x e) =
+      ((Real.log (edgeMoment P (fun ω ↦ truncEnv T hT m hm (Λ ω)) x e).toReal : ℝ) : EReal) := by
+    conv_lhs => rw [← ENNReal.ofReal_toReal he2.ne]
+    exact ENNReal.log_ofReal_of_pos (ENNReal.toReal_pos he1.ne' he2.ne)
+  rw [Function.comp_apply, edgeLog, h4, ← EReal.coe_coe_eq_natCast, ← EReal.coe_mul,
+    EReal.coe_eq_coe_iff, inv_div]
+  field_simp
   ring
 
 /-- `sup_{x ∈ [0, 1]} (x - φ(x)) = 1 / (8 γ^2)` for `φ(x) = x + x (2 x - 1) / γ^2`. -/
@@ -308,19 +336,22 @@ variable [Infinite V] [MeasurableSpace V] [DiscreteMeasurableSpace V] {Ω' : Typ
   [MeasurableSpace Ω'] {μ : Measure Ω'} [IsProbabilityMeasure μ] {Z : ℝ → Ω' → V} {X : ℕ → Ω' → V}
   {S : ℕ → Ω' → ℝ}
 
-/-- The phase transition for the sequence of the positions of the vertex-reinforced jump process. -/
+/-- The phase transition for the sequence of the positions of the vertex-reinforced jump process. By Lemma 7.2 this
+sequence is a random walk with the random conductances (61). -/
 theorem IsVRJP.recurrence_transience_pos (h : IsVRJP T ℓ μ Z X S) (hℓ : ∀ v, 0 < ℓ v) (hγ : 0 < γ)
     (hlim : Tendsto (fun v ↦ ℓ v / √(T.level v)) (comap T.level atTop) (𝓝 γ)) :
     (T.brr < ENNReal.ofReal (1 / (8 * γ ^ 2)) → ∀ᵐ y ∂μ, ∀ v, ∃ᶠ n in atTop, X n y = v) ∧
     (ENNReal.ofReal (1 / (8 * γ ^ 2)) < T.brr → ∀ᵐ y ∂μ, ∀ v, ∀ᶠ n in atTop, X n y ≠ v) := by
   have := T.countable
   have hT := T.nbrs_nonempty
-  obtain ⟨P, hP, hΛ⟩ := exists_isIGFamily T hℓ
+  -- the mixture of Markov jump processes in Lemma 7.2
+  obtain ⟨P, Λ, X', S', hP, hmix⟩ := exists_isMixedJumpProcess T hℓ
+  have hΛ := hmix.family
   -- the walk with the conductances (61)
-  set env := condEnv T hT (randomCond T ℓ fun e (ω : T.Edge → ℝ) ↦ ω e) (randomCond_pos hℓ _) with henv
+  set env := condEnv T hT (randomCond T ℓ Λ) (randomCond_pos hℓ _) with henv
   have henvm : ∀ v u, Measurable fun ω ↦ (env ω).prob v u :=
     measurable_condEnv (measurable_randomCond hΛ)
-  have hlaw := h.map_pos_eq_annealedLaw hℓ hT hΛ
+  have hlaw := h.map_pos_eq_annealedLaw hℓ hT hmix
   have hXm : Measurable fun y n ↦ X n y := measurable_pi_iff.2 h.measurable_pos
   have htransfer : ∀ {p : (ℕ → V) → Prop}, MeasurableSet {y | p y} →
       (∀ᵐ ω ∂P, ∀ᵐ y ∂(env ω).law T.root, p y) → ∀ᵐ y ∂μ, p fun n ↦ X n y := by
@@ -334,11 +365,11 @@ theorem IsVRJP.recurrence_transience_pos (h : IsVRJP T ℓ μ Z X S) (hℓ : ∀
   -- the criterion for the comparison walks
   have hcrit : ∀ (m : ℝ → ℝ) (hm : IsTruncation m),
       (ENNReal.ofReal (1 / (8 * γ ^ 2)) < T.brr →
-        ∀ᵐ ω ∂P, (truncEnv T hT m hm (extendEdge T ω)).IsTransient) ∧
+        ∀ᵐ ω ∂P, (truncEnv T hT m hm (extendEdge T fun e ↦ Λ e ω)).IsTransient) ∧
       (T.brr < ENNReal.ofReal (1 / (8 * γ ^ 2)) →
-        ∀ᵐ ω ∂P, (truncEnv T hT m hm (extendEdge T ω)).IsRecurrent) := by
+        ∀ᵐ ω ∂P, (truncEnv T hT m hm (extendEdge T fun e ↦ Λ e ω)).IsRecurrent) := by
     intro m hm
-    have hR : IsRandomEnv P fun ω ↦ truncEnv T hT m hm (extendEdge T ω) :=
+    have hR : IsRandomEnv P fun ω ↦ truncEnv T hT m hm (extendEdge T fun e ↦ Λ e ω) :=
       isRandomEnv_truncEnv hΛ.measurable_extend hΛ.indep_extend
     have hφ := fun x ↦ tendsto_edgeLog_truncEnv (hT := hT) (hm := hm) hγ hlim hΛ.measurable_extend
       hΛ.law_extend hΛ.ae_pos x
@@ -354,14 +385,14 @@ theorem IsVRJP.recurrence_transience_pos (h : IsVRJP T ℓ μ Z X S) (hℓ : ∀
     filter_upwards [(hcrit _ isTruncation_max).2 hbr, hΛ.ae_pos] with ω hω hω'
     have h1 : ¬(env ω).IsTransient := fun hT' ↦ by
       refine Env.IsTransient.not_isRecurrent (hT'.of_le (condEnv_hasConductance ω)
-        (randomCond_pos hℓ _ ω) (truncEnv_hasConductance (extendEdge T ω))
+        (randomCond_pos hℓ _ ω) (truncEnv_hasConductance (extendEdge T fun e ↦ Λ e ω))
         (truncCond_pos isTruncation_max (posValue_pos _)) (K := C) fun v hv ↦ ?_) hω
       exact (hC _ (posValue_pos _) v hv).2
     exact ((env ω).not_isTransient_iff (condEnv_pos ω)).1 h1 T.root
   · -- the walk with the smaller conductances `c_1` is transient
     refine htransfer measurableSet_forall_eventually ?_
     filter_upwards [(hcrit _ isTruncation_min).1 hbr] with ω hω
-    have h1 : (env ω).IsTransient := hω.of_le (truncEnv_hasConductance (extendEdge T ω))
+    have h1 : (env ω).IsTransient := hω.of_le (truncEnv_hasConductance (extendEdge T fun e ↦ Λ e ω))
       (truncCond_pos isTruncation_min (posValue_pos _)) (condEnv_hasConductance ω)
       (randomCond_pos hℓ _ ω) (K := C) fun v hv ↦ (hC _ (posValue_pos _) v hv).1
     exact h1 T.root

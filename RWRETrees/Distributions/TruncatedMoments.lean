@@ -7,7 +7,7 @@ public import RWRETrees.Distributions.InverseGaussian
 For `ξ ∼ IG(1, λ)` with `λ ≥ 1`:
 
 * `exists_integral_rpow_mul_pow_four`: `E[ξ^x (ξ - 1)^4] = O(1 / λ^2)`, by the binomial formula.
-* `exists_integral_trunc`: the expansion `E[m(ξ)^(2 x)] = 1 + x (2 x - 1) / λ + O(1 / λ^2)` for
+* `IsTruncation.exists_integral`: the expansion `E[m(ξ)^(2 x)] = 1 + x (2 x - 1) / λ + O(1 / λ^2)` for
   `m(y) = min(y, 2)` and `m(y) = max(y, 1/2)`.
 -/
 

@@ -41,25 +41,50 @@ theorem isSubtree_spanned {S : Set (T.PowerVertex n₀)} (hS : S.Nonempty) :
   obtain ⟨s, hs⟩ := hS
   exact ⟨⟨s, hs, T.root_isAnc _⟩, fun v ⟨s, hs, h⟩ ↦ ⟨s, hs, (T.parent_isAnc v).trans h⟩⟩
 
-/-- If a subtree of the power tree has branching number larger than `n₀^ε`, then
-`inf_π ∑_{e ∈ π ∩ E*} |e|^(-ε) > 0`. This is (39) in the proof of Theorem 1.1. -/
-theorem minCut_spanned_pos {hn : 2 ≤ n₀} {S S' : Set (T.PowerVertex n₀)} (hSS' : S ⊆ S')
-    (hS : (T.power n₀ hn).IsSubtree S) {ε : ℝ} (hε : 0 ≤ ε)
+/-- The tree `(𝒯*)^{n₀}` for the tree `𝒯*` spanned by a subtree `S` of `𝒯^{n₀}` is the tree `S`. -/
+theorem powerSet_spanned {hn : 2 ≤ n₀} {S : Set (T.PowerVertex n₀)}
+    (hS : (T.power n₀ hn).IsSubtree S) : powerSet n₀ (spanned S) = S :=
+  Set.Subset.antisymm (fun _ ⟨_, hs, h⟩ ↦ hS.mem_of_isAnc h.power hs) (subset_powerSet_spanned S)
+
+/-- By Lemma 4.5, the tree `𝒯*` spanned by an infinite subtree `S` of `𝒯^{n₀}` satisfies
+`br_r(𝒯*) = log br(S) / log n₀`. Hence `br_r(𝒯*) > ε` if `br(S) > n₀^ε`. -/
+theorem lt_brr_spanned {hn : 2 ≤ n₀} {S : Set (T.PowerVertex n₀)} (hS : (T.power n₀ hn).IsSubtree S)
+    (hinf : S.Infinite) {ε : ℝ} (hε : 0 ≤ ε)
     (hbr : ENNReal.ofReal ((n₀ : ℝ) ^ ε) < ((T.power n₀ hn).restrict S hS).br) :
-    0 < T.minCut ((spanned S').indicator (T.powWeight ε)) := by
+    ENNReal.ofReal ε < (T.restrict (spanned S) (isSubtree_spanned ⟨_, hS.root_mem⟩)).brr := by
+  have hS' : T.IsSubtree (spanned S) := isSubtree_spanned ⟨_, hS.root_mem⟩
+  have hinf' : (spanned S).Infinite :=
+    (hinf.image Subtype.val_injective.injOn).mono (Set.image_subset_iff.2 (subset_powerSet_spanned S))
   have hn0 : (0 : ℝ) < n₀ := by
     have : 0 < n₀ := by omega
     exact_mod_cast this
-  have h1 := minCut_expWeight_pos (Real.rpow_pos_of_pos hn0 ε) hbr
-  have h2 : ((T.power n₀ hn).restrict S hS).minCut
-      (((T.power n₀ hn).restrict S hS).expWeight ((n₀ : ℝ) ^ ε)) =
-      (T.power n₀ hn).minCut (S.indicator ((T.power n₀ hn).expWeight ((n₀ : ℝ) ^ ε))) :=
-    minCut_restrict hS ((T.power n₀ hn).expWeight ((n₀ : ℝ) ^ ε))
-  rw [h2] at h1
-  refine h1.trans_le (le_trans (minCut_mono fun e _ ↦ ?_)
-    (minCut_power_le (hn := hn) (isSubtree_spanned ⟨_, hSS' hS.root_mem⟩) hε))
-  exact Set.indicator_le_indicator_of_subset
-    (hSS'.trans (subset_powerSet_spanned S')) (fun _ ↦ zero_le) e
+  have hL : 0 < Real.log n₀ := Real.log_pos (by exact_mod_cast (by omega : 1 < n₀))
+  have h1 := br_power_restrict hn hS' hinf'
+  have h2 : ((T.power n₀ hn).restrict (powerSet n₀ (spanned S)) hS'.powerSet).br =
+      ((T.power n₀ hn).restrict S hS).br := by
+    rw [br_restrict, br_restrict, powerSet_spanned hS]
+  rw [← h2, h1, Real.rpow_def_of_pos hn0, ← EReal.exp_coe, EReal.exp_lt_exp_iff] at hbr
+  generalize (T.restrict (spanned S) (isSubtree_spanned ⟨_, hS.root_mem⟩)).brr = y at hbr ⊢
+  induction y with
+  | top => exact ENNReal.ofReal_lt_top
+  | coe y =>
+    rw [EReal.coe_nnreal_eq_coe_real] at hbr
+    have h3 : Real.log n₀ * ε < y * Real.log n₀ := by exact_mod_cast hbr
+    rw [ENNReal.ofReal_lt_coe_iff hε]
+    rw [mul_comm] at h3
+    exact lt_of_mul_lt_mul_right h3 hL.le
+
+/-- Let `S'` be an infinite subtree of the power tree. If `S'` contains a subtree with branching number larger than
+`n₀^ε`, then `inf_π ∑_{e ∈ π ∩ E*} |e|^(-ε) > 0` for the tree `𝒯* = (V*, E*)` spanned by `S'`. This is (39) in the
+proof of Theorem 1.1. -/
+theorem minCut_spanned_pos {hn : 2 ≤ n₀} {S S' : Set (T.PowerVertex n₀)} (hSS' : S ⊆ S')
+    (hS' : (T.power n₀ hn).IsSubtree S') (hinf : S'.Infinite)
+    (hS : (T.power n₀ hn).IsSubtree S) {ε : ℝ} (hε : 0 ≤ ε)
+    (hbr : ENNReal.ofReal ((n₀ : ℝ) ^ ε) < ((T.power n₀ hn).restrict S hS).br) :
+    0 < T.minCut ((spanned S').indicator (T.powWeight ε)) := by
+  have h1 := minCut_powWeight_pos (lt_brr_spanned hS' hinf hε (hbr.trans_le (br_restrict_mono hS hS' hSS')))
+  -- `π ∩ E*` contains a cutset of `𝒯*` for each cutset `π` of `𝒯`
+  exact h1.trans_eq (minCut_restrict _ (T.powWeight ε))
 
 end RootedTree
 
@@ -212,11 +237,21 @@ theorem uniformsLaw_forall_le {K : ℕ} {w : ℕ → V} (hw : Set.InjOn w (range
 
 namespace Env
 
-/-- The constant `C_ω`, with the sum in place of the maximum over the edges at the root. -/
-noncomputable def rootConst (ω : Env T) : ℝ := ∑ g ∈ T.levelSet 1, 2 / ω.cond g
+/-- The constant `C_ω = 2 / min_{|g| = 1} c_ω(g)`. -/
+noncomputable def rootConst (ω : Env T) : ℝ := 2 / ⨅ g : T.levelSet 1, ω.cond g
 
 theorem rootConst_nonneg {ω : Env T} (hω : ω.Pos) : 0 ≤ ω.rootConst :=
-  Finset.sum_nonneg fun g _ ↦ div_nonneg zero_le_two (cond_pos hω g).le
+  div_nonneg zero_le_two (Real.iInf_nonneg fun g ↦ (cond_pos hω g).le)
+
+theorem two_div_cond_le_rootConst {ω : Env T} (hω : ω.Pos) {g : V} (hg : T.level g = 1) :
+    2 / ω.cond g ≤ ω.rootConst := by
+  have hg' := T.mem_levelSet.2 hg
+  have : Nonempty (T.levelSet 1) := ⟨⟨g, hg'⟩⟩
+  obtain ⟨g₀, hg₀⟩ := exists_eq_ciInf_of_finite (f := fun g : T.levelSet 1 ↦ ω.cond g)
+  refine div_le_div_of_nonneg_left zero_le_two ?_
+    (ciInf_le (Set.finite_range fun g : T.levelSet 1 ↦ ω.cond g).bddBelow ⟨g, hg'⟩)
+  rw [← hg₀]
+  exact cond_pos hω g₀
 
 /-- The bound for the conditional probability: `P(e ∈ E* | ω) ≤ C_ω c_ω(e) / |e|`. -/
 theorem measure_mem_spanned_le (hn : 2 ≤ n₀) {ω : Env T} (hω : ω.Pos) {e : V} (he : e ≠ T.root) :
@@ -279,9 +314,7 @@ theorem measure_mem_spanned_le (hn : 2 ≤ n₀) {ω : Env T} (hω : ω.Pos) {e 
   set g := T.anc e 1 with hg
   have hc := cond_pos hω g
   have hce := cond_pos hω e
-  have h5 : 2 / ω.cond g ≤ ω.rootConst :=
-    Finset.single_le_sum (f := fun g ↦ 2 / ω.cond g)
-      (fun g _ ↦ div_nonneg zero_le_two (cond_pos hω g).le) (T.mem_levelSet.2 (T.level_anc hlev))
+  have h5 : 2 / ω.cond g ≤ ω.rootConst := two_div_cond_le_rootConst hω (T.level_anc hlev)
   calc ω.cond e * Real.exp (-∑ j ∈ Ioc 1 (T.level e), (1 / j : ℝ)) / ω.cond g
       ≤ ω.cond e * (2 / T.level e) / ω.cond g := by gcongr
     _ = 2 / ω.cond g * (ω.cond e / T.level e) := by ring
@@ -646,8 +679,8 @@ theorem IsRandomEnv.ae_isTransient_of_pos [Infinite V] (h : IsRandomEnv P env)
       ((T.power n₀ hn).cluster ((env x.1).openEdges hn x.2))).indicator (T.powWeight ε))} with hE
     have hEpos : Q E ≠ 0 := by
       refine (hperc.trans_le (measure_mono ?_)).ne'
-      rintro x ⟨-, S, hS1, hS2, -, hS3⟩
-      exact RootedTree.minCut_spanned_pos hS1 hS2 hε0.le hS3
+      rintro x ⟨hinf, S, hS1, hS2, -, hS3⟩
+      exact RootedTree.minCut_spanned_pos hS1 (RootedTree.isSubtree_cluster _) hinf hS2 hε0.le hS3
     have hEm : MeasurableSet E := by
       refine measurableSet_lt measurable_const (measurable_minCut fun e ↦ ?_)
       have h1 : (fun x : Ω × (V → ℝ) ↦ (RootedTree.spanned

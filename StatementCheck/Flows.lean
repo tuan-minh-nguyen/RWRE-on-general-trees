@@ -6,7 +6,7 @@ public import StatementCheck.Walks
 
 * `toFlow`, `ofFlow`: the flows of Definition 1, which are antisymmetric functions of the directed edges,
   and the flows of the library, which are functions of the edges.
-* `conductance_eq`, `lyapunov_eq`: the conductances (9) and the Lyapunov function (10).
+* `conductance_eq`, `lyapunov_congr`: the conductances (9) and the Lyapunov function (10).
 * `hitProb_eq`, `toEnv_doobTransform`: hitting probabilities and the Doob transform.
 * `cluster_eq`: the cluster of the root in a percolation.
 * `represents_restrict`, `represents_power`: subtrees, and the tree `𝒯^{n₀}`. -/

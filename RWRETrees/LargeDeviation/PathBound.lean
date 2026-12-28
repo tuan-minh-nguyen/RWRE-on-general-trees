@@ -144,13 +144,13 @@ variable (hY : ∀ j, Measurable (Y j)) (hind : iIndepFun Y P) (hγ0 : γ 0 = 0)
 
 include hY hind hγ0
 
-/-- The main step in the proof of Theorem 4.3, for `N ≥ J`. The numbers `m_j` are the means of the
-`Y_j` under the tilted measure. -/
+/-- The main step in the proof of Theorem 4.3, for `N ≥ J`. The numbers `m_j = ψ_j'(λ_j) / j` are the
+means of the `Y_j` under the tilted measure, and `b = inf_t (g(t) - γ(t))` for the function
+`g(t) = (log n)⁻¹ ∑_{N < j ≤ N n^t} m_j`. -/
 theorem exists_path_bound {η : ℝ} (hη : 0 < η) : ∃ J : ℕ, 1 ≤ J ∧ ∃ n₁ : ℕ, ∀ n ≥ n₁, 2 ≤ n ∧
     ∀ N ≥ J, ∃ (m : ℕ → ℝ) (b : ℝ), b ≤ 0 ∧
-      (∀ t ∈ Set.Icc (0 : ℝ) 1,
-        γ t + b - η ≤ (∑ j ∈ Ioc N (timeIndex N n t), m j) / Real.log n) ∧
-      ENNReal.ofReal ((n : ℝ) ^ (-η - b - ∫ t in (0 : ℝ)..1, penalised P Y η (deriv γ t))) ≤
+      (∀ t ∈ Set.Icc (0 : ℝ) 1, γ t + b ≤ (∑ j ∈ Ioc N (timeIndex N n t), m j) / Real.log n) ∧
+      ENNReal.ofReal ((n : ℝ) ^ (-(2 * η) - b - ∫ t in (0 : ℝ)..1, penalised P Y η (deriv γ t))) ≤
         P {ω | ∀ k, N ≤ k → k ≤ N * n → |∑ j ∈ Ioc N k, (Y j ω - m j)| < η * Real.log n} := by
   obtain ⟨δ, B, hδ0, hδ1, hB0, htilt⟩ := h.exists_tilt hη
   obtain ⟨J₀, hJ₀⟩ := eventually_atTop.1 htilt
@@ -211,7 +211,8 @@ theorem exists_path_bound {η : ℝ} (hη : 0 < η) : ∃ J : ℕ, 1 ≤ J ∧ �
   have hj0 : ∀ j ∈ Ioc N (N * n), (0 : ℝ) < j := fun j hj ↦ by
     rw [Finset.mem_Ioc] at hj
     exact_mod_cast (by omega : 0 < j)
-  set b := (∑ j ∈ Ioc N (N * n), min (deriv (psi P Y j) (lam j) - v j) 0 / j) / L with hb
+  -- the sum of the negative parts, which is a lower bound for `b + η`
+  set b₀ := (∑ j ∈ Ioc N (N * n), min (deriv (psi P Y j) (lam j) - v j) 0 / j) / L with hb₀
   have hminle : ∀ j ∈ Ioc N (N * n), min (deriv (psi P Y j) (lam j) - v j) 0 / j ≤ 0 :=
     fun j hj ↦ div_nonpos_of_nonpos_of_nonneg (min_le_right _ _) (hj0 j hj).le
   -- the inequality (30), by Jensen's inequality
@@ -256,9 +257,10 @@ theorem exists_path_bound {η : ℝ} (hη : 0 < η) : ∃ J : ℕ, 1 ≤ J ∧ �
     refine (hJensen _ hNn le_rfl).trans (mul_le_mul_of_nonneg_left ?_ hL0.le)
     exact intervalIntegral.integral_mono_interval le_rfl (hs0 _) (hs1 _ hNn le_rfl)
       (Eventually.of_forall fun t ↦ hF0 _) hFint
-  refine ⟨fun j ↦ deriv (psi P Y j) (lam j) / j, b,
-    div_nonpos_of_nonpos_of_nonneg (Finset.sum_nonpos hminle) hL0.le, fun t ht ↦ ?_, ?_⟩
-  · -- the lower bound for the mean path
+  -- the function `g`, and `b = inf_t (g(t) - γ(t))`
+  set g : ℝ → ℝ := fun t ↦ (∑ j ∈ Ioc N (timeIndex N n t), deriv (psi P Y j) (lam j) / j) / L with hg
+  have hmean : ∀ t ∈ Set.Icc (0 : ℝ) 1, γ t + b₀ - η ≤ g t := by
+    intro t ht
     set k := timeIndex N n t with hk
     have hk1 : N ≤ k := le_timeIndex hn1 ht.1
     have hk2 : k ≤ N * n := timeIndex_le hn1 ht.2
@@ -314,8 +316,8 @@ theorem exists_path_bound {η : ℝ} (hη : 0 < η) : ∃ J : ℕ, 1 ≤ J ∧ �
         ∑ j ∈ Ioc N k, (deriv (psi P Y j) (lam j) - v j) / j + L * γ (s k) := by
       rw [← htel k hk1 hk2, ← Finset.sum_add_distrib]
       exact Finset.sum_congr rfl fun j _ ↦ by ring
-    have h2 : b * L ≤ ∑ j ∈ Ioc N k, (deriv (psi P Y j) (lam j) - v j) / j := by
-      rw [hb, div_mul_cancel₀ _ hL0.ne']
+    have h2 : b₀ * L ≤ ∑ j ∈ Ioc N k, (deriv (psi P Y j) (lam j) - v j) / j := by
+      rw [hb₀, div_mul_cancel₀ _ hL0.ne']
       rw [← Finset.sum_sdiff hksub]
       refine (add_le_of_nonpos_left (Finset.sum_nonpos fun j hj ↦
         hminle j (Finset.mem_sdiff.1 hj).1)).trans ?_
@@ -323,6 +325,25 @@ theorem exists_path_bound {η : ℝ} (hη : 0 < η) : ∃ J : ℕ, 1 ≤ J ∧ �
         div_le_div_of_nonneg_right (min_le_left _ _) (hj0 j (hksub hj)).le
     have h3 := mul_le_mul_of_nonneg_left hγk hL0.le
     rw [h1]
+    linarith
+  set b := ⨅ t : Set.Icc (0 : ℝ) 1, (g t - γ t) with hb
+  have hbdd : BddBelow (Set.range fun t : Set.Icc (0 : ℝ) 1 ↦ g t - γ t) := by
+    refine ⟨b₀ - η, ?_⟩
+    rintro _ ⟨t, rfl⟩
+    have := hmean t t.2
+    beta_reduce
+    linarith
+  have hble : ∀ t ∈ Set.Icc (0 : ℝ) 1, b ≤ g t - γ t := fun t ht ↦ ciInf_le hbdd ⟨t, ht⟩
+  have : Nonempty (Set.Icc (0 : ℝ) 1) := ⟨⟨0, by simp⟩⟩
+  have hb₀b : b₀ - η ≤ b := le_ciInf fun t ↦ by
+    have := hmean t t.2
+    linarith
+  have hb0 : b ≤ 0 := by
+    have h1 := hble 0 (by simp)
+    have h2 : g 0 = 0 := by simp [hg, timeIndex_zero]
+    rwa [h2, hγ0, sub_zero] at h1
+  refine ⟨fun j ↦ deriv (psi P Y j) (lam j) / j, b, hb0, fun t ht ↦ ?_, ?_⟩
+  · have := hble t ht
     linarith
   · -- the lower bound for the probability, by Proposition 4.2
     have h1 : ∑ j ∈ Ioc N (N * n), (1 + lam j ^ 2) * deriv (deriv (psi P Y j)) (lam j) / j ≤
@@ -347,7 +368,7 @@ theorem exists_path_bound {η : ℝ} (hη : 0 < η) : ∃ J : ℕ, 1 ≤ J ∧ �
     refine le_trans (ENNReal.ofReal_le_ofReal ?_)
       (key N hN1 hY hind lam (fun j hj ↦ ((hJ₀ j (hjJ j hj)).1 _ (hlam j (hjJ j hj)).1).1) h1)
     have h2 : ∑ j ∈ Ioc N (N * n), (lam j * deriv (psi P Y j) (lam j) - psi P Y j (lam j)) / j ≤
-        L * (∫ t in (0 : ℝ)..1, F (deriv γ t)) + b * L := by
+        L * (∫ t in (0 : ℝ)..1, F (deriv γ t)) + b₀ * L := by
       calc _ ≤ ∑ j ∈ Ioc N (N * n),
             (F (v j) / j + min (deriv (psi P Y j) (lam j) - v j) 0 / j) := by
             refine Finset.sum_le_sum fun j hj ↦ ?_
@@ -355,8 +376,8 @@ theorem exists_path_bound {η : ℝ} (hη : 0 < η) : ∃ J : ℕ, 1 ≤ J ∧ �
             refine div_le_div_of_nonneg_right ?_ (hj0 j hj).le
             have := (hlam j (hjJ j hj)).2
             linarith
-        _ = ∑ j ∈ Ioc N (N * n), F (v j) / j + b * L := by
-            rw [Finset.sum_add_distrib, hb, div_mul_cancel₀ _ hL0.ne']
+        _ = ∑ j ∈ Ioc N (N * n), F (v j) / j + b₀ * L := by
+            rw [Finset.sum_add_distrib, hb₀, div_mul_cancel₀ _ hL0.ne']
         _ ≤ _ := by linarith
     rw [Real.rpow_def_of_pos hn0, Real.rpow_def_of_pos hn0, ← Real.exp_add]
     refine Real.exp_le_exp.2 ?_
@@ -386,6 +407,157 @@ theorem le_measure_uniform {U : Ω → ℝ} (hU : Measurable U)
   refine le_trans (le_of_eq ?_) (measure_mono h1)
   rw [Real.volume_Ioo, sub_zero]
 
+/-- The bound of Theorem 4.3 for all `N ≥ J`, where `J` depends on `ε`. -/
+theorem exists_path_laplace {U : Ω → ℝ} (hU : Measurable U)
+    (hUlaw : P.map U = volume.restrict (Set.Ioo 0 1))
+    (hUY : IndepFun U (fun ω j ↦ Y j ω) P) {ε : ℝ} (hε : 0 < ε) :
+    ∃ J ≥ 1, ∀ᶠ n : ℕ in atTop, ∀ N ≥ J,
+      ENNReal.ofReal ((n : ℝ) ^ (-(∫ t in (0 : ℝ)..1, rate P Y (deriv γ t)) - ε)) ≤
+        P {ω | ∀ t ∈ Set.Icc (0 : ℝ) 1,
+          γ t + Real.log (U ω) / Real.log n ≤ rescaled Y N n t ω} := by
+  -- choose `η` with `η (4 + ∫ |γ'|) ≤ ε`
+  set A := ∫ t in (0 : ℝ)..1, |deriv γ t| with hA
+  have hA0 : 0 ≤ A := intervalIntegral.integral_nonneg zero_le_one fun t _ ↦ abs_nonneg _
+  set η := ε / (4 + A) with hη
+  have hη0 : 0 < η := by positivity
+  have hηε : η * (4 + A) = ε := by
+    rw [hη]
+    field_simp
+  obtain ⟨J, hJ1, n₁, hn₁⟩ := h.exists_path_bound hγ hY hind hγ0 hη0
+  refine ⟨J, hJ1, ?_⟩
+  set I := ∫ t in (0 : ℝ)..1, rate P Y (deriv γ t) with hI
+  have hFI : ∫ t in (0 : ℝ)..1, penalised P Y η (deriv γ t) = I + η * (1 + A) :=
+    h.integral_penalised hγ η
+  filter_upwards [eventually_ge_atTop n₁] with n hn N hN
+  obtain ⟨hn2, hpath⟩ := hn₁ n hn
+  have hn1 : 1 ≤ n := by omega
+  have hn0 : (0 : ℝ) < n := by positivity
+  have hn1' : (1 : ℝ) ≤ n := by exact_mod_cast hn1
+  set L := Real.log n with hL
+  have hL0 : 0 < L := Real.log_pos (by exact_mod_cast hn2)
+  obtain ⟨m, b, hb0, hmean, hprob⟩ := hpath N hN
+  -- the event `{sup_t |W_{N,n}(t) - g(t)| < η} ∩ {U ≤ n^(b - η)}`
+  set G := {ω | ∀ k, N ≤ k → k ≤ N * n → |∑ j ∈ Ioc N k, (Y j ω - m j)| < η * L} with hG
+  have hGpre : G = (fun ω j ↦ Y j ω) ⁻¹' {y : ℕ → ℝ | ∀ k, N ≤ k → k ≤ N * n →
+    |∑ j ∈ Ioc N k, (y j - m j)| < η * L} := rfl
+  have hc1 : (n : ℝ) ^ (b - η) ≤ 1 := Real.rpow_le_one_of_one_le_of_nonpos hn1' (by linarith)
+  have hindep : P (U ⁻¹' Set.Ioc 0 ((n : ℝ) ^ (b - η)) ∩ G) =
+      P (U ⁻¹' Set.Ioc 0 ((n : ℝ) ^ (b - η))) * P G := by
+    rw [hGpre]
+    exact hUY.measure_inter_preimage_eq_mul _ _ measurableSet_Ioc
+      (measurableSet_partial_sums m N (N * n) _)
+  calc ENNReal.ofReal ((n : ℝ) ^ (-I - ε))
+      ≤ ENNReal.ofReal ((n : ℝ) ^ (b - η)) * ENNReal.ofReal ((n : ℝ) ^
+        (-(2 * η) - b - ∫ t in (0 : ℝ)..1, penalised P Y η (deriv γ t))) := by
+        rw [← ENNReal.ofReal_mul (by positivity), ← Real.rpow_add hn0, hFI]
+        refine ENNReal.ofReal_le_ofReal (Real.rpow_le_rpow_of_exponent_le hn1' ?_)
+        nlinarith
+    _ ≤ P (U ⁻¹' Set.Ioc 0 ((n : ℝ) ^ (b - η))) * P G :=
+        mul_le_mul' (le_measure_uniform hU hUlaw hc1) hprob
+    _ = P (U ⁻¹' Set.Ioc 0 ((n : ℝ) ^ (b - η)) ∩ G) := hindep.symm
+    _ ≤ _ := measure_mono ?_
+  rintro ω ⟨hω1, hω2⟩ t ht
+  have h1 : (∑ j ∈ Ioc N (timeIndex N n t), m j) / L - η < rescaled Y N n t ω := by
+    have h1 := le_timeIndex (N := N) hn1 ht.1
+    have h2 := (abs_lt.1 (hω2 _ h1 (timeIndex_le hn1 ht.2))).1
+    rw [Finset.sum_sub_distrib] at h2
+    rw [rescaled, walkSum_sub Y h1, ← sub_pos]
+    have h3 : (∑ j ∈ Ioc N (timeIndex N n t), Y j ω) / L -
+        ((∑ j ∈ Ioc N (timeIndex N n t), m j) / L - η) =
+        (∑ j ∈ Ioc N (timeIndex N n t), Y j ω - ∑ j ∈ Ioc N (timeIndex N n t), m j +
+          η * L) / L := by
+      field_simp
+      ring
+    rw [h3]
+    exact div_pos (by linarith) hL0
+  have h2 := hmean t ht
+  have h3 : Real.log (U ω) / L ≤ b - η := by
+    rw [div_le_iff₀ hL0, ← Real.log_rpow hn0]
+    exact Real.log_le_log hω1.1 hω1.2
+  linarith
+
+omit h hγ hY hind hγ0 in
+/-- Let `U` be uniformly distributed on `(0, 1)` and independent of `X`, and let `0 < c ≤ 1`. Conditionally
+on `{U ≤ c}`, the random variable `U / c` is uniformly distributed on `(0, 1)` and independent of `X`. -/
+theorem measure_scaled_uniform {E : Type*} [MeasurableSpace E] {U : Ω → ℝ} {X : Ω → E}
+    (hU : Measurable U) (hX : Measurable X) (hUlaw : P.map U = volume.restrict (Set.Ioo 0 1))
+    (hUX : IndepFun U X P) {c : ℝ} (hc0 : 0 < c) (hc1 : c ≤ 1) {B : Set (ℝ × E)}
+    (hB : MeasurableSet B) :
+    P {ω | U ω ≤ c ∧ (U ω / c, X ω) ∈ B} = ENNReal.ofReal c * P {ω | (U ω, X ω) ∈ B} := by
+  have hlaw := (indepFun_iff_map_prod_eq_prod_map_map hU.aemeasurable hX.aemeasurable).1 hUX
+  have hdiv : Measurable fun u : ℝ ↦ u / c := measurable_id.div_const c
+  -- the law of `U / c` on the event `{U ≤ c}`
+  have h1 : ((P.map U).restrict (Set.Iic c)).map (fun u ↦ u / c) = ENNReal.ofReal c • P.map U := by
+    have h2 : (fun u : ℝ ↦ u / c) ⁻¹' Set.Ioo 0 1 = Set.Ioo 0 c := by
+      ext u
+      simp only [Set.mem_preimage, Set.mem_Ioo, div_lt_one hc0]
+      refine and_congr_left fun _ ↦ ⟨fun hu ↦ ?_, fun hu ↦ div_pos hu hc0⟩
+      have := mul_pos hu hc0
+      rwa [div_mul_cancel₀ _ hc0.ne'] at this
+    have h3 : (volume.restrict (Set.Iic c ∩ Set.Ioo 0 1) : Measure ℝ) =
+        volume.restrict ((fun u : ℝ ↦ u / c) ⁻¹' Set.Ioo 0 1) := by
+      rw [h2]
+      refine Measure.restrict_congr_set ?_
+      have h4 : Set.Ioo 0 c ⊆ Set.Iic c ∩ Set.Ioo 0 1 := fun u hu ↦
+        ⟨hu.2.le, hu.1, hu.2.trans_le hc1⟩
+      have h5 : Set.Iic c ∩ Set.Ioo 0 1 ⊆ Set.Ioc 0 c := fun u hu ↦ ⟨hu.2.1, hu.1⟩
+      exact (h5.eventuallyLE.trans Ioo_ae_eq_Ioc.symm.le).antisymm h4.eventuallyLE
+    have h4 : (volume : Measure ℝ).map (fun u ↦ u / c) = ENNReal.ofReal c • volume := by
+      have := Real.map_volume_mul_right (inv_ne_zero hc0.ne')
+      simpa only [div_eq_mul_inv, inv_inv, abs_of_pos hc0] using this
+    rw [hUlaw, Measure.restrict_restrict measurableSet_Iic, h3,
+      ← Measure.restrict_map hdiv measurableSet_Ioo, h4, Measure.restrict_smul]
+  have h2 : MeasurableSet ((Prod.map (fun u : ℝ ↦ u / c) id) ⁻¹' B : Set (ℝ × E)) :=
+    (hdiv.prodMap measurable_id) hB
+  calc P {ω | U ω ≤ c ∧ (U ω / c, X ω) ∈ B}
+      = P.map (fun ω ↦ (U ω, X ω)) ((Prod.map (fun u : ℝ ↦ u / c) id) ⁻¹' B ∩ Set.Iic c ×ˢ Set.univ) := by
+        rw [Measure.map_apply (hU.prodMk hX) (h2.inter (measurableSet_Iic.prod MeasurableSet.univ))]
+        congr 1
+        ext ω
+        simp only [Set.mem_ofPred_eq, Set.mem_preimage, Set.mem_inter_iff, Prod.map_apply, id_eq,
+          Set.mem_prod, Set.mem_Iic, Set.mem_univ, and_true]
+        exact and_comm
+    _ = (((P.map U).restrict (Set.Iic c)).prod (P.map X)).map (Prod.map (fun u : ℝ ↦ u / c) id) B := by
+        rw [Measure.map_apply (hdiv.prodMap measurable_id) hB, Measure.restrict_prod_eq_prod_univ,
+          Measure.restrict_apply h2, hlaw]
+    _ = ENNReal.ofReal c * P {ω | (U ω, X ω) ∈ B} := by
+        rw [← Measure.map_prod_map _ _ hdiv measurable_id, h1, Measure.map_id, Measure.prod_smul_left,
+          Measure.smul_apply, smul_eq_mul, ← hlaw, Measure.map_apply (hU.prodMk hX) hB]
+        rfl
+
+omit h hγ hY hind hγ0 in
+/-- If `U` is independent of `(Z, D)` and `Z` is independent of `D`, then `Z` is independent of
+`(U, D)`. -/
+theorem measure_inter_eq_mul {E : Type*} [MeasurableSpace E] {U Z : Ω → ℝ} {D : Ω → E}
+    (hU : Measurable U) (hZ : Measurable Z) (hD : Measurable D)
+    (hUZD : IndepFun U (fun ω ↦ (Z ω, D ω)) P) (hZD : IndepFun Z D P) {A : Set ℝ}
+    (hA : MeasurableSet A) {B : Set (ℝ × E)} (hB : MeasurableSet B) :
+    P {ω | Z ω ∈ A ∧ (U ω, D ω) ∈ B} = P {ω | Z ω ∈ A} * P {ω | (U ω, D ω) ∈ B} := by
+  have h1 := (indepFun_iff_map_prod_eq_prod_map_map hU.aemeasurable
+    (hZ.prodMk hD).aemeasurable).1 hUZD
+  have h2 := (indepFun_iff_map_prod_eq_prod_map_map hZ.aemeasurable hD.aemeasurable).1 hZD
+  have h3 := (indepFun_iff_map_prod_eq_prod_map_map hU.aemeasurable hD.aemeasurable).1
+    (hUZD.comp measurable_id measurable_snd)
+  have h4 : MeasurableSet {p : ℝ × ℝ × E | p.2.1 ∈ A ∧ (p.1, p.2.2) ∈ B} :=
+    (measurable_snd.fst hA).inter ((measurable_fst.prodMk measurable_snd.snd) hB)
+  calc P {ω | Z ω ∈ A ∧ (U ω, D ω) ∈ B}
+      = P.map (fun ω ↦ (U ω, Z ω, D ω)) {p : ℝ × ℝ × E | p.2.1 ∈ A ∧ (p.1, p.2.2) ∈ B} := by
+        rw [Measure.map_apply (hU.prodMk (hZ.prodMk hD)) h4]
+        rfl
+    _ = ∫⁻ u, P.map Z A * P.map D {d | (u, d) ∈ B} ∂P.map U := by
+        rw [h1, h2, Measure.prod_apply h4]
+        refine lintegral_congr fun u ↦ ?_
+        rw [← Measure.prod_prod]
+        rfl
+    _ = P.map Z A * P.map (fun ω ↦ (U ω, D ω)) B := by
+        have h5 : Measurable fun u ↦ P.map D {d | (u, d) ∈ B} := measurable_measure_prodMk_left hB
+        have h6 : P.map (fun ω ↦ (U ω, D ω)) = (P.map U).prod (P.map D) := h3
+        rw [lintegral_const_mul _ h5, h6, Measure.prod_apply hB]
+        rfl
+    _ = P {ω | Z ω ∈ A} * P {ω | (U ω, D ω) ∈ B} := by
+        rw [Measure.map_apply hZ hA, Measure.map_apply (hU.prodMk hD) hB]
+        rfl
+
 /-- **Theorem 4.3.** Assume that `limsup_j |ψ_j(x)| < ∞` for each `x ∈ (0, 1)`. Let `U` be uniformly
 distributed on `(0, 1)` and independent of `(Y_j)`. Then for each absolutely continuous function `γ`
 on `[0, 1]` with `γ(0) = 0` and each `ε > 0`, for all sufficiently large `n` and each `N ≥ 1`,
@@ -397,30 +569,20 @@ theorem path_laplace {U : Ω → ℝ} (hU : Measurable U)
       ENNReal.ofReal ((n : ℝ) ^ (-(∫ t in (0 : ℝ)..1, rate P Y (deriv γ t)) - ε)) ≤
         P {ω | ∀ t ∈ Set.Icc (0 : ℝ) 1,
           γ t + Real.log (U ω) / Real.log n ≤ rescaled Y N n t ω} := by
-  have hYm : Measurable fun ω (j : ℕ) ↦ Y j ω := measurable_pi_iff.2 hY
-  -- choose `η` with `η (7 + ∫ |γ'|) ≤ ε`
-  set A := ∫ t in (0 : ℝ)..1, |deriv γ t| with hA
-  have hA0 : 0 ≤ A := intervalIntegral.integral_nonneg zero_le_one fun t _ ↦ abs_nonneg _
-  set η := ε / (7 + A) with hη
-  have hη0 : 0 < η := by positivity
-  have hηε : η * (7 + A) = ε := by
-    rw [hη]
-    field_simp
-  obtain ⟨J, hJ1, n₁, hn₁⟩ := h.exists_path_bound hγ hY hind hγ0 hη0
+  -- the bound for `N ≥ J`
+  obtain ⟨J, hJ1, hJ⟩ := h.exists_path_laplace hγ hY hind hγ0 hU hUlaw hUY (half_pos hε)
   set I := ∫ t in (0 : ℝ)..1, rate P Y (deriv γ t) with hI
-  have hFI : ∫ t in (0 : ℝ)..1, penalised P Y η (deriv γ t) = I + η * (1 + A) :=
-    h.integral_penalised hγ η
   -- uniform continuity of `γ`
   obtain ⟨τ, hτ0, hτ⟩ : ∃ τ > 0, ∀ s ∈ Set.Icc (0 : ℝ) 1, ∀ t ∈ Set.Icc (0 : ℝ) 1, |s - t| ≤ τ →
-      |γ s - γ t| ≤ η := by
+      |γ s - γ t| ≤ ε / 8 := by
     have h1 := hγ.uniformContinuousOn
     rw [Set.uIcc_of_le zero_le_one, Metric.uniformContinuousOn_iff_le] at h1
-    obtain ⟨τ, hτ0, hτ⟩ := h1 η hη0
+    obtain ⟨τ, hτ0, hτ⟩ := h1 (ε / 8) (by positivity)
     exact ⟨τ, hτ0, fun s hs t ht hst ↦ hτ s hs t ht hst⟩
-  -- choose `K` with `P(∑_{j ≤ J} |Y_j| ≤ K) ≥ 1 / 2`
+  -- choose `K` with `P(∑_{j ≤ J} |Y_j| ≤ K) > 0`
   set Z : Ω → ℝ := fun ω ↦ ∑ j ∈ Icc 1 J, |Y j ω| with hZ
   have hZm : Measurable Z := Finset.measurable_fun_sum _ fun j _ ↦ (hY j).abs
-  obtain ⟨K, hK0, hK⟩ : ∃ K : ℕ, 0 < K ∧ ENNReal.ofReal (1 / 2) ≤ P {ω | Z ω ≤ K} := by
+  obtain ⟨K, hK0, hK⟩ : ∃ K : ℕ, 0 < K ∧ 0 < P {ω | Z ω ≤ K} := by
     have h1 : Tendsto (fun K : ℕ ↦ P {ω | Z ω ≤ K}) atTop (𝓝 (P (⋃ K : ℕ, {ω | Z ω ≤ K}))) :=
       tendsto_measure_iUnion_atTop fun K K' hKK' ω (hω : Z ω ≤ K) ↦
         hω.trans (by exact_mod_cast hKK')
@@ -429,224 +591,208 @@ theorem path_laplace {U : Ω → ℝ} (hU : Measurable U)
       simp only [Set.mem_iUnion, Set.mem_ofPred_eq, Set.mem_univ, iff_true]
       exact exists_nat_ge (Z ω)
     rw [h2, measure_univ] at h1
-    have h3 : ENNReal.ofReal (1 / 2) < 1 := by
-      rw [ENNReal.ofReal_lt_one]
-      norm_num
-    obtain ⟨K, hK1, hK2⟩ := ((h1.eventually_const_lt h3).and (eventually_gt_atTop 0)).exists
-    exact ⟨K, hK2, hK1.le⟩
+    obtain ⟨K, hK1, hK2⟩ := ((h1.eventually_const_lt zero_lt_one).and (eventually_gt_atTop 0)).exists
+    exact ⟨K, hK2, hK1⟩
+  -- `n^(-ε / 4) ≤ P(∑_{j ≤ J} |Y_j| ≤ K)` for large `n`
+  have hsmall : ∀ᶠ n : ℕ in atTop, ENNReal.ofReal ((n : ℝ) ^ (-(ε / 4))) ≤ P {ω | Z ω ≤ K} := by
+    have h1 : Tendsto (fun n : ℕ ↦ ENNReal.ofReal ((n : ℝ) ^ (-(ε / 4)))) atTop (𝓝 0) := by
+      have := ENNReal.tendsto_ofReal ((tendsto_rpow_neg_atTop (by positivity : 0 < ε / 4)).comp
+        tendsto_natCast_atTop_atTop)
+      simpa using this
+    exact (h1.eventually_lt_const hK).mono fun n hn ↦ hn.le
   have hlogtop := Real.tendsto_log_atTop.comp tendsto_natCast_atTop_atTop
-  filter_upwards [eventually_ge_atTop n₁, hlogtop.eventually_ge_atTop (Real.log J / τ),
-    hlogtop.eventually_ge_atTop (K / η), hlogtop.eventually_ge_atTop (Real.log 2 / η)]
-    with n hn hnJ hnK hn2' N hN
-  simp only [Function.comp_apply] at hnJ hnK hn2'
-  obtain ⟨hn2, hpath⟩ := hn₁ n hn
+  filter_upwards [hJ, hsmall, eventually_ge_atTop 2, hlogtop.eventually_ge_atTop (Real.log J / τ),
+    hlogtop.eventually_ge_atTop (K / (ε / 8))] with n hnJ hnK' hn2 hnτ hnK N hN
+  simp only [Function.comp_apply] at hnτ hnK
   have hn1 : 1 ≤ n := by omega
   have hn0 : (0 : ℝ) < n := by positivity
   have hn1' : (1 : ℝ) ≤ n := by exact_mod_cast hn1
   have hN0 : (0 : ℝ) < N := by exact_mod_cast hN
   set L := Real.log n with hL
   have hL0 : 0 < L := Real.log_pos (by exact_mod_cast hn2)
-  -- if `0 < U ≤ n^q` then `log U / log n ≤ q`
-  have hlogU : ∀ {q : ℝ} {ω : Ω}, U ω ∈ Set.Ioc 0 ((n : ℝ) ^ q) → Real.log (U ω) / L ≤ q := by
-    intro q ω hω
-    rw [div_le_iff₀ hL0, ← Real.log_rpow hn0]
-    exact Real.log_le_log hω.1 hω.2
-  -- the partial sums on the event of Proposition 4.2
-  have hW : ∀ {N' : ℕ} {m : ℕ → ℝ} {ω : Ω}, (∀ k, N' ≤ k → k ≤ N' * n →
-      |∑ j ∈ Ioc N' k, (Y j ω - m j)| < η * L) → ∀ t ∈ Set.Icc (0 : ℝ) 1,
-      (∑ j ∈ Ioc N' (timeIndex N' n t), m j) / L - η < rescaled Y N' n t ω := by
-    intro N' m ω hω t ht
-    have h1 := le_timeIndex (N := N') hn1 ht.1
-    have h2 := (abs_lt.1 (hω _ h1 (timeIndex_le hn1 ht.2))).1
-    rw [Finset.sum_sub_distrib] at h2
-    rw [rescaled, walkSum_sub Y h1, ← sub_pos]
-    have h3 : (∑ j ∈ Ioc N' (timeIndex N' n t), Y j ω) / L -
-        ((∑ j ∈ Ioc N' (timeIndex N' n t), m j) / L - η) =
-        (∑ j ∈ Ioc N' (timeIndex N' n t), Y j ω - ∑ j ∈ Ioc N' (timeIndex N' n t), m j +
-          η * L) / L := by
-      field_simp
-      ring
-    rw [h3]
-    exact div_pos (by linarith) hL0
   rcases le_or_gt J N with hJN | hNJ
   · -- the case `N ≥ J`
-    obtain ⟨m, b, hb0, hmean, hprob⟩ := hpath N hJN
-    set G := {ω | ∀ k, N ≤ k → k ≤ N * n → |∑ j ∈ Ioc N k, (Y j ω - m j)| < η * L} with hG
-    have hGpre : G = (fun ω j ↦ Y j ω) ⁻¹' {y : ℕ → ℝ | ∀ k, N ≤ k → k ≤ N * n →
-      |∑ j ∈ Ioc N k, (y j - m j)| < η * L} := rfl
-    have hc1 : (n : ℝ) ^ (b - 2 * η) ≤ 1 := Real.rpow_le_one_of_one_le_of_nonpos hn1' (by linarith)
-    have hindep : P (U ⁻¹' Set.Ioc 0 ((n : ℝ) ^ (b - 2 * η)) ∩ G) =
-        P (U ⁻¹' Set.Ioc 0 ((n : ℝ) ^ (b - 2 * η))) * P G := by
-      rw [hGpre]
-      exact hUY.measure_inter_preimage_eq_mul _ _ measurableSet_Ioc
-        (measurableSet_partial_sums m N (N * n) _)
-    calc ENNReal.ofReal ((n : ℝ) ^ (-I - ε))
-        ≤ ENNReal.ofReal ((n : ℝ) ^ (b - 2 * η)) * ENNReal.ofReal ((n : ℝ) ^
-          (-η - b - ∫ t in (0 : ℝ)..1, penalised P Y η (deriv γ t))) := by
-          rw [← ENNReal.ofReal_mul (by positivity), ← Real.rpow_add hn0, hFI]
-          refine ENNReal.ofReal_le_ofReal (Real.rpow_le_rpow_of_exponent_le hn1' ?_)
-          nlinarith
-      _ ≤ P (U ⁻¹' Set.Ioc 0 ((n : ℝ) ^ (b - 2 * η))) * P G :=
-          mul_le_mul' (le_measure_uniform hU hUlaw hc1) hprob
-      _ = P (U ⁻¹' Set.Ioc 0 ((n : ℝ) ^ (b - 2 * η)) ∩ G) := hindep.symm
-      _ ≤ _ := measure_mono ?_
-    rintro ω ⟨hω1, hω2⟩ t ht
-    have h1 := hW hω2 t ht
-    have h2 := hmean t ht
-    have h3 := hlogU hω1
+    refine le_trans (ENNReal.ofReal_le_ofReal (Real.rpow_le_rpow_of_exponent_le hn1' ?_)) (hnJ N hJN)
     linarith
-  · -- the case `N < J`: compare with the process for `N = J`
-    obtain ⟨m, b, hb0, hmean, hprob⟩ := hpath J le_rfl
-    set G := {ω | ∀ k, J ≤ k → k ≤ J * n → |∑ j ∈ Ioc J k, (Y j ω - m j)| < η * L} with hG
-    have hJ0 : (0 : ℝ) < J := by exact_mod_cast hJ1
-    have hc1 : (n : ℝ) ^ (b - 4 * η) ≤ 1 := Real.rpow_le_one_of_one_le_of_nonpos hn1' (by linarith)
-    -- independence of `Y_1, …, Y_J` and `Y_{J + 1}, …, Y_{J n}`
-    have hindep1 : P ({ω | Z ω ≤ K} ∩ G) = P {ω | Z ω ≤ K} * P G := by
-      have h1 := hind.indepFun_finset (Icc 1 J) (Ioc J (J * n))
-        (by
-          rw [Finset.disjoint_left]
-          intro j hj hj'
-          rw [Finset.mem_Icc] at hj
-          rw [Finset.mem_Ioc] at hj'
-          omega) hY
-      have h2 : {ω | Z ω ≤ K} = (fun ω (j : Icc 1 J) ↦ Y j ω) ⁻¹'
-          {y | ∑ j : Icc 1 J, |y j| ≤ K} := by
-        ext ω
-        simp only [Set.mem_ofPred_eq, Set.mem_preimage, hZ]
-        rw [← Finset.sum_coe_sort (Icc 1 J) fun j ↦ |Y j ω|]
-      have h3 : G = (fun ω (j : Ioc J (J * n)) ↦ Y j ω) ⁻¹'
-          {y | ∀ k ∈ Finset.Icc J (J * n), |∑ j ∈ Ioc J k,
-            ((if hj : j ∈ Ioc J (J * n) then y ⟨j, hj⟩ else 0) - m j)| < η * L} := by
-        ext ω
-        simp only [Set.mem_ofPred_eq, Set.mem_preimage, hG, Finset.mem_Icc, and_imp]
-        refine forall₃_congr fun k hk hk' ↦ ?_
-        have h4 : ∀ j ∈ Ioc J k, (if _ : j ∈ Ioc J (J * n) then Y j ω else 0) = Y j ω :=
-          fun j hj ↦ dif_pos (Finset.Ioc_subset_Ioc_right hk' hj)
-        have h5 : ∑ j ∈ Ioc J k, ((if _ : j ∈ Ioc J (J * n) then Y j ω else 0) - m j) =
-            ∑ j ∈ Ioc J k, (Y j ω - m j) := Finset.sum_congr rfl fun j hj ↦ by rw [h4 j hj]
-        rw [h5]
-      rw [h2, h3]
-      refine h1.measure_inter_preimage_eq_mul _ _ ?_ ?_
-      · exact measurableSet_le (Finset.measurable_fun_sum _ fun j _ ↦
-          (measurable_pi_apply j).abs) measurable_const
-      · have h4 : {y : Ioc J (J * n) → ℝ | ∀ k ∈ Finset.Icc J (J * n), |∑ j ∈ Ioc J k,
-            ((if hj : j ∈ Ioc J (J * n) then y ⟨j, hj⟩ else 0) - m j)| < η * L} =
-            ⋂ k ∈ Finset.Icc J (J * n), {y | |∑ j ∈ Ioc J k,
-              ((if hj : j ∈ Ioc J (J * n) then y ⟨j, hj⟩ else 0) - m j)| < η * L} := by
-          ext y
-          simp only [Set.mem_ofPred_eq, Set.mem_iInter]
-        rw [h4]
-        refine Finset.measurableSet_biInter _ fun k _ ↦ measurableSet_lt (Measurable.abs ?_)
-          measurable_const
-        refine Finset.measurable_fun_sum _ fun j _ ↦ Measurable.sub_const ?_ _
-        split_ifs with hj
-        · exact measurable_pi_apply _
+  -- the case `N < J`: the sums over the indices between `J` and `J n`
+  have hJ0 : (0 : ℝ) < J := by exact_mod_cast hJ1
+  set D : Ω → ℕ → ℝ := fun ω k ↦ ∑ j ∈ Ioc J (J * n), if j ≤ k then Y j ω else 0 with hD
+  have hDm : Measurable D := measurable_pi_iff.2 fun k ↦ Finset.measurable_fun_sum _ fun j _ ↦ by
+    split_ifs
+    · exact hY j
+    · exact measurable_const
+  have hD' : ∀ ω, ∀ t ∈ Set.Icc (0 : ℝ) 1, rescaled Y J n t ω = D ω (timeIndex J n t) / L := by
+    intro ω t ht
+    rw [rescaled, walkSum_sub Y (le_timeIndex hn1 ht.1), hD]
+    beta_reduce
+    rw [← Finset.sum_filter]
+    congr 2
+    ext j
+    have := timeIndex_le (N := J) hn1 ht.2
+    simp only [Finset.mem_filter, Finset.mem_Ioc]
+    omega
+  -- independence of `Y_1, …, Y_J`, the random variables `Y_{J + 1}, …, Y_{J n}` and `U`
+  have hZD : IndepFun Z D P := by
+    have h1 := hind.indepFun_finset (Icc 1 J) (Ioc J (J * n))
+      (by
+        rw [Finset.disjoint_left]
+        intro j hj hj'
+        rw [Finset.mem_Icc] at hj
+        rw [Finset.mem_Ioc] at hj'
+        omega) hY
+    have h2 : Measurable fun y : Icc 1 J → ℝ ↦ ∑ j, |y j| :=
+      Finset.measurable_fun_sum _ fun j _ ↦ (measurable_pi_apply j).abs
+    have h3 : Measurable fun (y : Ioc J (J * n) → ℝ) (k : ℕ) ↦
+        ∑ j : Ioc J (J * n), if (j : ℕ) ≤ k then y j else 0 :=
+      measurable_pi_iff.2 fun k ↦ Finset.measurable_fun_sum _ fun j _ ↦ by
+        split_ifs
+        · exact measurable_pi_apply j
         · exact measurable_const
-    have hindep2 : P (U ⁻¹' Set.Ioc 0 ((n : ℝ) ^ (b - 4 * η)) ∩ ({ω | Z ω ≤ K} ∩ G)) =
-        P (U ⁻¹' Set.Ioc 0 ((n : ℝ) ^ (b - 4 * η))) * P ({ω | Z ω ≤ K} ∩ G) := by
-      have h1 : {ω | Z ω ≤ K} ∩ G = (fun ω j ↦ Y j ω) ⁻¹' ({y : ℕ → ℝ | ∑ j ∈ Icc 1 J, |y j| ≤ K} ∩
-        {y : ℕ → ℝ | ∀ k, J ≤ k → k ≤ J * n → |∑ j ∈ Ioc J k, (y j - m j)| < η * L}) := rfl
-      rw [h1]
-      refine hUY.measure_inter_preimage_eq_mul _ _ measurableSet_Ioc
-        (MeasurableSet.inter ?_ (measurableSet_partial_sums m J (J * n) _))
-      exact measurableSet_le (Finset.measurable_fun_sum _ fun j _ ↦ (measurable_pi_apply j).abs)
-        measurable_const
-    calc ENNReal.ofReal ((n : ℝ) ^ (-I - ε))
-        ≤ ENNReal.ofReal ((n : ℝ) ^ (b - 4 * η)) * (ENNReal.ofReal (1 / 2) *
-          ENNReal.ofReal ((n : ℝ) ^
-            (-η - b - ∫ t in (0 : ℝ)..1, penalised P Y η (deriv γ t)))) := by
-          rw [← ENNReal.ofReal_mul (by norm_num), ← ENNReal.ofReal_mul (by positivity), hFI]
-          refine ENNReal.ofReal_le_ofReal ?_
-          have h1 : (n : ℝ) ^ (-η) ≤ 1 / 2 := by
-            rw [Real.rpow_def_of_pos hn0, ← hL]
-            have h2 : (1 / 2 : ℝ) = Real.exp (-Real.log 2) := by
-              rw [Real.exp_neg, Real.exp_log two_pos, one_div]
-            rw [h2]
-            refine Real.exp_le_exp.2 ?_
-            rw [div_le_iff₀ hη0] at hn2'
-            linarith
-          calc (n : ℝ) ^ (-I - ε) ≤ (n : ℝ) ^ (b - 4 * η) *
-                ((n : ℝ) ^ (-η) * (n : ℝ) ^ (-η - b - (I + η * (1 + A)))) := by
-                rw [← Real.rpow_add hn0, ← Real.rpow_add hn0]
-                refine Real.rpow_le_rpow_of_exponent_le hn1' ?_
-                nlinarith
-            _ ≤ _ := by gcongr
-      _ ≤ P (U ⁻¹' Set.Ioc 0 ((n : ℝ) ^ (b - 4 * η))) * (P {ω | Z ω ≤ K} * P G) :=
-          mul_le_mul' (le_measure_uniform hU hUlaw hc1) (mul_le_mul' hK hprob)
-      _ = P (U ⁻¹' Set.Ioc 0 ((n : ℝ) ^ (b - 4 * η)) ∩ ({ω | Z ω ≤ K} ∩ G)) := by
-          rw [hindep2, hindep1]
-      _ ≤ _ := measure_mono ?_
-    rintro ω ⟨hω1, hω3, hω2⟩ t ht
-    rw [Set.mem_ofPred_eq] at hω3
-    have h3 := hlogU hω1
-    -- the time change
-    set s := max 0 (t - (Real.log J - Real.log N) / L) with hs
-    have hJN' : 0 ≤ Real.log J - Real.log N :=
-      sub_nonneg.2 (Real.log_le_log hN0 (by exact_mod_cast hNJ.le))
-    have hs01 : s ∈ Set.Icc (0 : ℝ) 1 := by
-      refine ⟨le_max_left _ _, max_le zero_le_one ?_⟩
-      have := div_nonneg hJN' hL0.le
-      linarith [ht.2]
-    have hst : |s - t| ≤ τ := by
-      have h4 : (Real.log J - Real.log N) / L ≤ τ := by
-        rw [div_le_iff₀ hL0]
-        rw [div_le_iff₀ hτ0] at hnJ
-        have : 0 ≤ Real.log N := Real.log_nonneg (by exact_mod_cast hN)
+    have h4 := h1.comp h2 h3
+    have h5 : Z = (fun y : Icc 1 J → ℝ ↦ ∑ j, |y j|) ∘ fun ω (j : Icc 1 J) ↦ Y j ω := by
+      ext ω
+      exact (Finset.sum_coe_sort (Icc 1 J) fun j ↦ |Y j ω|).symm
+    have h6 : D = (fun (y : Ioc J (J * n) → ℝ) (k : ℕ) ↦
+        ∑ j : Ioc J (J * n), if (j : ℕ) ≤ k then y j else 0) ∘ fun ω (j : Ioc J (J * n)) ↦ Y j ω := by
+      ext ω k
+      exact (Finset.sum_coe_sort (Ioc J (J * n)) fun j ↦ if j ≤ k then Y j ω else 0).symm
+    rw [h5, h6]
+    exact h4
+  have hUZD : IndepFun U (fun ω ↦ (Z ω, D ω)) P := by
+    have h1 : Measurable fun y : ℕ → ℝ ↦ ((∑ j ∈ Icc 1 J, |y j|,
+        fun k ↦ ∑ j ∈ Ioc J (J * n), if j ≤ k then y j else 0) : ℝ × (ℕ → ℝ)) := by
+      refine (Finset.measurable_fun_sum _ fun j _ ↦ (measurable_pi_apply j).abs).prodMk
+        (measurable_pi_iff.2 fun k ↦ Finset.measurable_fun_sum _ fun j _ ↦ ?_)
+      split_ifs
+      · exact measurable_pi_apply j
+      · exact measurable_const
+    exact hUY.comp measurable_id h1
+  -- the event `{W_{J,n}(t) ≥ γ(t) + log U / log n for all t}`
+  set B : Set (ℝ × (ℕ → ℝ)) := {q | ∀ t ∈ Set.Icc (0 : ℝ) 1,
+    γ t + Real.log q.1 / L ≤ q.2 (timeIndex J n t) / L} with hB
+  have hBm : MeasurableSet B := by
+    have h1 : B = ⋂ k : ℕ, (fun q : ℝ × (ℕ → ℝ) ↦ q.2 k / L - Real.log q.1 / L) ⁻¹'
+        ⋂ t ∈ {t ∈ Set.Icc (0 : ℝ) 1 | timeIndex J n t = k}, Set.Ici (γ t) := by
+      ext q
+      simp only [hB, Set.mem_ofPred_eq, Set.mem_iInter, Set.mem_preimage, Set.mem_Ici, and_imp]
+      refine ⟨fun hq k t ht hk ↦ ?_, fun hq t ht ↦ ?_⟩
+      · have := hq t ht
+        rw [hk] at this
         linarith
-      have h5 := div_nonneg hJN' hL0.le
-      rw [abs_le]
-      constructor
-      · have := le_max_right 0 (t - (Real.log J - Real.log N) / L)
+      · have := hq _ t ht rfl
         linarith
-      · have : s ≤ t := max_le ht.1 (by linarith)
-        linarith
-    have hγst := (abs_le.1 (hτ s hs01 t ht hst)).1
-    have hKL : (K : ℝ) / L ≤ η := by
-      rw [div_le_iff₀ hη0] at hnK
+    rw [h1]
+    refine MeasurableSet.iInter fun k ↦ ?_
+    have h2 : Measurable fun q : ℝ × (ℕ → ℝ) ↦ q.2 k / L - Real.log q.1 / L := by
+      have h3 : Measurable fun q : ℝ × (ℕ → ℝ) ↦ q.2 k := (measurable_pi_apply k).comp measurable_snd
+      have h4 : Measurable fun q : ℝ × (ℕ → ℝ) ↦ Real.log q.1 := Real.measurable_log.comp measurable_fst
+      exact (h3.div_const L).sub (h4.div_const L)
+    exact h2 (isClosed_biInter fun t _ ↦ isClosed_Ici).measurableSet
+  have hPB : ENNReal.ofReal ((n : ℝ) ^ (-I - ε / 2)) ≤ P {ω | (U ω, D ω) ∈ B} := by
+    refine (hnJ J le_rfl).trans (measure_mono fun ω hω t ht ↦ ?_)
+    have := hω t ht
+    rwa [hD' ω t ht] at this
+  -- conditionally on `{U ≤ n^(-ε / 4)}`, the random variable `n^(ε / 4) U` is uniformly distributed
+  set c := (n : ℝ) ^ (-(ε / 4)) with hc
+  have hc0 : 0 < c := by positivity
+  have hc1 : c ≤ 1 := Real.rpow_le_one_of_one_le_of_nonpos hn1' (by linarith)
+  have hBm' : MeasurableSet {q : ℝ × ℝ × (ℕ → ℝ) | q.2.1 ∈ Set.Iic (K : ℝ) ∧ (q.1, q.2.2) ∈ B} :=
+    (measurable_snd.fst measurableSet_Iic).inter ((measurable_fst.prodMk measurable_snd.snd) hBm)
+  have hscaled := measure_scaled_uniform hU (hZm.prodMk hDm) hUlaw hUZD hc0 hc1 hBm'
+  have hprod := measure_inter_eq_mul hU hZm hDm hUZD hZD (measurableSet_Iic (a := (K : ℝ))) hBm
+  calc ENNReal.ofReal ((n : ℝ) ^ (-I - ε))
+      = ENNReal.ofReal c * (ENNReal.ofReal c * ENNReal.ofReal ((n : ℝ) ^ (-I - ε / 2))) := by
+        rw [← ENNReal.ofReal_mul hc0.le, ← ENNReal.ofReal_mul hc0.le, hc, ← Real.rpow_add hn0,
+          ← Real.rpow_add hn0]
+        congr 2
+        ring
+    _ ≤ ENNReal.ofReal c * (P {ω | Z ω ∈ Set.Iic (K : ℝ)} * P {ω | (U ω, D ω) ∈ B}) :=
+        mul_le_mul_right (mul_le_mul' hnK' hPB) _
+    _ = P {ω | U ω ≤ c ∧ Z ω ∈ Set.Iic (K : ℝ) ∧ (U ω / c, D ω) ∈ B} := by
+        rw [← hprod]
+        exact hscaled.symm
+    _ ≤ _ := measure_mono_ae ?_
+  have hUpos : ∀ᵐ ω ∂P, 0 < U ω := by
+    refine ae_of_ae_map hU.aemeasurable (p := fun u ↦ 0 < u) ?_
+    rw [hUlaw]
+    exact (ae_restrict_mem measurableSet_Ioo).mono fun u hu ↦ hu.1
+  filter_upwards [hUpos] with ω hU0
+  rintro ⟨-, hω3, hω2⟩ t ht
+  rw [Set.mem_Iic] at hω3
+  -- the time change
+  set s := max 0 (t - (Real.log J - Real.log N) / L) with hs
+  have hJN' : 0 ≤ Real.log J - Real.log N :=
+    sub_nonneg.2 (Real.log_le_log hN0 (by exact_mod_cast hNJ.le))
+  have hs01 : s ∈ Set.Icc (0 : ℝ) 1 := by
+    refine ⟨le_max_left _ _, max_le zero_le_one ?_⟩
+    have := div_nonneg hJN' hL0.le
+    linarith [ht.2]
+  have hst : |s - t| ≤ τ := by
+    have h4 : (Real.log J - Real.log N) / L ≤ τ := by
       rw [div_le_iff₀ hL0]
+      rw [div_le_iff₀ hτ0] at hnτ
+      have : 0 ≤ Real.log N := Real.log_nonneg (by exact_mod_cast hN)
       linarith
-    -- the comparison `W_{N,n}(t) ≥ W_{J,n}(s) - K / log n`
-    have hcomp : rescaled Y J n s ω - K / L ≤ rescaled Y N n t ω := by
-      have hsumle : ∀ k, N ≤ k → k ≤ J → |∑ j ∈ Ioc N k, Y j ω| ≤ K := by
-        intro k hk hk'
-        refine (Finset.abs_sum_le_sum_abs _ _).trans (le_trans ?_ hω3)
-        refine Finset.sum_le_sum_of_subset_of_nonneg (fun j hj ↦ ?_) fun j _ _ ↦ abs_nonneg _
-        rw [Finset.mem_Ioc] at hj
-        rw [Finset.mem_Icc]
-        omega
-      have hkt := le_timeIndex (N := N) hn1 ht.1
-      have hks := le_timeIndex (N := J) hn1 hs01.1
-      rw [rescaled, rescaled, ← sub_div, walkSum_sub Y hkt, walkSum_sub Y hks]
-      refine div_le_div_of_nonneg_right ?_ hL0.le
-      rcases le_or_gt 0 (t - (Real.log J - Real.log N) / L) with hcase | hcase
-      · -- `N n^t = J n^s`
-        have h4 : s = t - (Real.log J - Real.log N) / L := max_eq_right hcase
-        have h5 : (J : ℝ) * (n : ℝ) ^ s = N * (n : ℝ) ^ t := by
-          rw [h4, Real.rpow_sub hn0, Real.rpow_def_of_pos hn0 ((Real.log J - Real.log N) / L),
-            ← hL, mul_div_cancel₀ _ hL0.ne', Real.exp_sub, Real.exp_log hJ0, Real.exp_log hN0]
-          field_simp
-        have h6 : timeIndex J n s = timeIndex N n t := by rw [timeIndex, timeIndex, h5]
-        rw [h6] at hks ⊢
-        have h7 : ∑ j ∈ Ioc N (timeIndex N n t), Y j ω =
-            ∑ j ∈ Ioc N J, Y j ω + ∑ j ∈ Ioc J (timeIndex N n t), Y j ω :=
-          (Finset.sum_Ioc_consecutive _ hNJ.le hks).symm
-        have h8 := (abs_le.1 (hsumle J hNJ.le le_rfl)).1
-        rw [h7]
-        linarith
-      · -- `s = 0`
-        have h4 : s = 0 := max_eq_left hcase.le
-        have h5 : timeIndex N n t ≤ J := by
-          refine Nat.cast_le.1 ((Nat.floor_le (by positivity)).trans ?_ : ((_ : ℕ) : ℝ) ≤ J)
-          rw [sub_neg, lt_div_iff₀ hL0] at hcase
-          rw [← Real.log_le_log_iff (by positivity) hJ0, Real.log_mul hN0.ne' (by positivity),
-            Real.log_rpow hn0]
-          linarith
-        have h6 := (abs_le.1 (hsumle _ hkt h5)).1
-        rw [h4, timeIndex_zero]
-        simpa using h6
-    have h1 := hW hω2 s hs01
-    have h2 := hmean s hs01
+    have h5 := div_nonneg hJN' hL0.le
+    rw [abs_le]
+    constructor
+    · have := le_max_right 0 (t - (Real.log J - Real.log N) / L)
+      linarith
+    · have : s ≤ t := max_le ht.1 (by linarith)
+      linarith
+  have hγst := (abs_le.1 (hτ s hs01 t ht hst)).1
+  have hKL : (K : ℝ) / L ≤ ε / 8 := by
+    rw [div_le_iff₀ (by positivity)] at hnK
+    rw [div_le_iff₀ hL0]
     linarith
+  -- the comparison `W_{N,n}(t) ≥ W_{J,n}(s) - K / log n`
+  have hcomp : rescaled Y J n s ω - K / L ≤ rescaled Y N n t ω := by
+    have hsumle : ∀ k, N ≤ k → k ≤ J → |∑ j ∈ Ioc N k, Y j ω| ≤ K := by
+      intro k hk hk'
+      refine (Finset.abs_sum_le_sum_abs _ _).trans (le_trans ?_ hω3)
+      refine Finset.sum_le_sum_of_subset_of_nonneg (fun j hj ↦ ?_) fun j _ _ ↦ abs_nonneg _
+      rw [Finset.mem_Ioc] at hj
+      rw [Finset.mem_Icc]
+      omega
+    have hkt := le_timeIndex (N := N) hn1 ht.1
+    have hks := le_timeIndex (N := J) hn1 hs01.1
+    rw [rescaled, rescaled, ← sub_div, walkSum_sub Y hkt, walkSum_sub Y hks]
+    refine div_le_div_of_nonneg_right ?_ hL0.le
+    rcases le_or_gt 0 (t - (Real.log J - Real.log N) / L) with hcase | hcase
+    · -- `N n^t = J n^s`
+      have h4 : s = t - (Real.log J - Real.log N) / L := max_eq_right hcase
+      have h5 : (J : ℝ) * (n : ℝ) ^ s = N * (n : ℝ) ^ t := by
+        rw [h4, Real.rpow_sub hn0, Real.rpow_def_of_pos hn0 ((Real.log J - Real.log N) / L),
+          ← hL, mul_div_cancel₀ _ hL0.ne', Real.exp_sub, Real.exp_log hJ0, Real.exp_log hN0]
+        field_simp
+      have h6 : timeIndex J n s = timeIndex N n t := by rw [timeIndex, timeIndex, h5]
+      rw [h6] at hks ⊢
+      have h7 : ∑ j ∈ Ioc N (timeIndex N n t), Y j ω =
+          ∑ j ∈ Ioc N J, Y j ω + ∑ j ∈ Ioc J (timeIndex N n t), Y j ω :=
+        (Finset.sum_Ioc_consecutive _ hNJ.le hks).symm
+      have h8 := (abs_le.1 (hsumle J hNJ.le le_rfl)).1
+      rw [h7]
+      linarith
+    · -- `s = 0`
+      have h4 : s = 0 := max_eq_left hcase.le
+      have h5 : timeIndex N n t ≤ J := by
+        refine Nat.cast_le.1 ((Nat.floor_le (by positivity)).trans ?_ : ((_ : ℕ) : ℝ) ≤ J)
+        rw [sub_neg, lt_div_iff₀ hL0] at hcase
+        rw [← Real.log_le_log_iff (by positivity) hJ0, Real.log_mul hN0.ne' (by positivity),
+          Real.log_rpow hn0]
+        linarith
+      have h6 := (abs_le.1 (hsumle _ hkt h5)).1
+      rw [h4, timeIndex_zero]
+      simpa using h6
+  -- `log (n^(ε / 4) U) / log n = log U / log n + ε / 4`
+  have hlog : Real.log (U ω / c) / L = Real.log (U ω) / L + ε / 4 := by
+    rw [Real.log_div hU0.ne' hc0.ne', hc, Real.log_rpow hn0, ← hL]
+    field_simp
+    ring
+  have h1 := hω2 s hs01
+  rw [← hD' ω s hs01] at h1
+  change γ s + Real.log (U ω / c) / L ≤ rescaled Y J n s ω at h1
+  linarith
 
 end BoundedPsi
 

@@ -225,6 +225,30 @@ theorem infinitePi_bernoulli {p : ℝ} [IsProbabilityMeasure (bernoulli p)] (F :
   rw [h1, Measure.infinitePi_pi _ fun _ _ ↦ measurableSet_singleton _]
   simp [bernoulli_true]
 
+/-- The i.i.d. percolation with parameter `p` on a subtree of `𝒯`. -/
+theorem hasIndependentOpenings_bernoulli {p : ℝ} [IsProbabilityMeasure (bernoulli p)] {S : Set V}
+    (hS : T.IsSubtree S) : HasIndependentOpenings (T.restrict S hS)
+      (Measure.infinitePi fun _ : V ↦ bernoulli p) fun x ↦ {e : S | x e = true} := by
+  classical
+  intro u _ hu
+  have huinj : Function.Injective fun n ↦ (u n : V) := fun i j h ↦ by
+    by_contra hne
+    exact hu i j hne (congrArg (T.restrict S hS).parent (Subtype.ext h))
+  have hmeas : ∀ e : V, MeasurableSet {x : V → Bool | x e = true} := fun e ↦ by
+    have hm : Measurable fun x : V → Bool ↦ x e := measurable_pi_apply e
+    exact hm (measurableSet_singleton true)
+  change ProbabilityTheory.iIndepSet (fun n ↦ {x : V → Bool | x (u n) = true}) _
+  rw [ProbabilityTheory.iIndepSet_iff_meas_biInter fun n ↦ hmeas (u n)]
+  intro s
+  have h1 : (⋂ i ∈ s, {x : V → Bool | x (u i) = true}) =
+      {x : V → Bool | ∀ e ∈ s.map ⟨_, huinj⟩, x e = true} := by
+    ext x
+    simp
+  have h2 : ∀ e : V, Measure.infinitePi (fun _ : V ↦ bernoulli p) {x | x e = true} = ENNReal.ofReal p :=
+    fun e ↦ by simpa using infinitePi_bernoulli (p := p) {e}
+  rw [h1, infinitePi_bernoulli, Finset.card_map]
+  exact (Finset.prod_eq_pow_card fun i _ ↦ h2 (u i)).symm
+
 /-- **Proposition 3.2(b).** Assume that the edges far from the root are open with probability at
 least `p - ε`, and that each edge is open with positive probability. If `p > 1 / br(𝒯)`, then for
 each finite `b` with `1 < b < p br(𝒯)` there is an event with positive probability on which the
@@ -328,27 +352,28 @@ theorem exists_event_subtree [Infinite V] {p : ℝ} (hp0 : 0 < p)
     have hbr : (T.restrict _ hS).br ≤ ENNReal.ofReal b := by
       by_contra hlt
       exact hω ⟨hfin, _, subset_rfl, hS, hfin, not_le.1 hlt⟩
-    have hbr' : (T.restrict _ hS).br < ENNReal.ofReal b' := hbr.trans_lt hb''.1
-    have hzero := RootedTree.minCut_expWeight_eq_zero hb'1 hbr'
-    have hzero' : T.minCut ((T.cluster (O ω)).indicator (T.expWeight b')) = 0 := by
-      rw [← RootedTree.minCut_restrict hS]
-      exact hzero
-    refine le_antisymm (le_trans ?_ hzero'.le) zero_le
-    refine (measure_infinite_cluster_le (Q := ν)
-      (O := fun x : V → Bool ↦ O ω ∩ {e | x e = true})).trans
-      (RootedTree.minCut_mono fun e _ ↦ ?_)
-    by_cases he : e ∈ T.cluster (O ω)
-    · rw [Set.indicator_of_mem he]
-      have h1 : conn T (fun x : V → Bool ↦ O ω ∩ {e | x e = true}) e =
-          {x | ∀ f ∈ T.path e, x f = true} := by
-        ext x
-        simp only [conn, Set.mem_ofPred_eq, RootedTree.mem_cluster, Set.mem_inter_iff]
-        exact ⟨fun h f hf ↦ (h f hf).2, fun h f hf ↦ ⟨he f hf, h f hf⟩⟩
-      rw [h1, infinitePi_bernoulli, T.card_path, RootedTree.expWeight, hp', ← inv_pow,
-        ENNReal.ofReal_pow (inv_nonneg.2 hb'0.le)]
-    · rw [Set.indicator_of_notMem he]
-      refine le_of_eq (measure_mono_null (fun x hx ↦ ?_) measure_empty)
-      exact he (hsub x hx)
+    -- part (a) for the i.i.d. percolation with parameter `p'` on the first cluster
+    have := Set.Infinite.to_subtype hfin
+    have hbr' : ENNReal.ofReal p' < (T.restrict _ hS).br⁻¹ := by
+      rw [hp', ENNReal.ofReal_inv_of_pos hb'0]
+      exact ENNReal.inv_lt_inv.2 (hbr.trans_lt hb''.1)
+    have hfinite := ae_finite_cluster (T := T.restrict _ hS) (Q := ν)
+      (O := fun x ↦ {e : T.cluster (O ω) | x e = true}) hp'0
+      (fun ε hε ↦ ⟨0, fun e _ _ ↦ by
+        rw [openProb, Measure.real]
+        change (ν {x : V → Bool | x e = true}).toReal ≤ p' + ε
+        rw [hνe, ENNReal.toReal_ofReal hp'0.le]
+        linarith⟩) (hasIndependentOpenings_bernoulli hS) hbr'
+    refine measure_mono_null (fun x hx ↦ ?_) (ae_iff.1 hfinite)
+    -- the cluster of the second percolation as a cluster in the first cluster
+    obtain ⟨ξ, hξ⟩ := RootedTree.infinite_cluster_iff.1 hx
+    have hξS : ∀ n, ξ n ∈ T.cluster (O ω) := fun n e he ↦ by
+      obtain ⟨k, hk, rfl⟩ := ξ.mem_path_iff.1 he
+      rw [Finset.mem_Icc] at hk
+      obtain ⟨m, rfl⟩ : ∃ m, k = m + 1 := ⟨k - 1, by omega⟩
+      exact (hξ m).1
+    exact (RootedTree.infinite_cluster_iff (O := {e : T.cluster (O ω) | x e = true})).2
+      ⟨ξ.toRestrict hS hξS, fun n ↦ (hξ n).2⟩
 
 /-- The probability that the cluster `𝒦_ρ` is infinite and has an infinite subtree `𝒯*` with
 `br(𝒯*) > b` is positive. -/

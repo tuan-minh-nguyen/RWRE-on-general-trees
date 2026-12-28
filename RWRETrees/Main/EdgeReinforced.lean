@@ -3,19 +3,20 @@ module
 public import RWRETrees.Appendix.Stirling
 public import RWRETrees.Main.Criterion
 public import RWRETrees.RandomEnv.Limits
-public import RWRETrees.Reinforced.EdgeReinforced
+public import RWRETrees.Reinforced.PolyaUrn
 
 /-! # The phase transition of the edge-reinforced random walk
 
 * `errwLog x d`: the logarithm of `E[A_e^x]` for an edge `e = {v, u}` with `v = u⁻¹` and `δ(v) = d`.
-* `tendsto_errwLog_div`: the expansion `log E[A_e^x] = x (2x - 1) δ(v) + o(δ(v))`.
+* `errwS₁`, `errwS₂`: the terms `S_1` and `S_2`, with `log E[A_e^x] = S_1 + S_2 + O(δ(v)^3)`.
+* `isBigO_errwLog`: the expansion `log E[A_e^x] = x (2x - 1) δ(v) + O(δ(v)^2)`.
 * `errwThreshold β`: the number `q_β`.
 * `IsERRW.recurrence_transience`: Theorem 1.5.
 -/
 
 @[expose] public section
 
-open MeasureTheory ProbabilityTheory Finset Filter
+open MeasureTheory ProbabilityTheory Finset Filter Asymptotics
 open scoped ENNReal Topology
 
 namespace RWRETrees
@@ -27,134 +28,207 @@ noncomputable def errwLog (x d : ℝ) : ℝ :=
   Real.log (Real.Gamma ((1 + d) / (2 * d) - x)) + Real.log (Real.Gamma (1 / (2 * d) + x)) -
     Real.log (Real.Gamma ((1 + d) / (2 * d))) - Real.log (Real.Gamma (1 / (2 * d)))
 
+/-- The term `S_1` in the expansion of `log E[A_e^x]`. -/
+noncomputable def errwS₁ (x d : ℝ) : ℝ :=
+  (1 / (2 * d) - x) * Real.log ((1 + d) / (2 * d) - x) +
+      ((1 - d) / (2 * d) + x) * Real.log (1 / (2 * d) + x) -
+    1 / (2 * d) * Real.log ((1 + d) / (2 * d)) - (1 - d) / (2 * d) * Real.log (1 / (2 * d))
+
+/-- The term `S_2` in the expansion of `log E[A_e^x]`. -/
+noncomputable def errwS₂ (x d : ℝ) : ℝ :=
+  1 / 6 * (d / (1 + (1 - 2 * x) * d) + d / (1 + 2 * x * d) - d / (1 + d) - d)
+
+/-- For small `d > 0` the numbers `|c| d` are small. -/
+theorem eventually_abs_mul_le (c : ℝ) {ε : ℝ} (hε : 0 < ε) : ∀ᶠ d : ℝ in 𝓝[>] 0, |c| * d ≤ ε := by
+  have h1 : Tendsto (fun d : ℝ ↦ |c| * d) (𝓝[>] 0) (𝓝 (|c| * 0)) :=
+    ((continuous_const.mul continuous_id).tendsto 0).mono_left nhdsWithin_le_nhds
+  rw [mul_zero] at h1
+  exact (h1.eventually (gt_mem_nhds hε)).mono fun d hd ↦ hd.le
+
+theorem half_le_one_add_mul {c d : ℝ} (hd : 0 < d) (h : |c| * d ≤ 1 / 2) : 1 / 2 ≤ 1 + c * d := by
+  have h1 : |c * d| ≤ 1 / 2 := by rwa [abs_mul, abs_of_pos hd]
+  linarith [(abs_le.1 h1).1]
+
 /-- The Taylor expansion `log (1 + y) = y - y^2 / 2 + O(y^3)` for `y = c d` and `d → 0`. -/
-theorem tendsto_log_one_add_mul (c : ℝ) :
-    Tendsto (fun d : ℝ ↦ (Real.log (1 + c * d) - (c * d - c ^ 2 * d ^ 2 / 2)) / d ^ 2) (𝓝[>] 0)
-      (𝓝 0) := by
-  have h1 : Tendsto (fun d : ℝ ↦ |c| ^ 3 * d / (1 - |c| * d)) (𝓝[>] 0) (𝓝 0) := by
-    have h2 : ContinuousAt (fun d : ℝ ↦ |c| ^ 3 * d / (1 - |c| * d)) 0 :=
-      ContinuousAt.div (by fun_prop) (by fun_prop) (by simp)
-    have h3 : Tendsto (fun d : ℝ ↦ |c| ^ 3 * d / (1 - |c| * d)) (𝓝[>] 0)
-        (𝓝 (|c| ^ 3 * 0 / (1 - |c| * 0))) := h2.tendsto.mono_left nhdsWithin_le_nhds
-    simpa using h3
-  have h4 : ∀ᶠ d : ℝ in 𝓝[>] 0, |c| * d < 1 := by
-    have h5 : Tendsto (fun d : ℝ ↦ |c| * d) (𝓝[>] 0) (𝓝 (|c| * 0)) :=
-      ((continuous_const.mul continuous_id).tendsto 0).mono_left nhdsWithin_le_nhds
-    rw [mul_zero] at h5
-    exact h5.eventually (gt_mem_nhds zero_lt_one)
-  refine squeeze_zero_norm' ?_ h1
-  filter_upwards [h4, self_mem_nhdsWithin] with d hd (hd0 : 0 < d)
+theorem isBigO_log_one_add_mul (c : ℝ) :
+    (fun d : ℝ ↦ Real.log (1 + c * d) - (c * d - c ^ 2 * d ^ 2 / 2)) =O[𝓝[>] 0] fun d ↦ d ^ 3 := by
+  refine IsBigO.of_bound (2 * |c| ^ 3) ?_
+  filter_upwards [eventually_abs_mul_le c one_half_pos, self_mem_nhdsWithin] with d hd (hd0 : 0 < d)
   have h6 : |-(c * d)| = |c| * d := by rw [abs_neg, abs_mul, abs_of_pos hd0]
-  have h7 := Real.abs_log_sub_add_sum_range_le (x := -(c * d)) (by rwa [h6]) 2
+  have h7 := Real.abs_log_sub_add_sum_range_le (x := -(c * d)) (by rw [h6]; linarith) 2
   rw [h6, sub_neg_eq_add] at h7
   simp only [Finset.sum_range_succ, Finset.sum_range_zero] at h7
-  have h8 : 0 < 1 - |c| * d := by linarith
-  rw [Real.norm_eq_abs, abs_div, abs_of_pos (by positivity : 0 < d ^ 2), div_le_iff₀ (by positivity)]
-  refine le_trans (le_of_eq ?_) (h7.trans (le_of_eq ?_))
+  have h8 : 1 / 2 ≤ 1 - |c| * d := by linarith
+  rw [Real.norm_eq_abs, Real.norm_eq_abs, abs_of_pos (by positivity : 0 < d ^ 3)]
+  refine le_trans (le_of_eq ?_) (h7.trans ?_)
   · congr 1
     push_cast
     ring
-  · field_simp
+  · rw [div_le_iff₀ (by linarith)]
+    have h9 : 0 ≤ |c| ^ 3 * d ^ 3 := by positivity
+    calc (|c| * d) ^ (2 + 1) = 2 * (|c| ^ 3 * d ^ 3) * (1 / 2) := by ring
+      _ ≤ 2 * (|c| ^ 3 * d ^ 3) * (1 - |c| * d) := mul_le_mul_of_nonneg_left h8 (by positivity)
+      _ = _ := by ring
+
+/-- The Taylor expansion `1 / (1 + y) = 1 - y + O(y^2)` for `y = c d` and `d → 0`. -/
+theorem isBigO_one_div_one_add_mul (c : ℝ) :
+    (fun d : ℝ ↦ 1 / (1 + c * d) - (1 - c * d)) =O[𝓝[>] 0] fun d ↦ d ^ 2 := by
+  refine IsBigO.of_bound (2 * c ^ 2) ?_
+  filter_upwards [eventually_abs_mul_le c one_half_pos, self_mem_nhdsWithin] with d hd (hd0 : 0 < d)
+  have h1 := half_le_one_add_mul hd0 hd
+  have h2 : 1 / (1 + c * d) - (1 - c * d) = c ^ 2 * d ^ 2 / (1 + c * d) := by
+    have : 1 + c * d ≠ 0 := by linarith
+    field_simp
     ring
+  rw [h2, Real.norm_of_nonneg (by positivity), Real.norm_of_nonneg (by positivity),
+    div_le_iff₀ (by linarith)]
+  have h3 : 0 ≤ c ^ 2 * d ^ 2 := by positivity
+  nlinarith
 
 /-- The error terms in Stirling's approximation are `O(d^3)`. -/
-theorem tendsto_stirlingError_div (c c' : ℝ) :
-    Tendsto (fun d : ℝ ↦ stirlingError ((1 + c * d) / (2 * d) + c') / d) (𝓝[>] 0) (𝓝 0) := by
-  set w : ℝ → ℝ := fun d ↦ (1 + c * d) / 2 + c' * d with hw
-  have hw0 : Tendsto w (𝓝[>] 0) (𝓝 (1 / 2)) := by
-    have h1 : Continuous w := by fun_prop
-    have h2 := (h1.tendsto 0).mono_left (nhdsWithin_le_nhds (s := Set.Ioi 0))
-    simpa [hw] using h2
-  have hz : ∀ d : ℝ, 0 < d → (1 + c * d) / (2 * d) + c' = w d / d := fun d hd ↦ by
-    simp only [hw]
-    field_simp
-  have hd0 : Tendsto (fun d : ℝ ↦ d) (𝓝[>] 0) (𝓝 0) := tendsto_id.mono_left nhdsWithin_le_nhds
-  have h1 : Tendsto (fun d ↦ 3 * d ^ 2 / w d ^ 3) (𝓝[>] 0) (𝓝 0) := by
-    have h2 : Tendsto (fun d ↦ 3 * d ^ 2 / w d ^ 3) (𝓝[>] 0) (𝓝 (3 * 0 ^ 2 / (1 / 2) ^ 3)) :=
-      ((hd0.pow 2).const_mul 3).div (hw0.pow 3) (by norm_num)
-    rwa [show (3 * 0 ^ 2 / (1 / 2) ^ 3 : ℝ) = 0 by norm_num] at h2
-  have h3 : ∀ᶠ d in 𝓝[>] 0, 1 / 4 < w d := hw0.eventually (lt_mem_nhds (by norm_num))
-  have h4 : ∀ᶠ d : ℝ in 𝓝[>] 0, d < 1 / 8 := hd0.eventually (gt_mem_nhds (by norm_num))
-  refine squeeze_zero_norm' ?_ h1
-  filter_upwards [h3, h4, self_mem_nhdsWithin] with d hd1 hd2 (hd3 : 0 < d)
-  have hw1 : 0 < w d := by linarith
-  have h5 : 2 ≤ w d / d := by
-    rw [le_div_iff₀ hd3]
+theorem isBigO_stirlingError (c : ℝ) :
+    (fun d : ℝ ↦ stirlingError ((1 + c * d) / (2 * d))) =O[𝓝[>] 0] fun d ↦ d ^ 3 := by
+  refine IsBigO.of_bound 192 ?_
+  filter_upwards [eventually_abs_mul_le c one_half_pos, eventually_abs_mul_le 1 (by norm_num : (0 : ℝ) < 1 / 8),
+    self_mem_nhdsWithin] with d hd hd1 (hd0 : 0 < d)
+  rw [abs_one, one_mul] at hd1
+  have h1 := half_le_one_add_mul hd0 hd
+  have h2 : 1 / (4 * d) ≤ (1 + c * d) / (2 * d) := by
+    rw [div_le_div_iff₀ (by positivity) (by positivity)]
+    nlinarith
+  have h3 : 2 ≤ 1 / (4 * d) := by
+    rw [le_div_iff₀ (by positivity)]
     linarith
-  rw [Real.norm_eq_abs, abs_div, abs_of_pos hd3, hz d hd3, div_le_iff₀ hd3]
-  refine (abs_stirlingError_le h5).trans (le_of_eq ?_)
-  field_simp
+  rw [Real.norm_eq_abs, Real.norm_of_nonneg (by positivity)]
+  refine (abs_stirlingError_le (h3.trans h2)).trans ?_
+  calc 3 / ((1 + c * d) / (2 * d)) ^ 3 ≤ 3 / (1 / (4 * d)) ^ 3 := by gcongr
+    _ = 192 * d ^ 3 := by
+      field_simp
+      norm_num
 
-/-- **The expansion of the moments**: `log E[A_e^x] = x (2x - 1) δ(v) + o(δ(v))` as `δ(v) → 0`. -/
+/-- `log E[A_e^x] = S_1 + S_2 + O(δ(v)^3)`, by Stirling's approximation. -/
+theorem isBigO_errwLog_sub (x : ℝ) :
+    (fun d ↦ errwLog x d - (errwS₁ x d + errwS₂ x d)) =O[𝓝[>] 0] fun d ↦ d ^ 3 := by
+  have h1 := (((isBigO_stirlingError (1 - 2 * x)).add (isBigO_stirlingError (2 * x))).sub
+    (isBigO_stirlingError 1)).sub (isBigO_stirlingError 0)
+  refine h1.congr' ?_ EventuallyEq.rfl
+  filter_upwards [eventually_abs_mul_le (1 - 2 * x) one_half_pos, eventually_abs_mul_le (2 * x) one_half_pos,
+    self_mem_nhdsWithin] with d hd1 hd2 (hd : 0 < d)
+  have h2 := half_le_one_add_mul hd hd1
+  have h3 := half_le_one_add_mul hd hd2
+  have h2' : 1 + (1 - 2 * x) * d ≠ 0 := by linarith
+  have h3' : 1 + 2 * x * d ≠ 0 := by linarith
+  -- the arguments of the Gamma function
+  have e1 : (1 + (1 - 2 * x) * d) / (2 * d) = (1 + d) / (2 * d) - x := by
+    field_simp
+    ring
+  have e2 : (1 + 2 * x * d) / (2 * d) = 1 / (2 * d) + x := by field_simp
+  have e3 : (1 + 1 * d) / (2 * d) = (1 + d) / (2 * d) := by rw [one_mul]
+  have e4 : (1 + 0 * d) / (2 * d) = 1 / (2 * d) := by rw [zero_mul, add_zero]
+  -- the coefficients of the logarithms
+  have f1 : (1 + d) / (2 * d) - x - 1 / 2 = 1 / (2 * d) - x := by
+    field_simp
+    ring
+  have f2 : 1 / (2 * d) + x - 1 / 2 = (1 - d) / (2 * d) + x := by
+    field_simp
+    ring
+  have f3 : (1 + d) / (2 * d) - 1 / 2 = 1 / (2 * d) := by
+    field_simp
+    ring
+  have f4 : 1 / (2 * d) - 1 / 2 = (1 - d) / (2 * d) := by field_simp
+  -- the terms of `S_2`
+  have g1 : 1 / (12 * ((1 + d) / (2 * d) - x)) = 1 / 6 * (d / (1 + (1 - 2 * x) * d)) := by
+    rw [← e1]
+    field_simp
+    norm_num
+  have g2 : 1 / (12 * (1 / (2 * d) + x)) = 1 / 6 * (d / (1 + 2 * x * d)) := by
+    rw [← e2]
+    field_simp
+    norm_num
+  have g3 : 1 / (12 * ((1 + d) / (2 * d))) = 1 / 6 * (d / (1 + d)) := by
+    field_simp
+    norm_num
+  have g4 : 1 / (12 * (1 / (2 * d))) = 1 / 6 * d := by
+    field_simp
+    norm_num
+  rw [e1, e2, e3, e4]
+  simp only [stirlingError, errwLog, errwS₁, errwS₂]
+  rw [f1, f2, f3, f4, g1, g2, g3, g4]
+  ring
+
+/-- The terms in `S_1` as single fractions. -/
+theorem errwS₁_eq {x d : ℝ} (hd : 0 < d) (h1 : 0 < 1 + (1 - 2 * x) * d) (h2 : 0 < 1 + 2 * x * d) :
+    errwS₁ x d = (1 - 2 * x * d) / (2 * d) * Real.log (1 + (1 - 2 * x) * d) +
+      (1 + (2 * x - 1) * d) / (2 * d) * Real.log (1 + 2 * x * d) - 1 / (2 * d) * Real.log (1 + d) := by
+  have e1 : (1 + d) / (2 * d) - x = (1 + (1 - 2 * x) * d) / (2 * d) := by
+    field_simp
+    ring
+  have e2 : 1 / (2 * d) + x = (1 + 2 * x * d) / (2 * d) := by field_simp
+  have h3 : 2 * d ≠ 0 := by positivity
+  have h4 : 1 + d ≠ 0 := by positivity
+  rw [errwS₁, e1, e2, Real.log_div h1.ne' h3, Real.log_div h2.ne' h3, Real.log_div h4 h3,
+    Real.log_div one_ne_zero h3, Real.log_one]
+  field_simp
+  ring
+
+/-- `S_1 = x (2x - 1) δ(v) + O(δ(v)^2)`. -/
+theorem isBigO_errwS₁_sub (x : ℝ) :
+    (fun d ↦ errwS₁ x d - x * (2 * x - 1) * d) =O[𝓝[>] 0] fun d ↦ d ^ 2 := by
+  have hbdd : ∀ c : ℝ, (fun d : ℝ ↦ 1 + c * d) =O[𝓝[>] 0] fun _ ↦ (1 : ℝ) := fun c ↦ by
+    have h1 : Tendsto (fun d : ℝ ↦ 1 + c * d) (𝓝[>] 0) (𝓝 (1 + c * 0)) :=
+      (Continuous.tendsto (by fun_prop) 0).mono_left nhdsWithin_le_nhds
+    exact h1.isBigO_one ℝ
+  -- the error terms of the three logarithms
+  have h1 := (((hbdd (-(2 * x))).mul (isBigO_log_one_add_mul (1 - 2 * x))).add
+    ((hbdd (2 * x - 1)).mul (isBigO_log_one_add_mul (2 * x)))).sub
+      ((hbdd 0).mul (isBigO_log_one_add_mul 1))
+  have h2 : (fun d : ℝ ↦ 1 / 2 * d⁻¹) =O[𝓝[>] 0] fun d ↦ d⁻¹ := isBigO_const_mul_self _ _ _
+  have h3 : (fun d : ℝ ↦ x * (1 - 2 * x) / 2 * d ^ 2) =O[𝓝[>] 0] fun d ↦ d ^ 2 :=
+    isBigO_const_mul_self _ _ _
+  have h4 := (h2.mul h1).congr' (g₂ := fun d ↦ d ^ 2) EventuallyEq.rfl (by
+    filter_upwards [self_mem_nhdsWithin] with d (hd : 0 < d)
+    field_simp)
+  refine (h3.add h4).congr' ?_ EventuallyEq.rfl
+  filter_upwards [eventually_abs_mul_le (1 - 2 * x) one_half_pos, eventually_abs_mul_le (2 * x) one_half_pos,
+    self_mem_nhdsWithin] with d hd1 hd2 (hd : 0 < d)
+  have h5 := half_le_one_add_mul hd hd1
+  have h6 := half_le_one_add_mul hd hd2
+  rw [errwS₁_eq hd (by linarith) (by linarith), one_mul]
+  field_simp
+  ring
+
+/-- `S_2 = O(δ(v)^3)`. -/
+theorem isBigO_errwS₂ (x : ℝ) : errwS₂ x =O[𝓝[>] 0] fun d ↦ d ^ 3 := by
+  have h1 := ((isBigO_one_div_one_add_mul (1 - 2 * x)).add (isBigO_one_div_one_add_mul (2 * x))).sub
+    (isBigO_one_div_one_add_mul 1)
+  have h2 : (fun d : ℝ ↦ 1 / 6 * d) =O[𝓝[>] 0] fun d ↦ d := isBigO_const_mul_self _ _ _
+  refine (h2.mul h1).congr (fun d ↦ ?_) fun d ↦ by ring
+  rw [errwS₂]
+  ring
+
+/-- **The expansion of the moments**: `log E[A_e^x] = x (2x - 1) δ(v) + O(δ(v)^2)` as `δ(v) → 0`. -/
+theorem isBigO_errwLog (x : ℝ) :
+    (fun d ↦ errwLog x d - x * (2 * x - 1) * d) =O[𝓝[>] 0] fun d ↦ d ^ 2 := by
+  have h1 : (fun d : ℝ ↦ d ^ 3) =O[𝓝[>] 0] fun d ↦ d ^ 2 := by
+    refine IsBigO.of_bound 1 ?_
+    filter_upwards [eventually_abs_mul_le 1 one_pos, self_mem_nhdsWithin] with d hd (hd0 : 0 < d)
+    rw [abs_one, one_mul] at hd
+    rw [Real.norm_of_nonneg (by positivity), Real.norm_of_nonneg (by positivity), one_mul]
+    exact pow_le_pow_of_le_one hd0.le hd (by norm_num)
+  have h2 := (((isBigO_errwLog_sub x).trans h1).add (isBigO_errwS₁_sub x)).add ((isBigO_errwS₂ x).trans h1)
+  exact h2.congr_left fun d ↦ by ring
+
 theorem tendsto_errwLog_div (x : ℝ) :
     Tendsto (fun d ↦ errwLog x d / d) (𝓝[>] 0) (𝓝 (x * (2 * x - 1))) := by
-  have hd0 : Tendsto (fun d : ℝ ↦ d) (𝓝[>] 0) (𝓝 0) := tendsto_id.mono_left nhdsWithin_le_nhds
-  have hlin : ∀ c : ℝ, Tendsto (fun d : ℝ ↦ 1 + c * d) (𝓝[>] 0) (𝓝 1) := fun c ↦ by
-    have h1 := (hd0.const_mul c).const_add 1
-    simpa using h1
-  -- the terms of `S_1 / d`
-  set r : ℝ → ℝ → ℝ := fun c d ↦ (Real.log (1 + c * d) - (c * d - c ^ 2 * d ^ 2 / 2)) / d ^ 2 with hr
-  have hS1 : Tendsto (fun d : ℝ ↦ x * (2 * x - 1) + x * (1 - 2 * x) / 2 * d +
-      ((1 + -(2 * x) * d) * r (1 - 2 * x) d + (1 + (2 * x - 1) * d) * r (2 * x) d - r 1 d) / 2)
-      (𝓝[>] 0) (𝓝 (x * (2 * x - 1))) := by
-    have h1 : Tendsto (fun d : ℝ ↦ x * (2 * x - 1) + x * (1 - 2 * x) / 2 * d +
-        ((1 + -(2 * x) * d) * r (1 - 2 * x) d + (1 + (2 * x - 1) * d) * r (2 * x) d - r 1 d) / 2)
-        (𝓝[>] 0) (𝓝 (x * (2 * x - 1) + x * (1 - 2 * x) / 2 * 0 + (1 * 0 + 1 * 0 - 0) / 2)) :=
-      ((hd0.const_mul (x * (1 - 2 * x) / 2)).const_add (x * (2 * x - 1))).add
-        (((((hlin (-(2 * x))).mul (tendsto_log_one_add_mul (1 - 2 * x))).add
-          ((hlin (2 * x - 1)).mul (tendsto_log_one_add_mul (2 * x)))).sub
-            (tendsto_log_one_add_mul 1)).div_const 2)
-    rwa [show x * (2 * x - 1) + x * (1 - 2 * x) / 2 * 0 + (1 * 0 + 1 * 0 - 0) / 2 =
-      x * (2 * x - 1) by ring] at h1
-  -- the terms of `S_2 / d`
-  have hS2 : Tendsto (fun d : ℝ ↦ (1 / (1 + (1 - 2 * x) * d) + 1 / (1 + 2 * x * d) -
-      1 / (1 + 1 * d) - 1) / 6) (𝓝[>] 0) (𝓝 0) := by
-    have h1 : ∀ c : ℝ, Tendsto (fun d : ℝ ↦ 1 / (1 + c * d)) (𝓝[>] 0) (𝓝 1) := fun c ↦ by
-      have h2 : Tendsto (fun d : ℝ ↦ 1 / (1 + c * d)) (𝓝[>] 0) (𝓝 (1 / 1)) :=
-        tendsto_const_nhds.div (hlin c) one_ne_zero
-      rwa [div_one] at h2
-    have h3 : Tendsto (fun d : ℝ ↦ (1 / (1 + (1 - 2 * x) * d) + 1 / (1 + 2 * x * d) -
-        1 / (1 + 1 * d) - 1) / 6) (𝓝[>] 0) (𝓝 ((1 + 1 - 1 - 1) / 6)) :=
-      ((((h1 (1 - 2 * x)).add (h1 (2 * x))).sub (h1 1)).sub_const 1).div_const 6
-    rwa [show ((1 + 1 - 1 - 1) / 6 : ℝ) = 0 by norm_num] at h3
-  -- the error terms in Stirling's approximation
-  have hE := ((((tendsto_stirlingError_div 1 (-x)).add (tendsto_stirlingError_div 0 x)).sub
-    (tendsto_stirlingError_div 1 0)).sub (tendsto_stirlingError_div 0 0))
-  have h1 := (hS1.add hS2).add hE
-  rw [show x * (2 * x - 1) + 0 + (0 + 0 - 0 - 0) = x * (2 * x - 1) by ring] at h1
-  refine h1.congr' ?_
-  have hpos : ∀ c : ℝ, ∀ᶠ d : ℝ in 𝓝[>] 0, 0 < 1 + c * d := fun c ↦
-    (hlin c).eventually (lt_mem_nhds zero_lt_one)
-  filter_upwards [hpos (1 - 2 * x), hpos (2 * x), hpos 1, self_mem_nhdsWithin] with d h2 h3 h4
-    (hd : 0 < d)
-  -- the logarithms of the arguments of the Gamma function
-  have hz1 : (1 + d) / (2 * d) - x = (1 + (1 - 2 * x) * d) / (2 * d) := by
-    field_simp
-    ring
-  have hz2 : 1 / (2 * d) + x = (1 + 2 * x * d) / (2 * d) := by
-    field_simp
-  have hz3 : (1 + d) / (2 * d) = (1 + 1 * d) / (2 * d) := by rw [one_mul]
-  have hz4 : 1 / (2 * d) = (1 + 0 * d) / (2 * d) := by rw [zero_mul, add_zero]
-  have hlog : ∀ c : ℝ, 0 < 1 + c * d → Real.log ((1 + c * d) / (2 * d)) =
-      r c d * d ^ 2 + (c * d - c ^ 2 * d ^ 2 / 2) - Real.log (2 * d) := fun c hc ↦ by
-    rw [Real.log_div hc.ne' (by positivity), hr]
-    field_simp
-    ring
-  have hG : ∀ z : ℝ, Real.log (Real.Gamma z) = stirlingError z + ((z - 1 / 2) * Real.log z - z +
-      Real.log (2 * Real.pi) / 2 + 1 / (12 * z)) := fun z ↦ by
-    rw [stirlingError]
-    ring
-  have hr0 : r 0 d = 0 := by simp [hr]
-  have he1 : (1 + 1 * d) / (2 * d) + -x = (1 + (1 - 2 * x) * d) / (2 * d) := by
-    rw [← hz1, one_mul]
-    ring
-  have he2 : (1 + 0 * d) / (2 * d) + x = (1 + 2 * x * d) / (2 * d) := by
-    rw [← hz2, zero_mul, add_zero]
-  rw [errwLog, hz1, hz2, hz3, hz4, hG, hG, hG ((1 + 1 * d) / (2 * d)), hG ((1 + 0 * d) / (2 * d)),
-    hlog _ h2, hlog _ h3, hlog _ h4, hlog 0 (by linarith), hr0, he1, he2, add_zero, add_zero]
-  have h2' := h2.ne'
-  have h3' := h3.ne'
-  have h4' := h4.ne'
+  have h1 : (fun d : ℝ ↦ d⁻¹) =O[𝓝[>] 0] fun d ↦ d⁻¹ := isBigO_refl _ _
+  have h2 : Tendsto (fun d : ℝ ↦ d) (𝓝[>] 0) (𝓝 0) := tendsto_id.mono_left nhdsWithin_le_nhds
+  have h3 := ((isBigO_errwLog x).mul h1).trans_tendsto (h2.congr' (by
+    filter_upwards [self_mem_nhdsWithin] with d (hd : 0 < d)
+    field_simp))
+  have h4 := h3.const_add (x * (2 * x - 1))
+  rw [add_zero] at h4
+  refine h4.congr' ?_
+  filter_upwards [self_mem_nhdsWithin] with d (hd : 0 < d)
   field_simp
   ring
 

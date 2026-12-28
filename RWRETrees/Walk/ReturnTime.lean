@@ -86,6 +86,13 @@ theorem measurableSet_lt_returnTime (a : V) (n : ℕ) :
   rw [this]
   exact Finset.measurableSet_biInter _ fun i _ ↦ (Env.measurableSet_setOf_eq i a).compl
 
+theorem measurable_returnTime (a : V) : Measurable fun x : ℕ → V ↦ (returnTime a x : ℝ≥0∞) := by
+  have h1 : (fun x : ℕ → V ↦ (returnTime a x : ℝ≥0∞)) = fun x ↦
+      ∑' n : ℕ, {x : ℕ → V | (n : ℕ∞) < returnTime a x}.indicator (fun _ ↦ (1 : ℝ≥0∞)) x :=
+    funext fun x ↦ toENNReal_eq_tsum _
+  rw [h1]
+  exact Measurable.tsum fun n ↦ measurable_const.indicator (measurableSet_lt_returnTime a n)
+
 /-- The expectation of `τ_a⁺` as the sum of its tails. -/
 theorem lintegral_returnTime (μ : Measure (ℕ → V)) (a : V) :
     ∫⁻ x, (returnTime a x : ℝ≥0∞) ∂μ = ∑' n : ℕ, μ {x | (n : ℕ∞) < returnTime a x} := by

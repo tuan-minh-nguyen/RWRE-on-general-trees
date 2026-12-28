@@ -6,7 +6,9 @@ public import RWRETrees.Reinforced.VertexReinforced
 
 * `visitSet X S v t`: the event `{T_v ≤ t}` that the process visits `v` up to time `t` and before the
   explosion time.
-* `IsVRJP.measure_visitSet_le`: the inequality `P(T_v ≤ t) ≤ ℓ_v ∫_0^t P(T_{v⁻¹} ≤ s) ds`.
+* `beforeVisitSet T X S v s`: the event `{s < T_v ∧ ζ, Z_s = v⁻¹}`, where `ζ` is the explosion time.
+* `IsVRJP.measure_visitSet_eq`, `IsVRJP.measure_visitSet_le`:
+  `P(T_v ≤ t) = ℓ_v ∫_0^t P(s < T_v ∧ ζ, Z_s = v⁻¹) ds ≤ ℓ_v ∫_0^t P(T_{v⁻¹} ≤ s) ds`.
 * `IsVRJP.measure_visitSet_le_prod`: the bound `P(T_v ≤ t) ≤ (t^n / n!) ∏_{σ ≤ v} ℓ_σ` for `|v| = n`.
 * `IsVRJP.nonexplosive`: Lemma 7.1.
 -/
@@ -111,13 +113,13 @@ theorem jumpTime_histMap (X : ℕ → Ω → V) (S : ℕ → Ω → ℝ) (n : �
     jumpTime (histMap (fun _ ↦ ()) X S n y).2.2 n = jumpTime (fun k ↦ S k y) n :=
   Finset.sum_congr rfl fun _ hk ↦ if_pos (Finset.mem_range.1 hk)
 
-/-- The probability that the process visits `v` for the first time at the `(n + 1)`-th jump and up to
-time `t`. -/
-theorem IsVRJP.measure_first_visit_le [IsProbabilityMeasure μ] (h : IsVRJP T ℓ μ Z X S)
-    (hℓ : ∀ v, 0 < ℓ v) (hT : ∀ v, (T.nbrs v).Nonempty) (v : V) (t : ℝ) (n : ℕ) :
-    μ {y | X (n + 1) y = v ∧ (∀ k ≤ n, X k y ≠ v) ∧ jumpTime (fun k ↦ S k y) (n + 1) ≤ t} ≤
-      ENNReal.ofReal (ℓ v) * ∫⁻ y, {y | X n y = T.parent v}.indicator (fun y ↦ ENNReal.ofReal
-        (min (S n y) (t - jumpTime (fun k ↦ S k y) n))) y ∂μ := by
+/-- The probability that the process visits `v ≠ ρ` for the first time at the `(n + 1)`-th jump and up to
+time `t`. Before this jump the process is at `v⁻¹`, and the rate of the jump to `v` is `ℓ_v`. -/
+theorem IsVRJP.measure_first_visit [IsProbabilityMeasure μ] (h : IsVRJP T ℓ μ Z X S)
+    (hℓ : ∀ v, 0 < ℓ v) (hT : ∀ v, (T.nbrs v).Nonempty) {v : V} (hv : v ≠ T.root) (t : ℝ) (n : ℕ) :
+    μ {y | X (n + 1) y = v ∧ (∀ k ≤ n, X k y ≠ v) ∧ jumpTime (fun k ↦ S k y) (n + 1) ≤ t} =
+      ENNReal.ofReal (ℓ v) * ∫⁻ y, {y | X n y = T.parent v ∧ ∀ k ≤ n, X k y ≠ v}.indicator
+        (fun y ↦ ENNReal.ofReal (min (S n y) (t - jumpTime (fun k ↦ S k y) n))) y ∂μ := by
   classical
   have hJ := h.isJumpProcess
   have hq := isRate_vrjpWeight (V := V) ℓ
@@ -164,70 +166,80 @@ theorem IsVRJP.measure_first_visit_le [IsProbabilityMeasure μ] (h : IsVRJP T �
     simp only [Set.mem_ofPred_eq, Set.mem_inter_iff, hmem, jumpTime_succ]
     tauto
   -- the holding time given the history
+  set A : Set (Unit × (ℕ → V) × (ℕ → ℝ)) := {h | h.2.1 n = T.parent v ∧ ∀ k ≤ n, h.2.1 k ≠ v} with hAdef
+  have hA : MeasurableSet A := by
+    have h1 : A = (fun h ↦ h.2.1 n) ⁻¹' {T.parent v} ∩
+        ⋂ k ∈ Finset.Iic n, (fun h : Unit × (ℕ → V) × (ℕ → ℝ) ↦ h.2.1 k) ⁻¹' {v}ᶜ := by
+      ext p
+      simp [hAdef]
+    rw [h1]
+    exact ((hcoord n) (measurableSet_singleton _)).inter
+      (Finset.measurableSet_biInter _ fun k _ ↦ (hcoord k) (measurableSet_singleton v).compl)
   have hstep' := hJ.lintegral_step_time hq hT hpos n (Φ := fun h s ↦
-    {h : Unit × (ℕ → V) × (ℕ → ℝ) | h.2.1 n = T.parent v}.indicator
-      (fun h ↦ ENNReal.ofReal (min s (t - jumpTime h.2.2 n))) h) (by
+    A.indicator (fun h ↦ ENNReal.ofReal (min s (t - jumpTime h.2.2 n))) h) (by
         have h1 : (Function.uncurry fun (h : Unit × (ℕ → V) × (ℕ → ℝ)) (s : ℝ) ↦
-            {h : Unit × (ℕ → V) × (ℕ → ℝ) | h.2.1 n = T.parent v}.indicator
-              (fun h ↦ ENNReal.ofReal (min s (t - jumpTime h.2.2 n))) h) =
-            (Prod.fst ⁻¹' {h : Unit × (ℕ → V) × (ℕ → ℝ) | h.2.1 n = T.parent v}).indicator
-              fun p : (Unit × (ℕ → V) × (ℕ → ℝ)) × ℝ ↦
-                ENNReal.ofReal (min p.2 (t - jumpTime p.1.2.2 n)) := by
+            A.indicator (fun h ↦ ENNReal.ofReal (min s (t - jumpTime h.2.2 n))) h) =
+            (Prod.fst ⁻¹' A).indicator fun p : (Unit × (ℕ → V) × (ℕ → ℝ)) × ℝ ↦
+              ENNReal.ofReal (min p.2 (t - jumpTime p.1.2.2 n)) := by
           funext p
           rfl
         rw [h1]
-        refine Measurable.indicator (measurable_snd.min
-          (measurable_const.sub (htime.comp measurable_fst))).ennreal_ofReal ?_
-        exact measurable_fst ((hcoord n) (measurableSet_singleton _)))
-  have hmem' : ∀ y, histMap (fun _ ↦ ()) X S n y ∈
-      {h : Unit × (ℕ → V) × (ℕ → ℝ) | h.2.1 n = T.parent v} ↔ X n y = T.parent v := fun y ↦ by
-    simp only [histMap, Set.mem_ofPred_eq, min_self]
-  have hRHS : ∫⁻ y, {y | X n y = T.parent v}.indicator (fun y ↦ ENNReal.ofReal
+        exact Measurable.indicator (measurable_snd.min
+          (measurable_const.sub (htime.comp measurable_fst))).ennreal_ofReal (measurable_fst hA))
+  have hmem' : ∀ y, histMap (fun _ ↦ ()) X S n y ∈ A ↔ X n y = T.parent v ∧ ∀ k ≤ n, X k y ≠ v :=
+    fun y ↦ by
+      change X (min n n) y = T.parent v ∧ (∀ k ≤ n, X (min k n) y ≠ v) ↔ _
+      rw [min_self]
+      refine and_congr Iff.rfl (forall₂_congr fun k hk ↦ ?_)
+      rw [min_eq_left hk]
+  have hRHS : ∫⁻ y, {y | X n y = T.parent v ∧ ∀ k ≤ n, X k y ≠ v}.indicator (fun y ↦ ENNReal.ofReal
       (min (S n y) (t - jumpTime (fun k ↦ S k y) n))) y ∂μ =
-        ∫⁻ y, {h : Unit × (ℕ → V) × (ℕ → ℝ) | h.2.1 n = T.parent v}.indicator
-          (fun h ↦ ENNReal.ofReal (min (S n y) (t - jumpTime h.2.2 n)))
-            (histMap (fun _ ↦ ()) X S n y) ∂μ := by
+        ∫⁻ y, A.indicator (fun h ↦ ENNReal.ofReal (min (S n y) (t - jumpTime h.2.2 n)))
+          (histMap (fun _ ↦ ()) X S n y) ∂μ := by
     refine lintegral_congr fun y ↦ ?_
-    by_cases hy : X n y = T.parent v
+    by_cases hy : X n y = T.parent v ∧ ∀ k ≤ n, X k y ≠ v
     · rw [Set.indicator_of_mem ((hmem' y).2 hy), jumpTime_histMap,
-        Set.indicator_of_mem (s := {y | X n y = T.parent v}) hy]
+        Set.indicator_of_mem (s := {y | X n y = T.parent v ∧ ∀ k ≤ n, X k y ≠ v}) hy]
     · rw [Set.indicator_of_notMem fun h' ↦ hy ((hmem' y).1 h'),
-        Set.indicator_of_notMem (s := {y | X n y = T.parent v}) hy]
+        Set.indicator_of_notMem (s := {y | X n y = T.parent v ∧ ∀ k ≤ n, X k y ≠ v}) hy]
   rw [hLHS, hstep, hRHS, hstep', ← lintegral_const_mul' _ _ ENNReal.ofReal_ne_top]
   -- compare the integrands
-  refine lintegral_mono_ae ?_
+  refine lintegral_congr_ae ?_
   filter_upwards [hpos, h.start, hJ.ae_mem_nbrs hq hT hpos] with y hy hy0 hnn
   set R := ∑ w ∈ T.nbrs (X n y), vrjpWeight ℓ (fun k ↦ X k y) (fun k ↦ S k y) n w with hR
   have hRpos : 0 < R := Finset.sum_pos (fun w _ ↦ hy n w) (hT _)
-  by_cases hyp : X n y = T.parent v
-  · have h1 : ∀ s, {h : Unit × (ℕ → V) × (ℕ → ℝ) | h.2.1 n = T.parent v}.indicator
-        (fun h ↦ ENNReal.ofReal (min s (t - jumpTime h.2.2 n))) (histMap (fun _ ↦ ()) X S n y) =
+  by_cases hyp : X n y = T.parent v ∧ ∀ k ≤ n, X k y ≠ v
+  · have h1 : ∀ s, A.indicator (fun h ↦ ENNReal.ofReal (min s (t - jumpTime h.2.2 n)))
+        (histMap (fun _ ↦ ()) X S n y) =
           ENNReal.ofReal (min s (t - jumpTime (fun k ↦ S k y) n)) := fun s ↦ by
       rw [Set.indicator_of_mem ((hmem' y).2 hyp), jumpTime_histMap]
     simp only [h1]
     rw [lintegral_exp_mul_min hRpos, ← lintegral_const_mul' _ _ ENNReal.ofReal_ne_top,
       ← lintegral_indicator measurableSet_Ioc]
-    refine lintegral_mono fun s ↦ ?_
-    by_cases hs : (histMap (fun _ ↦ ()) X S n y, s) ∈ B
-    · obtain ⟨h2, h3⟩ := (hmem y s).1 hs
-      rw [Set.indicator_of_mem hs, Pi.one_apply, mul_one, jumpDensity]
-      by_cases hs0 : s ∈ Set.Ioi 0
+    have hvn : v ∈ T.nbrs (X n y) := by
+      rw [hyp.1]
+      exact T.mem_nbrs_of_mem_children (T.mem_children_parent hv)
+    refine lintegral_congr fun s ↦ ?_
+    rw [jumpDensity, if_pos hvn, vrjpWeight_of_notMem _ _ fun k hk ↦ hyp.2 k hk.le]
+    by_cases hs0 : s ∈ Set.Ioi 0
+    · by_cases hs : jumpTime (fun k ↦ S k y) n + s ≤ t
       · have h4 : s ∈ Set.Ioc 0 (t - jumpTime (fun k ↦ S k y) n) := ⟨hs0, by linarith⟩
-        rw [Set.indicator_of_mem hs0, Set.indicator_of_mem h4, ← ENNReal.ofReal_mul (hℓ v).le]
-        refine ENNReal.ofReal_le_ofReal (mul_le_mul_of_nonneg_right ?_ (Real.exp_pos _).le)
-        split_ifs
-        · exact (vrjpWeight_of_notMem _ _ fun k hk ↦ h2 k hk.le).le
-        · exact (hℓ v).le
-      · rw [Set.indicator_of_notMem hs0]
-        exact zero_le
-    · rw [Set.indicator_of_notMem hs, mul_zero]
-      exact zero_le
+        rw [Set.indicator_of_mem ((hmem y s).2 ⟨hyp.2, hs⟩), Pi.one_apply, mul_one,
+          Set.indicator_of_mem hs0, Set.indicator_of_mem h4, ← ENNReal.ofReal_mul (hℓ v).le]
+      · have h4 : s ∉ Set.Ioc 0 (t - jumpTime (fun k ↦ S k y) n) := fun h' ↦ hs (by linarith [h'.2])
+        rw [Set.indicator_of_notMem fun h' ↦ hs ((hmem y s).1 h').2, mul_zero,
+          Set.indicator_of_notMem h4]
+    · rw [Set.indicator_of_notMem hs0, zero_mul, Set.indicator_of_notMem fun h' ↦ hs0 h'.1]
   · -- the first visit to `v` is impossible
-    refine le_trans (le_of_eq ?_) zero_le
+    have h1 : ∀ s, A.indicator (fun h ↦ ENNReal.ofReal (min s (t - jumpTime h.2.2 n)))
+        (histMap (fun _ ↦ ()) X S n y) = 0 := fun s ↦
+      Set.indicator_of_notMem (fun h' ↦ hyp ((hmem' y).1 h')) _
+    simp only [h1, mul_zero, lintegral_zero]
     refine lintegral_eq_zero_of_ae_eq_zero (Eventually.of_forall fun s ↦ ?_)
     by_cases hs : (histMap (fun _ ↦ ()) X S n y, s) ∈ B
     · have h2 : v ∉ T.nbrs (X n y) := fun h3 ↦ hyp
-        (eq_parent_of_first_visit (x := fun k ↦ X k y) hy0 (fun k _ ↦ hnn k) h3 ((hmem y s).1 hs).1)
+        ⟨eq_parent_of_first_visit (x := fun k ↦ X k y) hy0 (fun k _ ↦ hnn k) h3 ((hmem y s).1 hs).1,
+          ((hmem y s).1 hs).1⟩
       have h3 : jumpDensity T (X n y) (vrjpWeight ℓ (fun k ↦ X k y) (fun k ↦ S k y) n) v s = 0 := by
         rw [jumpDensity, Set.indicator_apply_eq_zero]
         intro _
@@ -240,30 +252,64 @@ omit [MeasurableSpace V] [DiscreteMeasurableSpace V] [MeasurableSpace Ω] in
 theorem visitSet_mono (X : ℕ → Ω → V) (S : ℕ → Ω → ℝ) (v : V) {t t' : ℝ} (h : t ≤ t') :
     visitSet X S v t ⊆ visitSet X S v t' := fun _ ⟨n, hn, hn'⟩ ↦ ⟨n, hn, hn'.trans h⟩
 
-/-- The set of the pairs `(y, r)` with `T_v(y) ≤ r` and `0 < r ≤ t`. -/
-theorem measurableSet_visit (hX : ∀ n, Measurable (X n)) (hS : ∀ n, Measurable (S n)) (v : V) (t : ℝ) :
-    MeasurableSet {p : Ω × ℝ | p.2 ∈ Set.Ioc 0 t ∧ p.1 ∈ visitSet X S v p.2} := by
-  have h1 : {p : Ω × ℝ | p.2 ∈ Set.Ioc 0 t ∧ p.1 ∈ visitSet X S v p.2} =
-      (Prod.snd ⁻¹' Set.Ioc 0 t) ∩ ⋃ n, ((fun p : Ω × ℝ ↦ X n p.1) ⁻¹' {v}) ∩
-        {p : Ω × ℝ | jumpTime (fun k ↦ S k p.1) n ≤ p.2} := by
+omit [MeasurableSpace V] [DiscreteMeasurableSpace V] [MeasurableSpace Ω] in
+/-- The event `{r < T_v ∧ ζ, Z_r = v⁻¹}`: at time `r`, before the explosion time, the process is at `v⁻¹`,
+and it has not visited `v` before. -/
+def beforeVisitSet (T : RootedTree V) (X : ℕ → Ω → V) (S : ℕ → Ω → ℝ) (v : V) (r : ℝ) : Set Ω :=
+  {y | ∃ n, (X n y = T.parent v ∧ ∀ k ≤ n, X k y ≠ v) ∧
+    jumpTime (fun k ↦ S k y) n ≤ r ∧ r < jumpTime (fun k ↦ S k y) (n + 1)}
+
+omit [MeasurableSpace V] [DiscreteMeasurableSpace V] [MeasurableSpace Ω] in
+theorem beforeVisitSet_subset (T : RootedTree V) (X : ℕ → Ω → V) (S : ℕ → Ω → ℝ) (v : V) (r : ℝ) :
+    beforeVisitSet T X S v r ⊆ visitSet X S (T.parent v) r := fun _ ⟨n, hn, hn', _⟩ ↦ ⟨n, hn.1, hn'⟩
+
+theorem measurableSet_forall_ne (hX : ∀ n, Measurable (X n)) (v : V) (n : ℕ) :
+    MeasurableSet {y | ∀ k ≤ n, X k y ≠ v} := by
+  have h1 : {y | ∀ k ≤ n, X k y ≠ v} = ⋂ k ∈ Finset.Iic n, X k ⁻¹' {v}ᶜ := by
+    ext y
+    simp
+  rw [h1]
+  exact Finset.measurableSet_biInter _ fun k _ ↦ hX k (measurableSet_singleton v).compl
+
+/-- The set of the pairs `(y, r)` with `r < T_v(y) ∧ ζ(y)`, `Z_r(y) = v⁻¹` and `0 < r ≤ t`. -/
+theorem measurableSet_beforeVisit (hX : ∀ n, Measurable (X n)) (hS : ∀ n, Measurable (S n)) (v : V)
+    (t : ℝ) : MeasurableSet {p : Ω × ℝ | p.2 ∈ Set.Ioc 0 t ∧ p.1 ∈ beforeVisitSet T X S v p.2} := by
+  have h1 : {p : Ω × ℝ | p.2 ∈ Set.Ioc 0 t ∧ p.1 ∈ beforeVisitSet T X S v p.2} =
+      (Prod.snd ⁻¹' Set.Ioc 0 t) ∩ ⋃ n, (Prod.fst ⁻¹' (X n ⁻¹' {T.parent v} ∩ {y | ∀ k ≤ n, X k y ≠ v})) ∩
+        ({p : Ω × ℝ | jumpTime (fun k ↦ S k p.1) n ≤ p.2} ∩
+          {p : Ω × ℝ | p.2 < jumpTime (fun k ↦ S k p.1) (n + 1)}) := by
     ext p
-    simp [visitSet]
+    simp only [beforeVisitSet, Set.mem_ofPred_eq, Set.mem_inter_iff, Set.mem_preimage, Set.mem_iUnion,
+      Set.mem_singleton_iff]
   rw [h1]
   refine (measurable_snd measurableSet_Ioc).inter (MeasurableSet.iUnion fun n ↦ ?_)
-  exact (((hX n).comp measurable_fst) (measurableSet_singleton v)).inter
-    (measurableSet_le ((measurable_jumpTime hS n).comp measurable_fst) measurable_snd)
+  exact (measurable_fst ((hX n (measurableSet_singleton _)).inter (measurableSet_forall_ne hX v n))).inter
+    ((measurableSet_le ((measurable_jumpTime hS n).comp measurable_fst) measurable_snd).inter
+      (measurableSet_lt measurable_snd ((measurable_jumpTime hS (n + 1)).comp measurable_fst)))
 
-/-- **The inequality** `P(T_v ≤ t) ≤ ℓ_v ∫_0^t P(T_{v⁻¹} ≤ r) dr` for `v ≠ ρ`. -/
-theorem IsVRJP.measure_visitSet_le [IsProbabilityMeasure μ] (h : IsVRJP T ℓ μ Z X S)
+/-- **The equality** `P(T_v ≤ t) = ℓ_v ∫_0^t P(r < T_v ∧ ζ, Z_r = v⁻¹) dr` for `v ≠ ρ`. -/
+theorem IsVRJP.measure_visitSet_eq [IsProbabilityMeasure μ] (h : IsVRJP T ℓ μ Z X S)
     (hℓ : ∀ v, 0 < ℓ v) (hT : ∀ v, (T.nbrs v).Nonempty) {v : V} (hv : v ≠ T.root) (t : ℝ) :
-    μ (visitSet X S v t) ≤
-      ENNReal.ofReal (ℓ v) * ∫⁻ r in Set.Ioc 0 t, μ (visitSet X S (T.parent v) r) := by
+    μ (visitSet X S v t) =
+      ENNReal.ofReal (ℓ v) * ∫⁻ r in Set.Ioc 0 t, μ (beforeVisitSet T X S v r) := by
   classical
   have hτ : ∀ n, Measurable fun y ↦ jumpTime (fun k ↦ S k y) n := measurable_jumpTime h.measurable_time
-  -- decompose according to the time of the first visit
-  have h1 : μ (visitSet X S v t) ≤ ∑' n, μ {y | X (n + 1) y = v ∧ (∀ k ≤ n, X k y ≠ v) ∧
-      jumpTime (fun k ↦ S k y) (n + 1) ≤ t} := by
-    refine le_trans (measure_mono_ae ?_) (measure_iUnion_le _)
+  -- decompose according to the index of the jump at the time `T_v`
+  set F : ℕ → Set Ω := fun n ↦ {y | X (n + 1) y = v ∧ (∀ k ≤ n, X k y ≠ v) ∧
+    jumpTime (fun k ↦ S k y) (n + 1) ≤ t} with hF
+  have hFm : ∀ n, MeasurableSet (F n) := fun n ↦
+    (h.measurable_pos (n + 1) (measurableSet_singleton v)).inter
+      ((measurableSet_forall_ne h.measurable_pos v n).inter (measurableSet_le (hτ (n + 1)) measurable_const))
+  have hFd : Pairwise (Function.onFun Disjoint F) := by
+    have h1 : ∀ n m, n < m → Disjoint (F n) (F m) := fun n m hnm ↦
+      Set.disjoint_left.2 fun y hy hy' ↦ hy'.2.1 (n + 1) (by omega) hy.1
+    intro n m hnm
+    rcases lt_or_gt_of_ne hnm with h2 | h2
+    exacts [h1 n m h2, (h1 m n h2).symm]
+  have h1 : μ (visitSet X S v t) = ∑' n, μ (F n) := by
+    rw [← measure_iUnion hFd hFm]
+    refine le_antisymm (measure_mono_ae ?_) (measure_mono (Set.iUnion_subset fun n y hy ↦
+      ⟨n + 1, hy.1, hy.2.2⟩))
     filter_upwards [h.start, h.time_pos] with y hy0 hy
     rintro ⟨n, hn, hn'⟩
     have hex : ∃ n, X n y = v := ⟨n, hn⟩
@@ -280,18 +326,18 @@ theorem IsVRJP.measure_visitSet_le [IsProbabilityMeasure μ] (h : IsVRJP T ℓ �
     · refine le_trans (jumpTime_mono (fun k ↦ (hy k).le) ?_) hn'
       have h4 := Nat.find_min' hex hn
       omega
-  refine h1.trans ((ENNReal.tsum_le_tsum fun n ↦ h.measure_first_visit_le hℓ hT v t n).trans ?_)
-  rw [ENNReal.tsum_mul_left]
-  gcongr
-  -- the times spent at the parent
-  have hm : ∀ n, Measurable fun y ↦ {y | X n y = T.parent v}.indicator (fun y ↦ ENNReal.ofReal
+  rw [h1, tsum_congr fun n ↦ h.measure_first_visit hℓ hT hv t n, ENNReal.tsum_mul_left]
+  congr 1
+  -- the times spent at the parent before the first visit to `v`
+  set E : ℕ → Set Ω := fun n ↦ {y | X n y = T.parent v ∧ ∀ k ≤ n, X k y ≠ v} with hE
+  have hm : ∀ n, Measurable fun y ↦ (E n).indicator (fun y ↦ ENNReal.ofReal
       (min (S n y) (t - jumpTime (fun k ↦ S k y) n))) y := fun n ↦
     Measurable.indicator ((h.measurable_time n).min (measurable_const.sub (hτ n))).ennreal_ofReal
-      (h.measurable_pos n (measurableSet_singleton _))
+      ((h.measurable_pos n (measurableSet_singleton _)).inter (measurableSet_forall_ne h.measurable_pos v n))
   rw [← lintegral_tsum fun n ↦ (hm n).aemeasurable]
-  have hD := measurableSet_visit h.measurable_pos h.measurable_time (T.parent v) t
-  have h2 : ∫⁻ r in Set.Ioc 0 t, μ (visitSet X S (T.parent v) r) =
-      ∫⁻ y, volume {r | r ∈ Set.Ioc 0 t ∧ y ∈ visitSet X S (T.parent v) r} ∂μ := by
+  have hD := measurableSet_beforeVisit (T := T) h.measurable_pos h.measurable_time v t
+  have h2 : ∫⁻ r in Set.Ioc 0 t, μ (beforeVisitSet T X S v r) =
+      ∫⁻ y, volume {r | r ∈ Set.Ioc 0 t ∧ y ∈ beforeVisitSet T X S v r} ∂μ := by
     have h3 := Measure.prod_apply (μ := μ) (ν := (volume : Measure ℝ)) hD
     rw [Measure.prod_apply_symm hD] at h3
     rw [← lintegral_indicator measurableSet_Ioc]
@@ -305,41 +351,68 @@ theorem IsVRJP.measure_visitSet_le [IsProbabilityMeasure μ] (h : IsVRJP T ℓ �
       refine (measure_mono_null (fun y hy ↦ ?_) (measure_empty (μ := μ))).symm
       exact hr hy.1
   rw [h2]
-  refine lintegral_mono_ae ?_
+  refine lintegral_congr_ae ?_
   filter_upwards [h.time_pos] with y hy
   have hmono := jumpTime_strictMono (s := fun k ↦ S k y) hy
-  -- the time intervals between the jumps are disjoint
-  have h3 : ∀ n, {y | X n y = T.parent v}.indicator (fun y ↦ ENNReal.ofReal
-      (min (S n y) (t - jumpTime (fun k ↦ S k y) n))) y =
-        volume (if X n y = T.parent v then Set.Ioo (jumpTime (fun k ↦ S k y) n)
-          (min (jumpTime (fun k ↦ S k y) (n + 1)) t) else ∅) := fun n ↦ by
-    split_ifs with hn
-    · rw [Set.indicator_of_mem (s := {y | X n y = T.parent v}) hn, Real.volume_Ioo, jumpTime_succ]
-      congr 1
-      rw [← min_sub_sub_right, add_sub_cancel_left]
-    · rw [Set.indicator_of_notMem (s := {y | X n y = T.parent v}) hn, measure_empty]
+  -- the time intervals between the jumps
+  set I : ℕ → Set ℝ := fun n ↦ if y ∈ E n then Set.Ico (jumpTime (fun k ↦ S k y) n)
+    (jumpTime (fun k ↦ S k y) (n + 1)) ∩ Set.Ioc 0 t else ∅ with hI
+  have h3 : ∀ n, (E n).indicator (fun y ↦ ENNReal.ofReal
+      (min (S n y) (t - jumpTime (fun k ↦ S k y) n))) y = volume (I n) := fun n ↦ by
+    by_cases hn : y ∈ E n
+    · have h4 := jumpTime_nonneg (s := fun k ↦ S k y) (fun k ↦ (hy k).le) n
+      have h5 : min (S n y) (t - jumpTime (fun k ↦ S k y) n) =
+          min (jumpTime (fun k ↦ S k y) (n + 1)) t - jumpTime (fun k ↦ S k y) n := by
+        rw [jumpTime_succ, ← min_sub_sub_right, add_sub_cancel_left]
+      simp only [hI, if_pos hn]
+      rw [Set.indicator_of_mem hn, h5]
+      refine le_antisymm ?_ ?_
+      · rw [← Real.volume_Ioo]
+        exact measure_mono fun r hr ↦ ⟨⟨hr.1.le, hr.2.trans_le (min_le_left _ _)⟩, h4.trans_lt hr.1,
+          (hr.2.trans_le (min_le_right _ _)).le⟩
+      · rw [← Real.volume_Icc]
+        exact measure_mono fun r hr ↦ ⟨hr.1.1, le_min hr.1.2.le hr.2.2⟩
+    · simp only [hI, if_neg hn]
+      rw [Set.indicator_of_notMem hn, measure_empty]
+  have h4 : {r | r ∈ Set.Ioc 0 t ∧ y ∈ beforeVisitSet T X S v r} = ⋃ n, I n := by
+    ext r
+    rw [Set.mem_iUnion]
+    constructor
+    · rintro ⟨hr, n, hn, hn'⟩
+      refine ⟨n, ?_⟩
+      simp only [hI, if_pos (show y ∈ E n from hn)]
+      exact ⟨hn', hr⟩
+    · rintro ⟨n, hn⟩
+      by_cases h5 : y ∈ E n
+      · simp only [hI, if_pos h5] at hn
+        exact ⟨hn.2, n, h5, hn.1⟩
+      · simp only [hI, if_neg h5] at hn
+        exact absurd hn (Set.notMem_empty _)
+  have h5 : ∀ n, I n ⊆ Set.Ico (jumpTime (fun k ↦ S k y) n) (jumpTime (fun k ↦ S k y) (n + 1)) := by
+    intro n
+    simp only [hI]
+    split_ifs
+    exacts [Set.inter_subset_left, Set.empty_subset _]
   simp only [h3]
-  rw [← measure_iUnion]
-  · refine measure_mono (Set.iUnion_subset fun n ↦ ?_)
-    split_ifs with hn
-    · intro r hr
-      have h4 := jumpTime_nonneg (s := fun k ↦ S k y) (fun k ↦ (hy k).le) n
-      exact ⟨⟨h4.trans_lt hr.1, (hr.2.trans_le (min_le_right _ _)).le⟩, n, hn, hr.1.le⟩
-    · exact Set.empty_subset _
+  rw [h4, measure_iUnion]
   · intro n m hnm
     refine Set.disjoint_left.2 fun r hr hr' ↦ hnm ?_
-    beta_reduce at hr hr'
-    split_ifs at hr hr' with h4 h5
-    · have h6 : ∀ a b : ℕ, jumpTime (fun k ↦ S k y) a < r → r < jumpTime (fun k ↦ S k y) (b + 1) →
-          a ≤ b := fun a b ha hb ↦ Nat.lt_succ_iff.1 (hmono.lt_iff_lt.1 (ha.trans hb))
-      exact le_antisymm (h6 n m hr.1 (hr'.2.trans_le (min_le_left _ _)))
-        (h6 m n hr'.1 (hr.2.trans_le (min_le_left _ _)))
-    · exact absurd hr' (Set.notMem_empty _)
-    · exact absurd hr (Set.notMem_empty _)
-    · exact absurd hr (Set.notMem_empty _)
+    have h6 : ∀ a b : ℕ, jumpTime (fun k ↦ S k y) a ≤ r → r < jumpTime (fun k ↦ S k y) (b + 1) →
+        a ≤ b := fun a b ha hb ↦ Nat.lt_succ_iff.1 (hmono.lt_iff_lt.1 (ha.trans_lt hb))
+    exact le_antisymm (h6 n m (h5 n hr).1 (h5 m hr').2) (h6 m n (h5 m hr').1 (h5 n hr).2)
   · intro n
+    simp only [hI]
     split_ifs
-    exacts [measurableSet_Ioo, MeasurableSet.empty]
+    exacts [measurableSet_Ico.inter measurableSet_Ioc, MeasurableSet.empty]
+
+/-- **The inequality** `P(T_v ≤ t) ≤ ℓ_v ∫_0^t P(T_{v⁻¹} ≤ r) dr` for `v ≠ ρ`. -/
+theorem IsVRJP.measure_visitSet_le [IsProbabilityMeasure μ] (h : IsVRJP T ℓ μ Z X S)
+    (hℓ : ∀ v, 0 < ℓ v) (hT : ∀ v, (T.nbrs v).Nonempty) {v : V} (hv : v ≠ T.root) (t : ℝ) :
+    μ (visitSet X S v t) ≤
+      ENNReal.ofReal (ℓ v) * ∫⁻ r in Set.Ioc 0 t, μ (visitSet X S (T.parent v) r) := by
+  rw [h.measure_visitSet_eq hℓ hT hv t]
+  gcongr with r
+  exact beforeVisitSet_subset T X S v r
 
 /-- **The iterated inequality**: `P(T_v ≤ t) ≤ (t^n / n!) ∏_{σ ≤ v} ℓ_σ` for `|v| = n`. -/
 theorem IsVRJP.measure_visitSet_le_prod [IsProbabilityMeasure μ] (h : IsVRJP T ℓ μ Z X S)

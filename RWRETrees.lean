@@ -53,6 +53,7 @@ public import RWRETrees.Reinforced.JumpChain
 public import RWRETrees.Reinforced.Mixture
 public import RWRETrees.Reinforced.MixtureLaw
 public import RWRETrees.Reinforced.NonExplosion
+public import RWRETrees.Reinforced.PolyaUrn
 public import RWRETrees.Reinforced.TimeChange
 public import RWRETrees.Reinforced.TransitionLaw
 public import RWRETrees.Reinforced.VertexExistence
@@ -73,5 +74,6 @@ public import RWRETrees.Walk.CoreHitting
 public import RWRETrees.Walk.DoobTransform
 public import RWRETrees.Walk.Environment
 public import RWRETrees.Walk.Lyapunov
+public import RWRETrees.Walk.Martingale
 public import RWRETrees.Walk.Recurrence
 public import RWRETrees.Walk.ReturnTime

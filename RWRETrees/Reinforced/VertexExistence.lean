@@ -1,12 +1,13 @@
 module
 
 public import RWRETrees.Markov.JumpExistence
-public import RWRETrees.Main.VertexReinforced
 public import RWRETrees.Reinforced.Clock
+public import RWRETrees.Reinforced.MixtureLaw
 
 /-! # Existence and the law of the time-changed process
 
 * `exists_isVRJP`: for positive initial values there is a vertex-reinforced jump process.
+* `exists_isIGFamily`: independent random variables `Λ_v ∼ IG(1, ℓ_v ℓ_{v⁻¹})` exist.
 * `exists_isMixedJumpProcess`: there is a mixture of Markov jump processes as in Lemma 7.2.
 * `IsVRJP.finiteDim_eq`: Lemma 7.2 in terms of the processes in continuous time: the time-changed process
   `Z_{D^{-1}(t)}` and the mixture of Markov jump processes have the same finite-dimensional distributions.
@@ -19,7 +20,18 @@ open scoped ENNReal Topology
 
 namespace RWRETrees
 
-variable {V : Type*} [MeasurableSpace V] [DiscreteMeasurableSpace V] {T : RootedTree V} {ℓ : V → ℝ}
+variable {V : Type*} {T : RootedTree V} {ℓ : V → ℝ}
+
+/-- Independent random variables `Λ_v ∼ IG(1, ℓ_v ℓ_{v⁻¹})`, `v ≠ ρ`, exist. -/
+theorem exists_isIGFamily (T : RootedTree V) (hℓ : ∀ v, 0 < ℓ v) :
+    ∃ P : Measure (T.Edge → ℝ), IsProbabilityMeasure P ∧ IsIGFamily T ℓ P fun e ω ↦ ω e := by
+  have hP : ∀ e : T.Edge, IsProbabilityMeasure (invGaussian 1 (ℓ e * ℓ (T.parent e))) := fun e ↦
+    isProbabilityMeasure_invGaussian one_pos (mul_pos (hℓ _) (hℓ _))
+  refine ⟨Measure.infinitePi fun e : T.Edge ↦ invGaussian 1 (ℓ e * ℓ (T.parent e)), inferInstance,
+    fun e ↦ measurable_pi_apply e, ?_, fun e ↦ Measure.infinitePi_map_eval _ e⟩
+  exact iIndepFun_infinitePi (X := fun (_ : T.Edge) (y : ℝ) ↦ y) fun _ ↦ measurable_id
+
+variable [MeasurableSpace V] [DiscreteMeasurableSpace V]
 
 /-- For positive initial values there is a vertex-reinforced jump process on `T`. -/
 theorem exists_isVRJP [Infinite V] (T : RootedTree V) (hℓ : ∀ v, 0 < ℓ v) :

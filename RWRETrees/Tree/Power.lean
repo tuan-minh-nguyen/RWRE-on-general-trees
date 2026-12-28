@@ -10,7 +10,7 @@ at the levels `n₀^k`, `k ≥ 0`.
 * `RootedTree.power T n₀ h`: the tree `𝒯^{n₀}`.
 * `RootedTree.minCut_power_le`, `RootedTree.minCut_le_power`: comparison of the cutsets of `𝒯` and of
   `𝒯^{n₀}`, also for subtrees.
-* `RootedTree.br_power`: Lemma 4.5, `br(𝒯^{n₀}) = n₀^{br_r(𝒯)}`.
+* `RootedTree.br_power`: Lemma 4.5, `br(𝒯^{n₀}) = n₀^{br_r(𝒯)}`, and `RootedTree.br_power_restrict` for subtrees.
 -/
 
 @[expose] public section
@@ -188,6 +188,31 @@ theorem IsAnc.of_power {u v : T.PowerVertex n₀} (h : (T.power n₀ hn).IsAnc u
   rw [← h.2]
   exact key _
 
+/-- For vertices of the power tree the two notions of an ancestor agree. -/
+theorem IsAnc.power {u v : T.PowerVertex n₀} (h : T.IsAnc (u : V) v) : (T.power n₀ hn).IsAnc u v := by
+  by_cases hu : (u : V) = T.root
+  · have h1 : u = (T.power n₀ hn).root := Subtype.ext hu
+    rw [h1]
+    exact (T.power n₀ hn).root_isAnc v
+  · obtain ⟨j, hj⟩ := u.exists_level hu
+    have hv : (v : V) ≠ T.root := fun h0 ↦ hu (by
+      rw [h0] at h
+      exact T.isAnc_root_iff.1 h)
+    obtain ⟨m, hm⟩ := v.exists_level hv
+    have hjm : j ≤ m := by
+      have h1 := h.level_le
+      rw [hj, hm] at h1
+      exact (Nat.pow_le_pow_iff_right (by omega)).1 h1
+    -- the ancestor of `v` in the power tree at the level of `u`
+    have h1 : (T.power n₀ hn).level ((T.power n₀ hn).anc v (j + 1)) = j + 1 :=
+      (T.power n₀ hn).level_anc (by rw [power_level_eq hm]; omega)
+    have h2 := IsAnc.of_power ((T.power n₀ hn).anc_isAnc v (j + 1))
+    have h3 : (T.power n₀ hn).anc v (j + 1) = u := by
+      refine Subtype.ext ?_
+      rw [← h2.anc_eq, level_of_power_level h1, ← hj, h.anc_eq]
+    rw [← h3]
+    exact (T.power n₀ hn).anc_isAnc v (j + 1)
+
 /-! ### Rays -/
 
 theorem Ray.toPower_succ (ξ : T.Ray) (k : ℕ) : ((ξ.toPower hn (k + 1) : T.PowerVertex n₀) : V) =
@@ -348,24 +373,44 @@ theorem infinite_powerVertex [Infinite V] (hn : 2 ≤ n₀) : Infinite (T.PowerV
   have := congrArg (T.power n₀ hn).level h
   simpa using this
 
-theorem powerSet_univ : powerSet (T := T) n₀ Set.univ = Set.univ := rfl
+theorem infinite_powerSet (hn : 2 ≤ n₀) {S : Set V} (hS : T.IsSubtree S) (hinf : S.Infinite) :
+    (powerSet (T := T) n₀ S).Infinite := by
+  have := hinf.to_subtype
+  obtain ⟨ξ⟩ : Nonempty (T.restrict S hS).Ray := inferInstance
+  refine Set.infinite_of_injective_forall_mem (f := fun k : ℕ ↦ ξ.ofRestrict.toPower hn k)
+    (fun i j h ↦ ?_) fun k ↦ ?_
+  · have := congrArg (T.power n₀ hn).level h
+    simpa using this
+  · cases k with
+    | zero => exact hS.root_mem
+    | succ k => exact (ξ (n₀ ^ k)).2
 
-/-- **Lemma 4.5.** We have `br(𝒯^{n₀}) = n₀^{br_r(𝒯)}`. The right-hand side is written as
-`exp(br_r(𝒯) log n₀)`, with values in `[0, ∞]`. -/
-theorem br_power [Infinite V] (hn : 2 ≤ n₀) :
-    (T.power n₀ hn).br = EReal.exp ((T.brr : EReal) * (Real.log n₀ : EReal)) := by
-  have := infinite_powerVertex (T := T) hn
+/-- **Lemma 4.5 for a subtree** `S` of `𝒯`: we have `br(S^{n₀}) = n₀^{br_r(S)}`, where the tree `S^{n₀}` is the subtree
+of `𝒯^{n₀}` with the vertices in `S`. The right-hand side is written as `exp(br_r(S) log n₀)`, with values in
+`[0, ∞]`. -/
+theorem br_power_restrict (hn : 2 ≤ n₀) {S : Set V} (hS : T.IsSubtree S) (hinf : S.Infinite) :
+    ((T.power n₀ hn).restrict (powerSet n₀ S) hS.powerSet).br =
+      EReal.exp (((T.restrict S hS).brr : EReal) * (Real.log n₀ : EReal)) := by
+  have := (infinite_powerSet hn hS hinf).to_subtype
   have hn0 : (0 : ℝ) < n₀ := by
     have : 0 < n₀ := by omega
     exact_mod_cast this
   have hn1 : (1 : ℝ) < n₀ := by exact_mod_cast (by omega : 1 < n₀)
+  set T₁ := T.restrict S hS with hT₁
+  set T₂ := (T.power n₀ hn).restrict (powerSet n₀ S) hS.powerSet with hT₂
+  -- the cutsets of the subtrees
+  have hcut₁ : ∀ lam, T₁.minCut (T₁.powWeight lam) = T.minCut (S.indicator (T.powWeight lam)) := fun lam ↦
+    minCut_restrict hS (T.powWeight lam)
+  have hcut₂ : ∀ γ, T₂.minCut (T₂.expWeight γ) =
+      (T.power n₀ hn).minCut ((powerSet n₀ S).indicator ((T.power n₀ hn).expWeight γ)) := fun γ ↦
+    minCut_restrict hS.powerSet ((T.power n₀ hn).expWeight γ)
   set L := Real.log n₀ with hL
   have hL0 : 0 < L := Real.log_pos hn1
-  have hbrr0 : (0 : EReal) ≤ (T.brr : EReal) := EReal.coe_ennreal_nonneg _
+  have hbrr0 : (0 : EReal) ≤ (T₁.brr : EReal) := EReal.coe_ennreal_nonneg _
   have hexp : ∀ r : ℝ, (n₀ : ℝ) ^ (r / L) = Real.exp r := fun r ↦ by
     rw [Real.rpow_def_of_pos hn0, ← hL, mul_div_cancel₀ _ hL0.ne']
   refine le_antisymm (iSup_le fun γ ↦ iSup_le fun hγ1 ↦ iSup_le fun hpos ↦ ?_) ?_
-  · -- `br(𝒯^{n₀}) ≤ n₀^{br_r(𝒯)}`
+  · -- `br(S^{n₀}) ≤ n₀^{br_r(S)}`
     have hγ0 : 0 < γ := by linarith
     set lam := Real.log γ / L with hlam
     have hγ : (n₀ : ℝ) ^ lam = γ := by rw [hlam, hexp, Real.exp_log hγ0]
@@ -373,8 +418,8 @@ theorem br_power [Infinite V] (hn : 2 ≤ n₀) :
     · rw [← h1, ENNReal.ofReal_one, EReal.one_le_exp_iff]
       exact mul_nonneg hbrr0 (by exact_mod_cast hL0.le)
     · have hlam0 : 0 < lam := div_pos (Real.log_pos hlt) hL0
-      have h1 := minCut_power_le (hn := hn) (T.isSubtree_univ) hlam0.le
-      rw [powerSet_univ, Set.indicator_univ, Set.indicator_univ, hγ] at h1
+      have h1 := minCut_power_le (hn := hn) hS hlam0.le
+      rw [hγ, ← hcut₁, ← hcut₂] at h1
       have h2 := le_brr hlam0 (hpos.trans_le h1)
       have h3 : ENNReal.ofReal γ = EReal.exp ((lam : EReal) * (L : EReal)) := by
         rw [← EReal.coe_mul, EReal.exp_coe, hlam, div_mul_cancel₀ _ hL0.ne', Real.exp_log hγ0]
@@ -382,19 +427,18 @@ theorem br_power [Infinite V] (hn : 2 ≤ n₀) :
       refine mul_le_mul_of_nonneg_right ?_ (by exact_mod_cast hL0.le)
       rwa [← EReal.coe_ennreal_le_coe_ennreal_iff, EReal.coe_ennreal_ofReal,
         max_eq_left hlam0.le] at h2
-  · -- `n₀^{br_r(𝒯)} ≤ br(𝒯^{n₀})`
+  · -- `n₀^{br_r(S)} ≤ br(S^{n₀})`
     by_contra! hlt
-    have h1 : ENNReal.log (T.power n₀ hn).br < (T.brr : EReal) * (L : EReal) := by
+    have h1 : ENNReal.log T₂.br < (T₁.brr : EReal) * (L : EReal) := by
       rw [← EReal.exp_lt_exp_iff, ENNReal.exp_log]
       exact hlt
     obtain ⟨r, hr1, hr2⟩ := EReal.lt_iff_exists_real_btwn.1 h1
     have hr0 : 0 < r := by
-      have h2 : (0 : EReal) ≤ ENNReal.log (T.power n₀ hn).br :=
-        ENNReal.zero_le_log_iff.2 one_le_br
+      have h2 : (0 : EReal) ≤ ENNReal.log T₂.br := ENNReal.zero_le_log_iff.2 one_le_br
       have h3 := h2.trans_lt hr1
       exact_mod_cast h3
-    have h2 : ENNReal.ofReal (r / L) < T.brr := by
-      generalize T.brr = x at hr2
+    have h2 : ENNReal.ofReal (r / L) < T₁.brr := by
+      generalize T₁.brr = x at hr2
       induction x with
       | top => exact ENNReal.ofReal_lt_top
       | coe x =>
@@ -403,9 +447,9 @@ theorem br_power [Infinite V] (hn : 2 ≤ n₀) :
         rw [ENNReal.ofReal_lt_coe_iff (by positivity)]
         exact (div_lt_iff₀ hL0).2 h3
     have h3 := minCut_powWeight_pos h2
-    have h4 := minCut_le_power (T := T) (hn := hn) Set.univ (r / L)
-    rw [powerSet_univ, Set.indicator_univ, Set.indicator_univ, hexp] at h4
-    have h5 : 0 < (T.power n₀ hn).minCut ((T.power n₀ hn).expWeight (Real.exp r)) := by
+    have h4 := minCut_le_power (T := T) (hn := hn) S (r / L)
+    rw [hexp, ← hcut₁, ← hcut₂] at h4
+    have h5 : 0 < T₂.minCut (T₂.expWeight (Real.exp r)) := by
       refine pos_iff_ne_zero.2 fun h0 ↦ ?_
       rw [h0, mul_zero] at h4
       exact absurd h3 (not_lt.2 h4)
@@ -413,6 +457,14 @@ theorem br_power [Infinite V] (hn : 2 ≤ n₀) :
     have h7 := ENNReal.log_monotone h6
     rw [ENNReal.log_ofReal_of_pos (Real.exp_pos r), Real.log_exp] at h7
     exact absurd hr1 (not_lt.2 h7)
+
+/-- **Lemma 4.5.** We have `br(𝒯^{n₀}) = n₀^{br_r(𝒯)}`. The right-hand side is written as
+`exp(br_r(𝒯) log n₀)`, with values in `[0, ∞]`. -/
+theorem br_power [Infinite V] (hn : 2 ≤ n₀) :
+    (T.power n₀ hn).br = EReal.exp ((T.brr : EReal) * (Real.log n₀ : EReal)) := by
+  have h := br_power_restrict (T := T) hn isSubtree_univ Set.infinite_univ
+  rw [brr_restrict_univ] at h
+  exact (br_restrict_univ (T := T.power n₀ hn)).symm.trans h
 
 /-- Lemma 4.5 in the case `br_r(𝒯) < ∞`. -/
 theorem br_power_of_ne_top [Infinite V] (hn : 2 ≤ n₀) (h : T.brr ≠ ∞) :

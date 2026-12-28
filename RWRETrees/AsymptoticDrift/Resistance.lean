@@ -12,7 +12,7 @@ This file contains the numbers `R_k(t)` in the proof of Lemma 5.2 and their asym
   `log (∑_{k > n} a_k) / log n → 1 - s`, by Lemma C.1.
 * `HasSmallCoreVariance P env`: Assumption 1.3(d).
 * `resistance P env t r`: the numbers `R_k(t)` in (47).
-* `isResistance_resistance`: these numbers satisfy the assumption for the bound (49).
+* `HasExpBound.isResistance`: these numbers satisfy the assumption for the bound (49).
 * `tendsto_log_resistance`: the limit (48).
 -/
 

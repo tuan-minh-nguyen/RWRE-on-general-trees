@@ -10,7 +10,7 @@ public import Mathlib
 * `chainLaw κ v`: the law of the Markov chain with transition kernel `κ` started from `v`.
 * `chainLaw_cyl_succ`: the transition law, in the form
   `P_v(X_0 = a_0, …, X_{n+1} = a_{n+1}) = P_v(X_0 = a_0, …, X_n = a_n) κ(a_n, a_{n+1})`.
-* `chainLaw_eq_bind`: conditioning on the first step.
+* `chainLaw_apply`: conditioning on the first step.
 -/
 
 @[expose] public section

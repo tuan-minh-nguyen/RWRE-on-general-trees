@@ -132,10 +132,28 @@ theorem levelCard_mono (h : ∀ v, (T.children v).Nonempty) : Monotone T.levelCa
     rw [level_of_mem_children (hc v), hv]
   · rw [← parent_of_mem_children (hc v), hvw, parent_of_mem_children (hc w)]
 
+/-- If the tree has no leaves, then `n⁻¹ ∑_{k ≤ n} M_k ≤ M_n`, and therefore `gr_p(𝒯) ≤ limsup_n log M_n / log n`. -/
+theorem grp_le_limsup_of_no_leaves [Infinite V] (h : ∀ v, (T.children v).Nonempty) :
+    T.grp ≤ limsup (fun n : ℕ ↦ ((Real.log (T.levelCard n) / Real.log n : ℝ) : EReal)) atTop := by
+  rw [grp]
+  refine limsup_le_limsup ?_ (by isBoundedDefault) (by isBoundedDefault)
+  filter_upwards [eventually_ge_atTop 1] with n hn
+  have hn0 : (0 : ℝ) < n := by exact_mod_cast hn
+  have h1 : (0 : ℝ) < ∑ k ∈ Icc 1 n, (T.levelCard k : ℝ) := hn0.trans_le (T.natCast_le_sum_levelCard n)
+  have h2 : ∑ k ∈ Icc 1 n, (T.levelCard k : ℝ) ≤ T.levelCard n * n := by
+    calc ∑ k ∈ Icc 1 n, (T.levelCard k : ℝ) ≤ ∑ _k ∈ Icc 1 n, (T.levelCard n : ℝ) :=
+          Finset.sum_le_sum fun k hk ↦ by
+            exact_mod_cast levelCard_mono h (Finset.mem_Icc.1 hk).2
+      _ = T.levelCard n * n := by
+          rw [Finset.sum_const, Nat.card_Icc, nsmul_eq_mul, Nat.add_sub_cancel, mul_comm]
+  rw [EReal.coe_le_coe_iff]
+  refine div_le_div_of_nonneg_right (Real.log_le_log (by positivity) ?_) (Real.log_natCast_nonneg n)
+  rwa [div_le_iff₀ hn0]
+
 /-- If the tree has no leaves, then `limsup_n log M_n / log n = gr_p(𝒯)`. -/
 theorem limsup_log_levelCard_eq [Infinite V] (h : ∀ v, (T.children v).Nonempty) :
     limsup (fun n : ℕ ↦ ((Real.log (T.levelCard n) / Real.log n : ℝ) : EReal)) atTop = T.grp := by
-  refine le_antisymm (EReal.le_of_forall_lt_iff_le.1 fun c hc ↦ ?_) T.grp_le_limsup
+  refine le_antisymm (EReal.le_of_forall_lt_iff_le.1 fun c hc ↦ ?_) (grp_le_limsup_of_no_leaves h)
   obtain ⟨c', hc'1, hc'2⟩ := EReal.lt_iff_exists_real_btwn.1 hc
   have hcc' : c' < c := by exact_mod_cast hc'2
   have hc'0 : 0 < c' := by
