@@ -242,28 +242,107 @@ theorem proposition_2_7 {V : Type*} [Infinite V] [MeasurableSpace V] [DiscreteMe
 
 /-! ### Section 3: quasi-independent percolation -/
 
-/-- **Lemma 3.1.** The adapted conductances are assumed to be positive and finite, so that the random
-walk with these conductances is defined. -/
-theorem lemma_3_1 {V : Type*} [Infinite V] [MeasurableSpace V] [DiscreteMeasurableSpace V]
+/-- **Lemma 3.1.** The adapted conductances `ĉ(e)` have values in `[0, ∞]`; for example, `ĉ(e) = ∞` for the edges at
+the root if they are open almost surely. Therefore the transience of the random walk with these conductances is
+expressed by the criterion in Proposition 2.2: there is a unit flow `θ` such that the sums
+`∑_{e ∈ 𝒫_v} θ(e) / ĉ(e)` are bounded. Here `θ(e) / ∞ = 0`, and `θ(e) / 0 = ∞` if `θ(e) > 0`. If `0 < ĉ(e) < ∞` for all
+edges, then this is the usual notion of transience by `isTransient_conductanceEnv_iff`. -/
+theorem lemma_3_1 {V : Type*} [Infinite V] (G : SimpleGraph V) [G.LocallyFinite] (isTree : G.IsTree)
+    (ρ : V)
+    -- a quasi-independent percolation, where `O` is the random set of the open edges
+    {Ω : Type*} [MeasurableSpace Ω] (Q : Measure Ω) [IsProbabilityMeasure Q] (O : Ω → Set (Sym2 V))
+    (measurable : ∀ e ∈ G.edgeSet, MeasurableSet {ω | e ∈ O ω})
+    (isQuasiIndependent : IsQuasiIndependent G ρ Q O)
+    -- the random walk with the adapted conductances is transient
+    (transient : ∃ θ, IsFlow G ρ θ ∧ strength G ρ θ = 1 ∧ ∃ C : ℝ≥0∞, C < ∞ ∧ ∀ v,
+      ∑ k ∈ Finset.range (G.dist ρ v), ENNReal.ofReal (flowAt G ρ θ ((parent G ρ)^[k] v)) /
+        adaptedConductance G ρ Q O ((parent G ρ)^[k] v) ≤ C) :
+    0 < Q {ω | (cluster G ρ (O ω)).Infinite} := by
+  let _ : MeasurableSpace V := ⊤
+  have _ : DiscreteMeasurableSpace V := ⟨fun _ ↦ trivial⟩
+  have h := represents_ofGraph G isTree ρ
+  obtain ⟨θ, hθ, hθ1, C, hC, hb⟩ := transient
+  have h1 := RWRETrees.Percolation.measure_infinite_cluster_pos (h.measurableSet_open measurable)
+    (h.isQuasiIndependent_iff.1 isQuasiIndependent) (θ := h.toFlow hθ) ((h.strength_toFlow hθ).trans hθ1)
+      hC.ne fun v ↦ ?_
+  · have h2 : ∀ ω, cluster G ρ (O ω) = _ := fun ω ↦ h.cluster_eq (O ω)
+    simp only [h2]
+    exact h1
+  · refine le_trans (le_of_eq ?_) (hb v)
+    have h3 := h.sum_path
+      (fun u ↦ ENNReal.ofReal (flowAt G ρ θ u) / adaptedConductance G ρ Q O u) v
+    simp only [RWRETrees.RootedTree.root_ofGraph] at h3
+    rw [h3]
+    refine Finset.sum_congr rfl fun e he ↦ ?_
+    have he0 := (RWRETrees.RootedTree.mem_path _ |>.1 he).1
+    rw [h.toFlow_apply hθ he0, ← h.adaptedConductance_eq he0]
+    rfl
+
+/-- **Proposition 2.2 for the random walk with given conductances `c(e) ∈ (0, ∞)`**, in the form in which it is used
+in Lemma 3.1. -/
+theorem isTransient_conductanceEnv_iff {V : Type*} [Infinite V] [MeasurableSpace V]
+    [DiscreteMeasurableSpace V] (G : SimpleGraph V) [G.LocallyFinite] (isTree : G.IsTree) (ρ : V)
+    (c : Sym2 V → ℝ) (c_pos : ∀ e ∈ G.edgeSet, 0 < c e) :
+    IsTransient G (conductanceEnv G c) ↔
+      ∃ θ, IsFlow G ρ θ ∧ strength G ρ θ = 1 ∧ ∃ C : ℝ≥0∞, C < ∞ ∧ ∀ v,
+        ∑ k ∈ Finset.range (G.dist ρ v), ENNReal.ofReal (flowAt G ρ θ ((parent G ρ)^[k] v)) /
+          ENNReal.ofReal (c (edge G ρ ((parent G ρ)^[k] v))) ≤ C := by
+  have h := represents_ofGraph G isTree ρ
+  have hE := h.isEnvironment_conductanceEnv c_pos
+  have hc : ∀ v, v ≠ ρ → 0 < c (edge G ρ v) := fun v hv ↦ h.pos_of_forall_edgeSet c_pos hv
+  have h1 := (h.isTransient_iff hE).trans (RWRETrees.Env.HasConductance.isTransient_iff_exists_flow
+    ((h.hasConductance_iff hE (c := fun v ↦ c (edge G ρ v)) fun v _ ↦ rfl).2 fun v u _ ↦ rfl) hc)
+  refine h1.trans ((h.exists_flow_iff fun v _ ↦ rfl).symm.trans (exists_congr fun θ ↦
+    and_congr_right fun hθ ↦ and_congr_right fun _ ↦ ?_))
+  -- the sums are the values of the Lyapunov function
+  have h2 : ∀ v, ∑ k ∈ Finset.range (G.dist ρ v), ENNReal.ofReal (flowAt G ρ θ ((parent G ρ)^[k] v)) /
+      ENNReal.ofReal (c (edge G ρ ((parent G ρ)^[k] v))) =
+        ENNReal.ofReal (lyapunov G ρ (fun v ↦ c (edge G ρ v)) θ v) := fun v ↦ by
+    have h3 := h.sum_path
+      (fun u ↦ ENNReal.ofReal (flowAt G ρ θ u) / ENNReal.ofReal (c (edge G ρ u))) v
+    have h4 := h.sum_path (fun u ↦ flowAt G ρ θ u / c (edge G ρ u)) v
+    simp only [RWRETrees.RootedTree.root_ofGraph] at h3 h4
+    rw [lyapunov, h3, h4, ENNReal.ofReal_sum_of_nonneg]
+    · exact Finset.sum_congr rfl fun u hu ↦
+        (ENNReal.ofReal_div_of_pos (hc u (RWRETrees.RootedTree.mem_path _ |>.1 hu).1)).symm
+    · intro u hu
+      have hu0 : u ≠ ρ := (RWRETrees.RootedTree.mem_path _ |>.1 hu).1
+      exact div_nonneg (hθ.nonneg u hu0) (hc u hu0).le
+  simp only [h2]
+  constructor
+  · rintro ⟨S, hS⟩
+    exact ⟨ENNReal.ofReal S, ENNReal.ofReal_lt_top, fun v ↦ ENNReal.ofReal_le_ofReal (hS ⟨v, rfl⟩)⟩
+  · rintro ⟨C, hC, hb⟩
+    refine ⟨C.toReal, ?_⟩
+    rintro _ ⟨v, rfl⟩
+    exact (ENNReal.ofReal_le_iff_le_toReal hC.ne).1 (hb v)
+
+/-- **Lemma 3.1 for conductances in `(0, ∞)`.** If the random walk with the adapted conductances is transient, then
+the cluster of the root is infinite with positive probability. -/
+theorem lemma_3_1_of_isTransient {V : Type*} [Infinite V] [MeasurableSpace V] [DiscreteMeasurableSpace V]
     (G : SimpleGraph V) [G.LocallyFinite] (isTree : G.IsTree) (ρ : V)
     -- a quasi-independent percolation, where `O` is the random set of the open edges
     {Ω : Type*} [MeasurableSpace Ω] (Q : Measure Ω) [IsProbabilityMeasure Q] (O : Ω → Set (Sym2 V))
     (measurable : ∀ e ∈ G.edgeSet, MeasurableSet {ω | e ∈ O ω})
     (isQuasiIndependent : IsQuasiIndependent G ρ Q O)
     -- the adapted conductances
-    (c : Sym2 V → ℝ) (isAdapted : IsAdapted G ρ Q O c) (c_pos : ∀ e ∈ G.edgeSet, 0 < c e)
+    (c : Sym2 V → ℝ) (c_pos : ∀ e ∈ G.edgeSet, 0 < c e)
+    (c_def : ∀ v, v ≠ ρ → ENNReal.ofReal (c (edge G ρ v)) = adaptedConductance G ρ Q O v)
     -- the random walk with these conductances is transient
     (transient : IsTransient G (conductanceEnv G c)) :
     0 < Q {ω | (cluster G ρ (O ω)).Infinite} := by
+  obtain ⟨θ, hθ, hθ1, C, hC, hb⟩ := (isTransient_conductanceEnv_iff G isTree ρ c c_pos).1 transient
+  refine lemma_3_1 G isTree ρ Q O measurable isQuasiIndependent ⟨θ, hθ, hθ1, C, hC, fun v ↦ ?_⟩
+  refine le_trans (le_of_eq ?_) (hb v)
   have h := represents_ofGraph G isTree ρ
-  have hE := h.isEnvironment_conductanceEnv c_pos
-  have h1 := RWRETrees.Percolation.measure_infinite_cluster_pos (h.measurableSet_open measurable)
-    (h.isQuasiIndependent_iff.1 isQuasiIndependent) (h.isAdapted_iff.1 isAdapted)
-    (fun v hv ↦ h.pos_of_forall_edgeSet c_pos hv)
-    ((h.hasConductance_iff hE fun v _ ↦ rfl).2 fun v u _ ↦ rfl) ((h.isTransient_iff hE).1 transient)
-  have h2 : ∀ ω, cluster G ρ (O ω) = _ := fun ω ↦ h.cluster_eq (O ω)
-  simp only [h2]
-  exact h1
+  have h3 := h.sum_path
+    (fun u ↦ ENNReal.ofReal (flowAt G ρ θ u) / adaptedConductance G ρ Q O u) v
+  have h4 := h.sum_path
+    (fun u ↦ ENNReal.ofReal (flowAt G ρ θ u) / ENNReal.ofReal (c (edge G ρ u))) v
+  simp only [RWRETrees.RootedTree.root_ofGraph] at h3 h4
+  rw [h3, h4]
+  exact Finset.sum_congr rfl fun u hu ↦ by
+    rw [c_def u (RWRETrees.RootedTree.mem_path _ |>.1 hu).1]
 
 /-- **Proposition 3.2.** In part (b) there is an event `B` with positive probability on which the cluster `𝒦_ρ` is
 infinite and has an infinite subtree `𝒯*` with `br(𝒯*) > b`. The tree `𝒯*` is given by its set `S` of vertices. -/
@@ -684,6 +763,17 @@ theorem lemma_7_1 {V : Type*} [Infinite V] [MeasurableSpace V] [DiscreteMeasurab
   rw [mul_comm]
   exact h2.trans hn.le
 
+/-- **The two formulas for `D(t)`** in Section 7: almost surely
+`∑_v (L(v, t)² - ℓ_v²) = 2 ∫_0^t L(Z_s, s) ds` for all times `t` before the explosion. -/
+theorem clock_eq_integral {V : Type*} [MeasurableSpace V] (G : SimpleGraph V) [G.LocallyFinite] (ρ : V)
+    {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω) (ℓ : V → ℝ) (Z : ℝ → Ω → V) (X : ℕ → Ω → V)
+    (S : ℕ → Ω → ℝ) (isVertexReinforcedJumpProcess : IsVertexReinforcedJumpProcess G ρ P ℓ Z X S) :
+    ∀ᵐ ω ∂P, ∀ t, BeforeExplosion (fun k ↦ S k ω) t →
+      clock ℓ (fun s ↦ Z s ω) t = 2 * ∫ s in (0 : ℝ)..t, localTime ℓ (fun s ↦ Z s ω) (Z s ω) s := by
+  filter_upwards [isVertexReinforcedJumpProcess.time_pos, isVertexReinforcedJumpProcess.path]
+    with ω h1 h2 t ht
+  exact clock_eq_integral_of_path h1 h2 ht
+
 /-- **Lemma 7.2.** Let `Z̃_t = Z_{D⁻¹(t)}` be the time-changed process, that is, `Z̃_t = Z_r` for the time `r`
 with `D(r) = t`. The processes `Z̃` and `Υ` have the same finite-dimensional distributions. For times after
 the explosion the processes have no value. -/
@@ -773,14 +863,15 @@ theorem lemma_B_2 {V : Type*} [Infinite V] (G : SimpleGraph V) [G.LocallyFinite]
 
 /-- **The second formula in (3)**: `gr_p(𝒯) = limsup_n log (∑_{k = 1}^n M_k) / log n - 1`. -/
 theorem growthExponent_eq_sub_one {V : Type*} [Infinite V] (G : SimpleGraph V) [G.LocallyFinite]
-    (isTree : G.IsTree) (ρ : V) : growthExponent G ρ + 1 = limsup (fun n : ℕ ↦
-      ((Real.log (∑ k ∈ Finset.Icc 1 n, (levelCard G ρ k : ℝ)) / Real.log n : ℝ) : EReal)) atTop := by
+    (isTree : G.IsTree) (ρ : V) : growthExponent G ρ = limsup (fun n : ℕ ↦
+      ((Real.log (∑ k ∈ Finset.Icc 1 n, (levelCard G ρ k : ℝ)) / Real.log n : ℝ) : EReal)) atTop - 1 := by
   have h := represents_ofGraph G isTree ρ
   have h2 := h.growthExponent_eq
   have h3 := h.levelCard_eq
   simp only [RWRETrees.RootedTree.root_ofGraph] at h2 h3
   simp only [h2, h3]
-  exact RWRETrees.RootedTree.grp_add_one_eq _
+  rw [← EReal.coe_one, ← EReal.add_sub_cancel_right (a := RWRETrees.RootedTree.grp _) (b := 1),
+    EReal.coe_one, RWRETrees.RootedTree.grp_add_one_eq]
 
 /-! ### Appendix C -/
 

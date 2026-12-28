@@ -10,11 +10,13 @@ A percolation is given by the random set `O` of open edges.
 
 * `Percolation.connProb Q O x`: the probability `Q(ρ ↔ x)`.
 * `Percolation.IsQuasiIndependent`: Definition 2 of the paper, inequality (19).
-* `Percolation.IsAdapted`: the conductances adapted to the percolation.
+* `Percolation.adaptedCond`: the conductances adapted to the percolation, with values in `[0, ∞]`.
 * `Percolation.measure_infinite_cluster_pos`: Lemma 3.1, Theorem 5.19 in Lyons and Peres. If the
   random walk with the adapted conductances is transient, then the cluster of the root is infinite
-  with positive probability. The proof is by the second moment method for
-  `Z_N = ∑_{|x| = N} θ(x) 1{ρ ↔ x} / Q(ρ ↔ x)`.
+  with positive probability. An adapted conductance is infinite if the edge is open almost surely.
+  Therefore transience is expressed by the criterion in Proposition 2.2. The proof is by the second
+  moment method for `Z_N = ∑_{|x| = N} θ(x) 1{ρ ↔ x} / Q(ρ ↔ x)`.
+* `Percolation.measure_infinite_cluster_pos_of_isTransient`: the case of finite positive conductances.
 -/
 
 @[expose] public section
@@ -74,11 +76,10 @@ def IsQuasiIndependent (T : RootedTree V) (Q : Measure Ω) (O : Ω → Set V) : 
     Q.real (conn T O x ∩ conn T O y) * connProb T Q O (T.meet x y) ≤
       K * connProb T Q O x * connProb T Q O y
 
-/-- The function `c` is the family of conductances adapted to the percolation:
-`c(e) = Q(u ∈ 𝒦_ρ) / Q(e is closed ∣ u⁻¹ ∈ 𝒦_ρ)` for each edge `e = {u⁻¹, u}`. -/
-def IsAdapted (T : RootedTree V) (Q : Measure Ω) (O : Ω → Set V) (c : V → ℝ) : Prop :=
-  ∀ u, u ≠ T.root → c u = connProb T Q O u /
-    (ProbabilityTheory.cond Q (conn T O (T.parent u))).real {ω | u ∉ O ω}
+/-- The conductance adapted to the percolation: `ĉ(e) = Q(u ∈ 𝒦_ρ) / Q(e is closed ∣ u⁻¹ ∈ 𝒦_ρ)` for
+the edge `e = {u⁻¹, u}`, with values in `[0, ∞]`. -/
+noncomputable def adaptedCond (T : RootedTree V) (Q : Measure Ω) (O : Ω → Set V) (u : V) : ℝ≥0∞ :=
+  Q (conn T O u) / ProbabilityTheory.cond Q (conn T O (T.parent u)) {ω | u ∉ O ω}
 
 variable {Q : Measure Ω} {O : Ω → Set V}
 
@@ -120,12 +121,13 @@ theorem inv_connProb_eq (x : V) : (connProb T Q O x)⁻¹ =
     rw [T.sum_path_of_ne_root hx, ← add_assoc, ← ih]
     ring
 
-/-- The second moment bound: `Q(𝒦_ρ reaches level N) ≥ 1 / (K (1 + S))`. -/
+/-- The second moment bound: `Q(𝒦_ρ reaches level N) ≥ 1 / (K (1 + S))`. The flow `θ` vanishes on the
+edges that are almost surely not connected to the root. -/
 theorem le_measure_reach (hO : ∀ e, MeasurableSet {ω | e ∈ O ω}) {K : ℝ} (hK : 0 < K)
     (hqi : ∀ x y, x ≠ T.root → y ≠ T.root →
       Q.real (conn T O x ∩ conn T O y) * connProb T Q O (T.meet x y) ≤
         K * connProb T Q O x * connProb T Q O y)
-    (hpos : ∀ x, 0 < connProb T Q O x) {θ : T.Flow} (hθ : θ.IsUnit) {S : ℝ}
+    {θ : T.Flow} (hpos : ∀ x, 0 < θ x → 0 < connProb T Q O x) (hθ : θ.IsUnit) {S : ℝ}
     (hS : ∀ v, ∑ e ∈ T.path v,
       θ e * ((connProb T Q O e)⁻¹ - (connProb T Q O (T.parent e))⁻¹) ≤ S)
     {N : ℕ} (hN : 1 ≤ N) : (K * (1 + S))⁻¹ ≤ Q.real (reach T O N) := by
@@ -146,7 +148,9 @@ theorem le_measure_reach (hO : ∀ e, MeasurableSet {ω | e ∈ O ω}) {K : ℝ}
     have h1 : ∀ x ∈ T.levelSet N, ∫ ω, θ x / P x * (conn T O x).indicator (fun _ ↦ (1 : ℝ)) ω ∂Q =
         θ x := fun x _ ↦ by
       rw [integral_const_mul, integral_indicator_fun_one (hmeas x)]
-      exact div_mul_cancel₀ _ (hpos x).ne'
+      rcases (θ.nonneg x).eq_or_lt with h2 | h2
+      · rw [← h2, zero_div, zero_mul]
+      · exact div_mul_cancel₀ _ (hpos x h2).ne'
     rw [Finset.sum_congr rfl h1, θ.sum_levelSet]
     exact hθ
   -- the square of `Z_N`
@@ -175,15 +179,21 @@ theorem le_measure_reach (hO : ∀ e, MeasurableSet {ω | e ∈ O ω}) {K : ℝ}
       rw [integral_finsetSum _ fun y _ ↦ (hint2 x y).const_mul _]
       refine Finset.sum_le_sum fun y hy ↦ ?_
       rw [integral_const_mul, integral_indicator_fun_one ((hmeas x).inter (hmeas y))]
+      rcases (θ.nonneg x).eq_or_lt with hθx | hθx
+      · simp [← hθx]
+      rcases (θ.nonneg y).eq_or_lt with hθy | hθy
+      · simp [← hθy]
+      have hPm : 0 < P (T.meet x y) := (hpos x hθx).trans_le
+        (measureReal_mono (conn_anti (T.meet_isAnc_left x y)))
       have h2 := hqi x y (hroot x hx) (hroot y hy)
       have h3 : Q.real (conn T O x ∩ conn T O y) ≤ K * P x * P y * (P (T.meet x y))⁻¹ := by
-        rw [← div_eq_mul_inv, le_div_iff₀ (hpos _)]
+        rw [← div_eq_mul_inv, le_div_iff₀ hPm]
         exact h2
       have h4 : 0 ≤ θ x / P x * (θ y / P y) :=
-        mul_nonneg (div_nonneg (θ.nonneg x) (hpos x).le) (div_nonneg (θ.nonneg y) (hpos y).le)
+        mul_nonneg (div_nonneg hθx.le (hpos x hθx).le) (div_nonneg hθy.le (hpos y hθy).le)
       refine (mul_le_mul_of_nonneg_left h3 h4).trans_eq ?_
-      have := (hpos x).ne'
-      have := (hpos y).ne'
+      have := (hpos x hθx).ne'
+      have := (hpos y hθy).ne'
       field_simp
     refine (Finset.sum_le_sum h1).trans ?_
     -- the identity `1 / Q(ρ ↔ w) = 1 + ∑_{e ≤ w} 1 / c(e)`
@@ -260,10 +270,10 @@ theorem le_measure_reach (hO : ∀ e, MeasurableSet {ω | e ∈ O ω}) {K : ℝ}
   rw [h4] at h3
   linarith
 
-/-- **Lemma 3.1**, in terms of flows. Here `1 / Q(ρ ↔ u) - 1 / Q(ρ ↔ u⁻¹)` is the inverse of the
-adapted conductance of the edge `{u⁻¹, u}`, which is zero if the edge is open almost surely. -/
+/-- **Lemma 3.1**, in terms of the probabilities `Q(ρ ↔ u)`. Here `1 / Q(ρ ↔ u) - 1 / Q(ρ ↔ u⁻¹)` is the
+inverse of the adapted conductance of the edge `{u⁻¹, u}`. -/
 theorem measure_infinite_cluster_pos_of_flow (hO : ∀ e, MeasurableSet {ω | e ∈ O ω})
-    (hqi : IsQuasiIndependent T Q O) (hpos : ∀ x, 0 < connProb T Q O x) {θ : T.Flow}
+    (hqi : IsQuasiIndependent T Q O) {θ : T.Flow} (hpos : ∀ x, 0 < θ x → 0 < connProb T Q O x)
     (hθ : θ.IsUnit) (hb : BddAbove (Set.range fun v ↦ ∑ e ∈ T.path v,
       θ e * ((connProb T Q O e)⁻¹ - (connProb T Q O (T.parent e))⁻¹))) :
     0 < Q {ω | (T.cluster (O ω)).Infinite} := by
@@ -285,56 +295,82 @@ theorem measure_infinite_cluster_pos_of_flow (hO : ∀ e, MeasurableSet {ω | e 
     lt_of_lt_of_le (inv_pos.2 (mul_pos hK (by linarith))) h3
   exact (ENNReal.toReal_pos_iff.1 h4).1
 
-/-- The adapted conductances satisfy `1 / c(e) = 1 / Q(ρ ↔ u) - 1 / Q(ρ ↔ u⁻¹)`. -/
-theorem IsAdapted.inv_eq (hO : ∀ e, MeasurableSet {ω | e ∈ O ω}) {c : V → ℝ}
-    (hc : IsAdapted T Q O c) (hcpos : ∀ v, v ≠ T.root → 0 < c v) {u : V} (hu : u ≠ T.root) :
-    0 < connProb T Q O u ∧
-      (c u)⁻¹ = (connProb T Q O u)⁻¹ - (connProb T Q O (T.parent u))⁻¹ := by
-  have h1 := hc u hu
-  have h2 := hcpos u hu
-  have hP : 0 < connProb T Q O u := by
-    refine lt_of_le_of_ne (connProb_nonneg u) fun h ↦ ?_
-    rw [h1, ← h, zero_div] at h2
-    exact lt_irrefl _ h2
+/-- The adapted conductances satisfy `1 / ĉ(e) = 1 / Q(ρ ↔ u) - 1 / Q(ρ ↔ u⁻¹)`, if `Q(ρ ↔ u) > 0`. -/
+theorem inv_adaptedCond (hO : ∀ e, MeasurableSet {ω | e ∈ O ω}) {u : V} (hu : u ≠ T.root)
+    (hP : 0 < connProb T Q O u) : (adaptedCond T Q O u)⁻¹ =
+      ENNReal.ofReal ((connProb T Q O u)⁻¹ - (connProb T Q O (T.parent u))⁻¹) := by
   have hle : connProb T Q O u ≤ connProb T Q O (T.parent u) :=
     measureReal_mono (conn_anti (T.parent_isAnc u))
   have hPp : 0 < connProb T Q O (T.parent u) := hP.trans_le hle
-  refine ⟨hP, ?_⟩
-  have h3 : (ProbabilityTheory.cond Q (conn T O (T.parent u))).real {ω | u ∉ O ω} =
-      (connProb T Q O (T.parent u) - connProb T Q O u) / connProb T Q O (T.parent u) := by
-    rw [Measure.real, ProbabilityTheory.cond_apply (measurableSet_conn hO _), ENNReal.toReal_mul,
-      ENNReal.toReal_inv, ← Measure.real, ← Measure.real]
-    have h4 : conn T O (T.parent u) ∩ {ω | u ∉ O ω} =
-        conn T O (T.parent u) \ conn T O u := by
+  have h1 : ProbabilityTheory.cond Q (conn T O (T.parent u)) {ω | u ∉ O ω} =
+      ENNReal.ofReal ((connProb T Q O (T.parent u) - connProb T Q O u) / connProb T Q O (T.parent u)) := by
+    have h4 : conn T O (T.parent u) ∩ {ω | u ∉ O ω} = conn T O (T.parent u) \ conn T O u := by
       ext ω
       simp only [conn, Set.mem_inter_iff, Set.mem_ofPred_eq, Set.mem_sdiff,
         RootedTree.mem_cluster_iff_of_ne_root hu]
       tauto
-    rw [h4, measureReal_sdiff (conn_anti (T.parent_isAnc u)) (measurableSet_conn hO _)]
-    simp only [connProb]
-    rw [div_eq_inv_mul]
-  rw [h1, h3]
+    rw [ProbabilityTheory.cond_apply (measurableSet_conn hO _), h4, ENNReal.ofReal_div_of_pos hPp,
+      connProb, connProb, ← measureReal_sdiff (conn_anti (T.parent_isAnc u)) (measurableSet_conn hO _),
+      ofReal_measureReal, ofReal_measureReal, ENNReal.div_eq_inv_mul]
+  have h2 : Q (conn T O u) = ENNReal.ofReal (connProb T Q O u) := by
+    rw [connProb, ofReal_measureReal]
+  have h3 : ENNReal.ofReal (connProb T Q O u) ≠ 0 := (ENNReal.ofReal_pos.2 hP).ne'
+  rw [adaptedCond, h1, h2, ENNReal.inv_div (Or.inl ENNReal.ofReal_ne_top) (Or.inr h3),
+    ← ENNReal.ofReal_div_of_pos hP]
+  congr 1
   have := hP.ne'
   have := hPp.ne'
   field_simp
 
-/-- **Lemma 3.1** (Theorem 5.19 in Lyons and Peres). Let `Q` be a quasi-independent percolation on
-the tree. If the random walk with the adapted conductances is transient, then the cluster of the
-root is infinite with positive probability. -/
-theorem measure_infinite_cluster_pos [MeasurableSpace V] [DiscreteMeasurableSpace V]
+/-- **Lemma 3.1** (Theorem 5.19 in Lyons and Peres). Let `Q` be a quasi-independent percolation on the tree.
+Suppose that the random walk with the adapted conductances is transient, that is, there is a unit flow
+`θ` such that the sums `∑_{e ∈ 𝒫_v} θ(e) / ĉ(e)` are bounded (Proposition 2.2). Then the cluster of the root is
+infinite with positive probability. The values `0` and `∞` of `ĉ(e)` are allowed. -/
+theorem measure_infinite_cluster_pos (hO : ∀ e, MeasurableSet {ω | e ∈ O ω})
+    (hqi : IsQuasiIndependent T Q O) {θ : T.Flow} (hθ : θ.IsUnit) {C : ℝ≥0∞} (hC : C ≠ ∞)
+    (hb : ∀ v, ∑ e ∈ T.path v, ENNReal.ofReal (θ e) / adaptedCond T Q O e ≤ C) :
+    0 < Q {ω | (T.cluster (O ω)).Infinite} := by
+  -- the flow vanishes on the edges with `ĉ(e) = 0`
+  have hpos : ∀ x, 0 < θ x → 0 < connProb T Q O x := by
+    intro x hx
+    by_cases hx0 : x = T.root
+    · rw [hx0, connProb_root]
+      exact zero_lt_one
+    · refine lt_of_le_of_ne (connProb_nonneg x) fun h ↦ ?_
+      have h1 : Q (conn T O x) = 0 := by
+        rw [← ofReal_measureReal (μ := Q) (s := conn T O x), show Q.real (conn T O x) = 0 from h.symm,
+          ENNReal.ofReal_zero]
+      have h2 := (Finset.single_le_sum (f := fun e ↦ ENNReal.ofReal (θ e) / adaptedCond T Q O e)
+        (fun _ _ ↦ zero_le) (T.self_mem_path hx0)).trans (hb x)
+      rw [adaptedCond, h1, ENNReal.zero_div, ENNReal.div_zero (ENNReal.ofReal_pos.2 hx).ne'] at h2
+      exact hC (top_le_iff.1 h2)
+  refine measure_infinite_cluster_pos_of_flow hO hqi hpos hθ ⟨C.toReal, ?_⟩
+  rintro _ ⟨v, rfl⟩
+  have h1 : ∀ e ∈ T.path v, ENNReal.ofReal (θ e) / adaptedCond T Q O e =
+      ENNReal.ofReal (θ e * ((connProb T Q O e)⁻¹ - (connProb T Q O (T.parent e))⁻¹)) := by
+    intro e he
+    rcases (θ.nonneg e).eq_or_lt with h2 | h2
+    · rw [← h2, ENNReal.ofReal_zero, ENNReal.zero_div, zero_mul, ENNReal.ofReal_zero]
+    · rw [ENNReal.ofReal_mul h2.le, ← inv_adaptedCond hO (T.mem_path.1 he).1 (hpos e h2), div_eq_mul_inv]
+  have h2 := hb v
+  rw [Finset.sum_congr rfl h1] at h2
+  refine (ENNReal.ofReal_le_iff_le_toReal hC).1 (le_trans ?_ h2)
+  exact Finset.le_sum_of_subadditive _ ENNReal.ofReal_zero.le (fun _ _ ↦ ENNReal.ofReal_add_le) _ _
+
+/-- **Lemma 3.1** for conductances in `(0, ∞)`. If the random walk with the adapted conductances is transient, then
+the cluster of the root is infinite with positive probability. -/
+theorem measure_infinite_cluster_pos_of_isTransient [MeasurableSpace V] [DiscreteMeasurableSpace V]
     (hO : ∀ e, MeasurableSet {ω | e ∈ O ω}) (hqi : IsQuasiIndependent T Q O) {c : V → ℝ}
-    (hc : IsAdapted T Q O c) (hcpos : ∀ v, v ≠ T.root → 0 < c v) {ω : Env T}
-    (hω : ω.HasConductance c) (hT : ω.IsTransient) :
+    (hc : ∀ v, v ≠ T.root → ENNReal.ofReal (c v) = adaptedCond T Q O v)
+    (hcpos : ∀ v, v ≠ T.root → 0 < c v) {ω : Env T} (hω : ω.HasConductance c) (hT : ω.IsTransient) :
     0 < Q {ω | (T.cluster (O ω)).Infinite} := by
   obtain ⟨θ, hθ, S, hS⟩ := hT.exists_flow hω hcpos
-  refine measure_infinite_cluster_pos_of_flow hO hqi (fun x ↦ ?_) hθ ⟨S, ?_⟩
-  · by_cases hx : x = T.root
-    · rw [hx, connProb_root]
-      exact zero_lt_one
-    · exact (hc.inv_eq hO hcpos hx).1
-  · rintro _ ⟨v, rfl⟩
-    refine le_trans (le_of_eq ?_) (hS ⟨v, rfl⟩)
-    refine Finset.sum_congr rfl fun e he ↦ ?_
-    rw [← (hc.inv_eq hO hcpos (T.mem_path.1 he).1).2, div_eq_mul_inv]
+  refine measure_infinite_cluster_pos hO hqi hθ (C := ENNReal.ofReal S) ENNReal.ofReal_ne_top fun v ↦ ?_
+  refine le_trans (le_of_eq ?_) (ENNReal.ofReal_le_ofReal (hS ⟨v, rfl⟩))
+  have h1 : T.lyapunov c θ v = ∑ e ∈ T.path v, θ e / c e := rfl
+  rw [h1, ENNReal.ofReal_sum_of_nonneg fun e he ↦
+    div_nonneg (θ.nonneg e) (hcpos e (T.mem_path.1 he).1).le]
+  refine Finset.sum_congr rfl fun e he ↦ ?_
+  rw [ENNReal.ofReal_div_of_pos (hcpos e (T.mem_path.1 he).1), hc e (T.mem_path.1 he).1]
 
 end RWRETrees.Percolation

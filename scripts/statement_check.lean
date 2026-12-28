@@ -36,6 +36,9 @@ def restatements : List (Name × List Name) :=
    (`StatementCheck.proposition_2_6, [`RWRETrees.Env.cond_law_eq_doob_law]),
    (`StatementCheck.proposition_2_7, [`RWRETrees.Env.isStronglyTransient_iff]),
    (`StatementCheck.lemma_3_1, [`RWRETrees.Percolation.measure_infinite_cluster_pos]),
+   (`StatementCheck.isTransient_conductanceEnv_iff,
+      [`RWRETrees.Env.HasConductance.isTransient_iff_exists_flow]),
+   (`StatementCheck.lemma_3_1_of_isTransient, [`StatementCheck.lemma_3_1]),
    (`StatementCheck.proposition_3_2, [`RWRETrees.Percolation.isQuasiIndependent,
       `RWRETrees.Percolation.ae_finite_cluster, `RWRETrees.Percolation.exists_event_subtree]),
    (`StatementCheck.proposition_4_1, [`RWRETrees.measure_sup_rescaled_le]),
@@ -48,6 +51,7 @@ def restatements : List (Name × List Name) :=
    (`StatementCheck.lemma_5_2, [`RWRETrees.AsymptoticDrift.ae_tendsto_hitRoot]),
    (`StatementCheck.lemma_6_1, [`RWRETrees.IsERRW.map_eq_annealedLaw]),
    (`StatementCheck.lemma_7_1, [`RWRETrees.IsVRJP.nonexplosive]),
+   (`StatementCheck.clock_eq_integral, [`RWRETrees.IsJumpPath.clock_eq_integral]),
    (`StatementCheck.lemma_7_2, [`RWRETrees.IsVRJP.finiteDim_eq]),
    (`StatementCheck.lemma_A_1, [`RWRETrees.dirichletConverges_of_abscissa_lt,
       `RWRETrees.not_dirichletConverges_of_lt_abscissa]),
@@ -66,8 +70,13 @@ def restatements : List (Name × List Name) :=
    (`StatementCheck.exists_dirichletEnvironment, [`RWRETrees.exists_isDirichletEnv]),
    (`StatementCheck.vertexReinforcedJumpProcess_transition_law,
       [`RWRETrees.IsVRJP.tendsto_condProb_div]),
+   (`StatementCheck.exists_reinforcement_parameters, []),
+   (`StatementCheck.exists_initial_values, []),
+   (`StatementCheck.simpleRandomWalk_example, []),
    (`StatementCheck.example_after_theorem_1_4, []),
-   (`StatementCheck.halfLine_example, [])]
+   (`StatementCheck.exists_example_after_theorem_1_4, []),
+   (`StatementCheck.halfLine_example, []),
+   (`StatementCheck.binaryTree_example, [])]
 
 /-- The module in which the constant is declared. -/
 def moduleOf (env : Environment) (c : Name) : Name :=

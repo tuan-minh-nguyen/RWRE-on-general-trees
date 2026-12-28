@@ -17,7 +17,7 @@ degrees (`G.LocallyFinite`) and with infinitely many vertices. Its root is a ver
 `|v|` is `G.dist ρ v`, the set `𝒩_v` of neighbours is `G.neighborFinset v`, and `E` is the set
 `G.edgeSet` of the unordered pairs `s(u, v)` of adjacent vertices. As in the manuscript, an edge
 `e = {v⁻¹, v}` is often described by its endpoint `v ≠ ρ`, and `|e| = |v|`. The path from the root to
-`v` consists of the vertices `v⁻¹, v⁻², …`, which are written as `(parent G ρ)^[k] v`; hence a sum over
+`v` consists of the vertices `v, v⁻¹, v⁻², …`, which are written as `(parent G ρ)^[k] v`; hence a sum over
 `e ∈ 𝒫_v` is a sum over `k < |v|`. Quantities that can be infinite take values in `[0, ∞]`, that is
 `ℝ≥0∞`, or in `[-∞, ∞]`, that is `EReal`. The set `V` carries the `σ`-field of all subsets, and the
 space `ℕ → V` of paths carries the product `σ`-field. -/
@@ -333,11 +333,12 @@ def IsQuasiIndependent : Prop :=
     Q.real {ω | x ∈ cluster G ρ (O ω) ∧ y ∈ cluster G ρ (O ω)} * Q.real {ω | z ∈ cluster G ρ (O ω)} ≤
       K * Q.real {ω | x ∈ cluster G ρ (O ω)} * Q.real {ω | y ∈ cluster G ρ (O ω)}
 
-/-- The numbers `c(e)` are the conductances adapted to the percolation:
-`c(e) = Q(v ∈ 𝒦_ρ) / Q(e is closed ∣ v⁻¹ ∈ 𝒦_ρ)` for `e = {v⁻¹, v}`. -/
-def IsAdapted (c : Sym2 V → ℝ) : Prop :=
-  ∀ v, v ≠ ρ → c (edge G ρ v) = Q.real {ω | v ∈ cluster G ρ (O ω)} /
-    (ProbabilityTheory.cond Q {ω | parent G ρ v ∈ cluster G ρ (O ω)}).real {ω | edge G ρ v ∉ O ω}
+/-- The conductance `ĉ(e) = Q(v ∈ 𝒦_ρ) / Q(e is closed ∣ v⁻¹ ∈ 𝒦_ρ)` adapted to the percolation, for the edge
+`e = {v⁻¹, v}`, with values in `[0, ∞]`. It is infinite if the edge is open almost surely whenever `v⁻¹` is in the
+cluster, and it is zero if `v` is almost surely not in the cluster. -/
+noncomputable def adaptedConductance (v : V) : ℝ≥0∞ :=
+  Q {ω | v ∈ cluster G ρ (O ω)} /
+    ProbabilityTheory.cond Q {ω | parent G ρ v ∈ cluster G ρ (O ω)} {ω | edge G ρ v ∉ O ω}
 
 end Percolation
 
@@ -449,7 +450,7 @@ def IsVertexReinforcedJumpProcess [G.LocallyFinite] (ℓ : V → ℝ) (Z : ℝ �
     (fun n ω u ↦ localTime ℓ (fun s ↦ Z s ω) u (jumpTime (fun k ↦ S k ω) n)) Z X S
 
 /-- The clock `D(t) = ∑_{v ∈ V} (L(v, t)² - ℓ_v²)` of the time change in Section 7, for a path `z`. The
-formula `D(t) = 2 ∫_0^t L(z_s, s) ds` is proved in `Reinforced.lean`. -/
+formula `D(t) = 2 ∫_0^t L(z_s, s) ds` is proved in `Lemmas.lean`. -/
 noncomputable def clock {V : Type*} (ℓ : V → ℝ) (z : ℝ → V) (t : ℝ) : ℝ :=
   ∑' v, (localTime ℓ z v t ^ 2 - ℓ v ^ 2)
 

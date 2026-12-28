@@ -211,6 +211,117 @@ def IsVertexReinforcedJumpProcess [G.LocallyFinite] (ℓ : V → ℝ) (Z : ℝ �
     (fun n ω u ↦ localTime ℓ (fun s ↦ Z s ω) u (jumpTime (fun k ↦ S k ω) n)) Z X S
 ```
 
+### The definitions for the lemmas
+
+The following definitions occur only in the statements of the lemmas and propositions. Conductances and flows ([(9)](../paper/main.tex#L329), [Definition 1](../paper/main.tex#L343), [(10)](../paper/main.tex#L353)) and the walk that is conditioned to hit a set ([Section 2.3](../paper/main.tex#L514)):
+
+```lean
+noncomputable def conductance (ω : V → V → ℝ) (v : V) : ℝ :=
+  ∏ k ∈ Finset.range (G.dist ρ v), ratio G ρ ω ((parent G ρ)^[k] v)
+
+noncomputable def conductanceEnv [G.LocallyFinite] (c : Sym2 V → ℝ) (v u : V) : ℝ :=
+  c s(v, u) / ∑ w ∈ G.neighborFinset v, c s(v, w)
+
+structure IsFlow [G.LocallyFinite] (θ : V → V → ℝ) : Prop where
+  antisymm : ∀ v, v ≠ ρ → θ v (parent G ρ v) = -θ (parent G ρ v) v
+  node_law : ∀ v, v ≠ ρ → ∑ u ∈ G.neighborFinset v, θ v u = 0
+  nonneg : ∀ v, v ≠ ρ → 0 ≤ θ (parent G ρ v) v
+
+noncomputable def strength [G.LocallyFinite] (θ : V → V → ℝ) : ℝ := ∑ u ∈ G.neighborFinset ρ, θ ρ u
+
+noncomputable def flowAt (θ : V → V → ℝ) (v : V) : ℝ := θ (parent G ρ v) v
+
+noncomputable def lyapunov (c : V → ℝ) (θ : V → V → ℝ) (v : V) : ℝ :=
+  ∑ k ∈ Finset.range (G.dist ρ v), flowAt G ρ θ ((parent G ρ)^[k] v) / c ((parent G ρ)^[k] v)
+
+noncomputable def hitProb [MeasurableSpace V] (ω : V → V → ℝ) (W : Set V) (v : V) : ℝ :=
+  (quenchedLaw G ω v).real {x | ∃ n, x n ∈ W}
+
+noncomputable def doobTransform [MeasurableSpace V] (ω : V → V → ℝ) (W : Set V) (v u : V) : ℝ :=
+  if v ∈ W ∧ u ∉ W then ω v u else hitProb G ω W u / hitProb G ω W v * ω v u
+```
+
+Percolation ([Section 3](../paper/main.tex#L553)):
+
+```lean
+def cluster (o : Set (Sym2 V)) : Set V := {x | (SimpleGraph.fromEdgeSet (o ∩ G.edgeSet)).Reachable ρ x}
+
+def IsMeet (z x y : V) : Prop :=
+  (IsAncestor G ρ z x ∧ IsAncestor G ρ z y) ∧
+    ∀ w, IsAncestor G ρ w x → IsAncestor G ρ w y → G.dist ρ w ≤ G.dist ρ z
+
+def IsQuasiIndependent : Prop :=
+  ∃ K : ℝ, 0 < K ∧ ∀ x y z, x ≠ ρ → y ≠ ρ → IsMeet G ρ z x y →
+    Q.real {ω | x ∈ cluster G ρ (O ω) ∧ y ∈ cluster G ρ (O ω)} * Q.real {ω | z ∈ cluster G ρ (O ω)} ≤
+      K * Q.real {ω | x ∈ cluster G ρ (O ω)} * Q.real {ω | y ∈ cluster G ρ (O ω)}
+
+noncomputable def adaptedConductance (v : V) : ℝ≥0∞ :=
+  Q {ω | v ∈ cluster G ρ (O ω)} /
+    ProbabilityTheory.cond Q {ω | parent G ρ v ∈ cluster G ρ (O ω)} {ω | edge G ρ v ∉ O ω}
+```
+
+Sums of independent random variables ([Section 4.1](../paper/main.tex#L636)) and the tree $\mathcal T^{n_0}$ ([Section 4.2](../paper/main.tex#L822)):
+
+```lean
+noncomputable def psi (j : ℕ) (x : ℝ) : EReal :=
+  (j : EReal) * ENNReal.log (∫⁻ ω, ENNReal.ofReal (Real.exp (x * Y j ω)) ∂P)
+
+noncomputable def partialSum (k : ℕ) (ω : Ω) : ℝ := ∑ j ∈ Finset.Icc 1 k, Y j ω
+
+noncomputable def rescaledSum (N n : ℕ) (t : ℝ) (ω : Ω) : ℝ :=
+  (partialSum Y ⌊(N : ℝ) * (n : ℝ) ^ t⌋₊ ω - partialSum Y N ω) / Real.log n
+
+noncomputable def rateFunction (y : ℝ) : EReal :=
+  ⨆ x ∈ Set.Ioo (0 : ℝ) 1, (((x * y : ℝ) : EReal) - liminf (fun j ↦ psi P Y j x) atTop)
+
+abbrev PowerVertex (n₀ : ℕ) : Type _ := {v : V // v = ρ ∨ ∃ k : ℕ, G.dist ρ v = n₀ ^ k}
+
+def powerGraph (n₀ : ℕ) : SimpleGraph (PowerVertex G ρ n₀) :=
+  SimpleGraph.fromRel fun u v ↦ ((u : V) = ρ ∧ G.dist ρ (v : V) = 1) ∨
+    ((u : V) ≠ ρ ∧ (v : V) ≠ ρ ∧ IsAncestor G ρ (u : V) v ∧ G.dist ρ (v : V) = n₀ * G.dist ρ (u : V))
+```
+
+The Dirichlet distribution ([Lemma 6.1](../paper/main.tex#L1262)), the time change of the vertex-reinforced jump process ([Section 7](../paper/main.tex#L1379)), the inverse Gaussian distribution and the mixture of Markov jump processes ([Lemma 7.2](../paper/main.tex#L1390)):
+
+```lean
+noncomputable def dirichletLaw {ι : Type*} [Fintype ι] (a : ι → ℝ) : Measure (ι → ℝ) :=
+  (Measure.pi fun i ↦ gammaMeasure (a i) 1).map fun x i ↦ x i / ∑ j, x j
+
+noncomputable def clock {V : Type*} (ℓ : V → ℝ) (z : ℝ → V) (t : ℝ) : ℝ :=
+  ∑' v, (localTime ℓ z v t ^ 2 - ℓ v ^ 2)
+
+def BeforeExplosion (s : ℕ → ℝ) (t : ℝ) : Prop := 0 ≤ t ∧ ∃ n, t < jumpTime s n
+
+noncomputable def inverseGaussianLaw (μ lam : ℝ) : Measure ℝ :=
+  volume.withDensity fun x ↦ ENNReal.ofReal (if 0 < x then
+    √(lam / (2 * Real.pi * x ^ 3)) * Real.exp (-(lam * (x - μ) ^ 2 / (2 * μ ^ 2 * x))) else 0)
+
+noncomputable def mixtureRate {V : Type*} (G : SimpleGraph V) (ρ : V) (ℓ lam : V → ℝ) (v u : V) : ℝ :=
+  if IsParent G ρ v u then 1 / 2 * (ℓ u * lam u / ℓ v) else 1 / 2 * (ℓ u / (ℓ v * lam v))
+
+structure IsMixture [G.LocallyFinite] (ℓ : V → ℝ) (Λ : V → Ω → ℝ) (Z : ℝ → Ω → V) (X : ℕ → Ω → V)
+    (S : ℕ → Ω → ℝ) : Prop where
+  measurable : ∀ v, v ≠ ρ → Measurable (Λ v)
+  indep : iIndepFun (fun v : {v // v ≠ ρ} ↦ Λ v) P
+  law : ∀ v, v ≠ ρ → P.map (Λ v) = inverseGaussianLaw 1 (ℓ v * ℓ (parent G ρ v))
+  process : IsJumpProcess G ρ P (⨆ v : {v // v ≠ ρ}, MeasurableSpace.comap (Λ v) inferInstance)
+    (fun n ω u ↦ mixtureRate G ρ ℓ (fun v ↦ Λ v ω) (X n ω) u) Z X S
+```
+
+The boundary of the tree ([Section 2.2](../paper/main.tex#L402)):
+
+```lean
+def IsBoundaryDist (ξ η : ℕ → V) (r : ℝ) : Prop :=
+  (ξ = η ∧ r = 0) ∨
+    ∃ n, ξ n = η n ∧ (∀ m, ξ m = η m → m ≤ n) ∧ r = if n = 0 then 1 else 1 / (n : ℝ)
+
+noncomputable def coveringNumber (𝒳 : Type*) [PseudoMetricSpace 𝒳] (ε : ℝ) : ℕ :=
+  sInf {n | ∃ C : Fin n → Set 𝒳, (⋃ i, C i) = Set.univ ∧ ∀ i, ∀ x ∈ C i, ∀ y ∈ C i, dist x y ≤ ε}
+
+noncomputable def upperMinkowskiDimension (𝒳 : Type*) [PseudoMetricSpace 𝒳] : EReal :=
+  limsup (fun ε : ℝ ↦ ((Real.log (coveringNumber 𝒳 ε) / Real.log (1 / ε) : ℝ) : EReal)) (𝓝[>] 0)
+```
+
 ## The theorems of Section 1.1
 
 ### Theorem 1.1 and Corollary 1.2
@@ -363,7 +474,7 @@ The table contains every variable, hypothesis and instance argument of the six t
 | `V`, `G : SimpleGraph V`, `ρ : V` | typing | the vertices, the edges and the root of $\mathcal T$ |
 | `[MeasurableSpace V]`, `[DiscreteMeasurableSpace V]` | typing | all subsets of $V$ are measurable |
 | `[Infinite V]`, `[G.LocallyFinite]`, `isTree` | standing | $\mathcal T$ is an infinite locally finite tree, [Section 1.1](../paper/main.tex#L99) |
-| `Ω`, `[MeasurableSpace Ω]`, `P : Measure Ω`, `[IsProbabilityMeasure P]` | standing | the probability space, [Section 1.1](../paper/main.tex#L102) |
+| `Ω`, `[MeasurableSpace Ω]`, `P : Measure Ω`, `[IsProbabilityMeasure P]` | standing | the probability space, [Section 1.1](../paper/main.tex#L102). In Lean it is arbitrary, and the environment is a random variable on it. |
 | `env`, `isRandomEnvironment` | standing | the random environment: the vectors $\omega_v$ are independent, and $\omega_{v,u}\gt0$ almost surely for neighbours $u$, $v$ |
 | `φ`, `_φ_proper`, `_φ_lsc`, `_φ_convex`, `_φ_zero`, `φ_finite`, `condition_5` | stated | the function $\varphi$ and (5) in Corollary 1.2 |
 | `q`, `q_def` in Corollary 1.2 and in Theorem 1.5 | stated | the definitions of $q$ and $q_\beta$ |
@@ -383,21 +494,24 @@ The proof of Corollary 1.2 does not use that $\varphi$ is proper, lower semicont
 
 In the following places the text of the manuscript leaves a choice, or Lean needs a more precise formulation.
 
-* **Recurrence and transience.** The walk in a fixed environment is recurrent if for each starting point almost surely every vertex is visited infinitely often, and it is transient if for each starting point almost surely every vertex is visited only finitely often. It is positive recurrent (null recurrent) if it is recurrent and the expected return times of all vertices are finite (infinite). Since the walk is irreducible, the choice of the starting point and of the vertex does not matter ([`Env.isRecurrent_iff`](../RWRETrees/Walk/Recurrence.lean), [`Env.isTransient_iff`](../RWRETrees/Walk/Recurrence.lean), [`Env.HasConductance.isPositiveRecurrent_iff`](../RWRETrees/Walk/ReturnTime.lean), [`Env.HasConductance.isNullRecurrent_iff`](../RWRETrees/Walk/ReturnTime.lean)). A statement that holds almost surely holds for almost every environment, as in the manuscript.
+* **Recurrence and transience.** The walk in a fixed environment is recurrent if for each starting point almost surely every vertex is visited infinitely often, and it is transient if for each starting point almost surely every vertex is visited only finitely often. It is positive recurrent (null recurrent) if it is recurrent and the expected return times of all vertices are finite (infinite). Since the walk is irreducible, the choice of the starting point and of the vertex does not matter ([`Env.isTransient_or_isRecurrent`](../RWRETrees/Walk/Recurrence.lean), [`Env.isRecurrent_iff`](../RWRETrees/Walk/Recurrence.lean), [`Env.isTransient_iff`](../RWRETrees/Walk/Recurrence.lean), [`Env.HasConductance.isPositiveRecurrent_iff`](../RWRETrees/Walk/ReturnTime.lean), [`Env.HasConductance.isNullRecurrent_iff`](../RWRETrees/Walk/ReturnTime.lean)). A statement that holds almost surely holds for almost every environment, as in the manuscript.
 * **The reinforced processes** are not Markov chains. The edge-reinforced random walk is almost surely recurrent (transient) if almost surely every vertex is visited infinitely often (finitely often). The vertex-reinforced jump process is almost surely recurrent (transient) if almost surely for each vertex the set of the times that the process spends there is unbounded (bounded).
-* **The vertex-reinforced jump process.** The manuscript describes the process by $\mathbb P(Z_{t+h}=v\mid\mathcal H_t)=L(v,t)h+o(h)$ on the event $\lbrace Z_t\sim v\rbrace$. In Lean the process is given by its positions $X_0,X_1,\dots$ and its holding times $S_0,S_1,\dots$ Given the past up to the $n$-th jump, which takes place at the time $\tau_n=S_0+\dots+S_{n-1}$, the next jump leads to the neighbour $u$ of $X_n$ and happens after a time larger than $s$ with probability $\frac{r(u)}Re^{-Rs}$, where $r(u)=L(u,\tau_n)$ and $R$ is the sum of these rates over the neighbours of $X_n$. The numbers $L(u,t)$ for the neighbours $u$ of $X_n$ do not change before the next jump. A process of this form exists for all positive $\ell_v$ ([`exists_isVertexReinforcedJumpProcess`](../StatementCheck/Examples.lean)), and it has the transition law in the manuscript ([`vertexReinforcedJumpProcess_transition_law`](../StatementCheck/Examples.lean)). In this theorem $h$ tends to $0$ along an arbitrary sequence of positive numbers, because the conditional probability is defined up to a null set for each $h$.
+* **The vertex-reinforced jump process.** The manuscript describes the process by $\mathbb P(Z_{t+h}=v\mid\mathcal H_t)=L(v,t)h+o(h)$ on the event $\lbrace Z_t\sim v\rbrace$. This means that the process jumps at time $t$ to a neighbour $v$ of its position with the rate $L(v,t)$, and that there are no other jumps. In Lean the process is given by its positions $X_0,X_1,\dots$ and its holding times $S_0,S_1,\dots$ Given the past up to the $n$-th jump, which takes place at the time $\tau_n=S_0+\dots+S_{n-1}$, the next jump leads to the neighbour $u$ of $X_n$ and happens after a time larger than $s$ with probability $\frac{r(u)}Re^{-Rs}$, where $r(u)=L(u,\tau_n)$ and $R$ is the sum of these rates over the neighbours of $X_n$. The numbers $L(u,t)$ for the neighbours $u$ of $X_n$ do not change before the next jump. A process of this form exists for all positive $\ell_v$ ([`exists_isVertexReinforcedJumpProcess`](../StatementCheck/Examples.lean)). If it does not explode, which is true under the assumptions of Theorem 1.6 by Lemma 7.1, and if the random variables $Z_t$ are measurable, then it has the transition law in the manuscript ([`vertexReinforcedJumpProcess_transition_law`](../StatementCheck/Examples.lean)). In this theorem $h$ tends to $0$ along an arbitrary sequence of positive numbers, because the conditional probability is defined up to a null set for each $h$. We do not claim the converse. The transition law holds almost surely for each fixed $t$, and this does not exclude further jumps at random times, for example one unit of time after the first jump.
 * **Assumption 1.3.** The expectation in (a) and the moments in (b) are those of real random variables, so that they have to exist. For the edges far from the root the expectation exists by (c), where the variances have values in $[0,\infty]$. The existence of the moments is a part of (b).
 * **The tree $\mathcal T_\infty$.** The leaves other than the root are removed step by step, and $V_\infty$ is the set of the vertices that are never removed. A leaf is a vertex with exactly one neighbour in the remaining tree. The number $\lvert v_\ast\rvert$ is the largest level of a vertex of $V_\infty$ on the path from the root to $v$.
-* **Cutsets.** A cutset is a minimal set of edges that separates the root from infinity. If the set of $\lambda$ in (1) is empty, then $\mathrm{br_r}(\mathcal T)=0$.
+* **Cutsets.** A cutset is a minimal set of edges that separates the root from infinity. The manuscript adds that each infinite self-avoiding path from the root uses exactly one edge of the cutset. This property alone admits additional edges that lie on no such path. They only increase the sums in (1) and (2), so that the infima are the same. If the set of $\lambda$ in (1) is empty, then $\mathrm{br_r}(\mathcal T)=0$.
+* **Adapted conductances.** The number $\widehat c(e)$ in [Section 3](../paper/main.tex#L568) for the edge $e=\lbrace u^{-1},u\rbrace$ is infinite if, almost surely, the edge is open whenever $u^{-1}$ is connected to the root. This occurs in the proof of Theorem 1.1, where all edges at the root are open. In Lean $\widehat c(e)$ has values in $[0,\infty]$. A random walk with infinite conductances is not defined, and therefore Lemma 3.1 expresses its transience by the criterion in Proposition 2.2: there is a unit flow $\theta$ such that the sums $\sum_{e\in\mathcal P_v}\theta(e)/\widehat c(e)$ are bounded. If all conductances belong to $(0,\infty)$, then this is equivalent to the transience of the random walk ([`isTransient_conductanceEnv_iff`](../StatementCheck/Lemmas.lean)).
+* **The Dirichlet distribution** with the parameters $a_i\gt0$ is defined as the law of $\Gamma_i/\sum_j\Gamma_j$, where the $\Gamma_i$ are independent and have the Gamma distributions with the shape parameters $a_i$.
 * **Condition (5)** contains the words "for every $e\in E$", but the condition does not depend on an edge.
 
 ### Conventions
 
-* **Expectations** of non-negative random variables have values in $[0,\infty]$ and exist without any assumption. The expectation $\mathbb E[A_e^x]$ and its logarithm can be infinite. Mathlib assigns the value $0$ to the usual integral of a function that is not integrable; this concerns only $\mathbb E[B_e]$ and the moments of $B_e$, see above.
+* **Expectations** of non-negative random variables have values in $[0,\infty]$ and exist without any assumption. The expectation $\mathbb E[A_e^x]$ and its logarithm can be infinite. Mathlib assigns the value $0$ to the usual integral of a function that is not integrable. In the hypotheses of the theorems of Section 1.1 this could occur only for $\mathbb E[B_e]$ and the moments of $B_e$; see "Assumption 1.3" above. In Theorem 4.3 the integrability of $I(\gamma')$ is a part of the statement.
 * **Extended real numbers.** The numbers $\overline\varphi(x)$, $\underline\varphi(x)$, $\overline q$, $\underline q$ and $\mathrm{gr_p}(\mathcal T)$ have values in $[-\infty,\infty]$, and $\mathrm{br_r}(\mathcal T)$ and $\mathrm{br}(\mathcal T)$ have values in $[0,\infty]$. The comparisons in the theorems are comparisons of such numbers.
 * **The conditional expectation** $E_{\omega,\rho}[\tau^+\mid\tau^+\lt\infty]$ is the expectation with respect to the law $P_{\omega,\rho}(\cdot\mid\tau^+\lt\infty)$. For almost every environment the event $\tau^+\lt\infty$ has a positive probability.
-* **Null sets.** In (4) a denominator can be zero on a null set of environments. Lean defines $x/0=0$, and this does not change the statements. Lean also defines $\log0=0$ and $1/0=0$ for real numbers; this concerns the terms for $n\le1$ in the limits as $n\to\infty$.
-* **The values `ω v u`** for vertices $u$, $v$ that are not neighbours are not used.
+* **Null sets.** In (4) a denominator can be zero on a null set of environments. Lean defines $x/0=0$, and this does not change the statements. The conditional probabilities given an event of probability zero are $0$ in Lean; in the second inequality of Definition 2 both sides are then zero. Lean also defines $\log0=0$ and $1/0=0$ for real numbers; this concerns the terms for $n\le1$ in the limits as $n\to\infty$.
+* **The values `ω v u`** for vertices $u$, $v$ that are not neighbours have no influence on the statements.
+* **Sequences** are indexed by $0,1,2,\dots$ in Lean. The random variables $Y_1,Y_2,\dots$ in Section 4.1 are therefore accompanied by a random variable $Y_0$, which does not occur in the assertions; one can take $Y_0=0$. In the same way there is a random variable $U_\rho$ in Lemma 4.6.
 * **Maxima and minima** over the edges or vertices at the level $n$ are suprema and infima over finite sets that are not empty.
 
 ### The lemmas
@@ -408,14 +522,14 @@ The table refers to [Lemmas.lean](../StatementCheck/Lemmas.lean). The correspond
 | --- | --- | --- |
 | [Proposition 2.1](../paper/main.tex#L337) | [`proposition_2_1`](../StatementCheck/Lemmas.lean) | none |
 | [Proposition 2.2](../paper/main.tex#L367) | [`proposition_2_2`](../StatementCheck/Lemmas.lean) | none |
-| $\dim_{\mathcal H}(\partial\mathcal T)=\mathrm{br_r}(\mathcal T)$ in [Section 2.2](../paper/main.tex#L402) | [`hausdorff_dimension`](../StatementCheck/Lemmas.lean) | The Hausdorff dimension is that of Mathlib. The boundary is any metric space whose points are the infinite self-avoiding paths from the root, with the metric $d$. |
+| $\dim_{\mathcal H}(\partial\mathcal T)=\mathrm{br_r}(\mathcal T)$ in [Section 2.2](../paper/main.tex#L402) | [`hausdorff_dimension`](../StatementCheck/Lemmas.lean) | The Hausdorff dimension is that of Mathlib. The boundary is any metric space whose points are the infinite self-avoiding paths from the root, with the metric $d$. The tree may be finite. |
 | [Proposition 2.3](../paper/main.tex#L433) | [`proposition_2_3`](../StatementCheck/Lemmas.lean) | The conductances are positive numbers. The number $n$ does not occur in the conclusion. |
 | [Proposition 2.4](../paper/main.tex#L465) | [`proposition_2_4`](../StatementCheck/Lemmas.lean) | none |
 | [Proposition 2.5](../paper/main.tex#L493) | [`proposition_2_5`](../StatementCheck/Lemmas.lean) | none |
-| [Proposition 2.6](../paper/main.tex#L529) | [`proposition_2_6`](../StatementCheck/Lemmas.lean) | The statement contains that $\widetilde\omega$ is an environment. |
-| [Proposition 2.7](../paper/main.tex#L536) | [`proposition_2_7`](../StatementCheck/Lemmas.lean) | none |
-| [Lemma 3.1](../paper/main.tex#L569) | [`lemma_3_1`](../StatementCheck/Lemmas.lean) | The adapted conductances are assumed to be positive and finite, so that the random walk is defined. |
-| [Proposition 3.2](../paper/main.tex#L577) | [`proposition_3_2`](../StatementCheck/Lemmas.lean) | In part (b) there is an event with positive probability on which the assertion holds. |
+| [Proposition 2.6](../paper/main.tex#L529) | [`proposition_2_6`](../StatementCheck/Lemmas.lean) | The statement contains that $\widetilde\omega$ is an environment. The numbers $\omega_{v,u}$ may be zero. |
+| [Proposition 2.7](../paper/main.tex#L536) | [`proposition_2_7`](../StatementCheck/Lemmas.lean) | The starting vertex is omitted, because transience does not depend on it. |
+| [Lemma 3.1](../paper/main.tex#L569) | [`lemma_3_1`](../StatementCheck/Lemmas.lean), and [`lemma_3_1_of_isTransient`](../StatementCheck/Lemmas.lean) for conductances in $(0,\infty)$ | The adapted conductances have values in $[0,\infty]$; see "Adapted conductances" above. |
+| [Proposition 3.2](../paper/main.tex#L577) | [`proposition_3_2`](../StatementCheck/Lemmas.lean) | In part (b) there is an event with positive probability on which the assertion holds. The subtree $\mathcal T^\ast$ contains the root and is given by its set of vertices. |
 | [Proposition 4.1](../paper/main.tex#L646) | [`proposition_4_1`](../StatementCheck/Lemmas.lean) | $\gamma$ is an arbitrary function on $[0,1]$. |
 | [Proposition 4.2](../paper/main.tex#L665) | [`proposition_4_2`](../StatementCheck/Lemmas.lean) | The bound for $n$ is chosen before $N$, the random variables and the numbers $\lambda_j$. |
 | [Theorem 4.3](../paper/main.tex#L702) | [`theorem_4_3`](../StatementCheck/Lemmas.lean) | The statement contains that $I$ is finite and non-negative and that $I(\gamma')$ is integrable. The bound for $n$ does not depend on $N$. |
@@ -426,30 +540,35 @@ The table refers to [Lemmas.lean](../StatementCheck/Lemmas.lean). The correspond
 | [Lemma 5.2](../paper/main.tex#L1032) | [`lemma_5_2`](../StatementCheck/Lemmas.lean) | none |
 | [Lemma 6.1](../paper/main.tex#L1262) | [`lemma_6_1`](../StatementCheck/Lemmas.lean) | The assertion is that the law of $\mathbf Y$ is the annealed law of the random walk in the environment (59). |
 | [Lemma 7.1](../paper/main.tex#L1353) | [`lemma_7_1`](../StatementCheck/Lemmas.lean) | The assertion is that the times of the jumps tend to infinity almost surely. |
-| [Lemma 7.2](../paper/main.tex#L1390) | [`lemma_7_2`](../StatementCheck/Lemmas.lean) | The assertion is the equality of the finite-dimensional distributions. Neither process is assumed to be non-explosive, and the processes have no value after the explosion. |
+| [Lemma 7.2](../paper/main.tex#L1390) | [`lemma_7_2`](../StatementCheck/Lemmas.lean) | The assertion is the equality of the finite-dimensional distributions. Neither process is assumed to be non-explosive, and the processes have no value after the explosion. The probabilities of the events that there is no value at some of the times follow by taking complements. |
 | [Lemma A.1](../paper/main.tex#L1468) | [`lemma_A_1`](../StatementCheck/Lemmas.lean) | none |
 | [Proposition B.1](../paper/main.tex#L1478) | [`proposition_B_1`](../StatementCheck/Lemmas.lean) | The root may have exactly one neighbour. The boundary is as in the statement on the Hausdorff dimension. |
 | [Lemma B.2](../paper/main.tex#L1527) | [`lemma_B_2`](../StatementCheck/Lemmas.lean) | none |
 | [Lemma C.1](../paper/main.tex#L1549) | [`lemma_C_1`](../StatementCheck/Lemmas.lean) | none |
 
-The following assertions in the text have no number.
+The following assertions in the text, which have no number, are formalised as well.
 
 | Manuscript | Lean |
 | --- | --- |
 | The second formula in [(3)](../paper/main.tex#L126) | [`growthExponent_eq_sub_one`](../StatementCheck/Lemmas.lean) |
 | $\mathrm{gr_p}(\mathcal T)+1$ is the [abscissa of convergence](../paper/main.tex#L133) of $\mathcal M(s)$ | [`abscissa_of_convergence`](../StatementCheck/Lemmas.lean) |
 | The random variables $A_e$ on a ray are [independent](../paper/main.tex#L158) | [`independent_on_ray`](../StatementCheck/Lemmas.lean) |
+| The [example after Theorem 1.4](../paper/main.tex#L245), with the formula for $\log\mathbb E[A_e^x]$ | [`example_after_theorem_1_4`](../StatementCheck/Examples.lean) |
 | [The function $h_\omega^W$](../paper/main.tex#L514) is harmonic on $V\setminus W$ | [`hitProb_eq_sum`](../StatementCheck/Lemmas.lean) |
 | The two inequalities in [Definition 2](../paper/main.tex#L558) are equivalent | [`isQuasiIndependent_iff_cond`](../StatementCheck/Lemmas.lean) |
-| $D(t)=2\int_0^tL(Z_s,s)\mathrm ds$ in [Section 7](../paper/main.tex#L1379) | [`clock_eq_integral`](../StatementCheck/Reinforced.lean) |
+| $D(t)=2\int_0^tL(Z_s,s)\mathrm ds$ in [Section 7](../paper/main.tex#L1379), for the times before the explosion | [`clock_eq_integral`](../StatementCheck/Lemmas.lean) |
+
+In the example after Theorem 1.4 the manuscript does not specify the distribution of $B_e$ for $\lvert e\rvert=1$. The Lean statement assumes that the variance of $B_e$ is finite for these edges, since otherwise Assumption 1.3(c) is not satisfied.
 
 ### The hypotheses can be satisfied
 
 [Examples.lean](../StatementCheck/Examples.lean) contains environments and processes that satisfy the hypotheses.
 
-* On each infinite locally finite tree and for all positive parameters there are an edge-reinforced random walk ([`exists_isEdgeReinforcedWalk`](../StatementCheck/Examples.lean)), a vertex-reinforced jump process ([`exists_isVertexReinforcedJumpProcess`](../StatementCheck/Examples.lean)), a mixture of Markov jump processes as in Lemma 7.2 ([`exists_isMixture`](../StatementCheck/Examples.lean)) and a random environment with Dirichlet distributions ([`exists_dirichletEnvironment`](../StatementCheck/Examples.lean)).
-* On each infinite locally finite tree and for each $\alpha\in\mathbb R$ there is a random environment as in the [example after Theorem 1.4](../paper/main.tex#L245), where $B_e$ has the normal distribution with mean $-\alpha/\lvert e\rvert$. It satisfies Assumption 1.3, but neither of the two criteria in Theorem 1.1 ([`example_after_theorem_1_4`](../StatementCheck/Examples.lean)).
-* On the half-line, where $\mathrm{br_r}(\mathcal T)=\mathrm{gr_p}(\mathcal T)=0$, the conditions (6) and (7) hold as well ([`halfLine_example`](../StatementCheck/Examples.lean)). By Theorem 1.4 the walk in this example is transient for $\alpha\lt-1$, null recurrent for $-1\lt\alpha\lt1$ and positive recurrent for $\alpha\gt1$, and it is strongly transient for $\alpha\lt-3$ and weakly transient for $-3\lt\alpha\lt-1$. Hence each phase in the theorem occurs.
+* **Theorem 1.1 and Corollary 1.2.** The simple random walk on an infinite locally finite tree is the random walk in the environment $\omega_{v,u}=1/\deg(v)$. It satisfies the hypotheses of Corollary 1.2 with $\varphi=0$ and $q=1$ ([`simpleRandomWalk_example`](../StatementCheck/Examples.lean)).
+* **Theorem 1.4.** On each infinite locally finite tree and for each $\alpha\in\mathbb R$ there is a random environment as in the [example after Theorem 1.4](../paper/main.tex#L245), where $B_e$ has the normal distribution with mean $-\alpha/\lvert e\rvert$ ([`exists_example_after_theorem_1_4`](../StatementCheck/Examples.lean)). It satisfies Assumption 1.3, but neither of the two criteria in Theorem 1.1. On the half-line, where $\mathrm{br_r}(\mathcal T)=\mathrm{gr_p}(\mathcal T)=0$, the conditions (6) and (7) hold as well ([`halfLine_example`](../StatementCheck/Examples.lean)). By Theorem 1.4 the walk in this example is transient for $\alpha\lt-1$, null recurrent for $-1\lt\alpha\lt1$ and positive recurrent for $\alpha\gt1$, and it is strongly transient for $\alpha\lt-3$ and weakly transient for $-3\lt\alpha\lt-1$. Hence each phase in the theorem occurs.
+* **Theorems 1.5 and 1.6.** On each infinite locally finite tree and for all positive parameters there are an edge-reinforced random walk ([`exists_isEdgeReinforcedWalk`](../StatementCheck/Examples.lean)) and a vertex-reinforced jump process ([`exists_isVertexReinforcedJumpProcess`](../StatementCheck/Examples.lean)). The parameters can be chosen such that the assumptions of the theorems are satisfied for given $\beta\gt0$ and $\gamma\gt0$ ([`exists_reinforcement_parameters`](../StatementCheck/Examples.lean), [`exists_initial_values`](../StatementCheck/Examples.lean)). For the half-line the processes in the two theorems are recurrent. For the binary tree they are transient, because $\mathrm{br}(\mathcal T)=2$ and $\mathrm{br_r}(\mathcal T)=\infty$ ([`binaryTree_example`](../StatementCheck/Examples.lean)).
+* **Lemma 4.6.** If $\mathrm{br_r}(\mathcal T)\gt1$, for example for the binary tree, then the simple random walk satisfies the assumptions, since $\overline\varphi=\underline\varphi=0$ and $\underline q=1$.
+* **Lemmas 6.1 and 7.2.** There are a random environment with given Dirichlet distributions ([`exists_dirichletEnvironment`](../StatementCheck/Examples.lean)) and a mixture of Markov jump processes as in Lemma 7.2 ([`exists_isMixture`](../StatementCheck/Examples.lean)).
 
 ### How the comparison was made
 

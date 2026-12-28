@@ -166,7 +166,7 @@ theorem measure_infinite_cluster_pos_of_lt [Infinite V] {p : ℝ}
     have h1 := hθle e he
     rw [RootedTree.expWeight, ENNReal.ofReal_le_ofReal_iff (by positivity)] at h1
     simpa using h1
-  refine measure_infinite_cluster_pos_of_flow hO hqi hPpos (θ.isUnit_normalize hs)
+  refine measure_infinite_cluster_pos_of_flow hO hqi (fun x _ ↦ hPpos x) (θ.isUnit_normalize hs)
     ⟨θ.strength⁻¹ * (c ^ n₀)⁻¹ * (1 - p₁ / p₂)⁻¹, ?_⟩
   rintro _ ⟨v, rfl⟩
   have hratio0 : 0 ≤ p₁ / p₂ := by positivity

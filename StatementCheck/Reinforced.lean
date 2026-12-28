@@ -8,7 +8,7 @@ public import StatementCheck.Walks
 * `isERRW_iff`: the edge-reinforced random walks in `Definitions.lean` are those of the library.
 * `isVRJP_iff`: the vertex-reinforced jump processes in `Definitions.lean` are those of the library.
 * `isMixedJumpProcess`, `isMixture`: the mixture of Markov jump processes in Lemma 7.2.
-* `clock_eq_integral`: the formula `D(t) = 2 ∫_0^t L(Z_s, s) ds` in Section 7.
+* `clock_eq_integral_of_path`: the formula `D(t) = 2 ∫_0^t L(Z_s, s) ds` in Section 7, for a path.
 * `transition_law`: a vertex-reinforced jump process in the sense of `Definitions.lean` has the transition
   law in Section 1.1, `P(Z_{t+h} = v ∣ ℋ_t) = L(v, t) h + o(h)` on the event `Z_t ∼ v`. -/
 
@@ -48,7 +48,7 @@ theorem clock_eq (ℓ : V → ℝ) (z : ℝ → V) (t : ℝ) :
 
 /-- The formula `∑_v (L(v, t)² - ℓ_v²) = 2 ∫_0^t L(z_r, r) dr` in Section 7 for the times before the
 explosion. The path `z` has the positions `x_n` and the holding times `s_n > 0`. -/
-theorem clock_eq_integral {ℓ : V → ℝ} {z : ℝ → V} {x : ℕ → V} {s : ℕ → ℝ} (hs : ∀ n, 0 < s n)
+theorem clock_eq_integral_of_path {ℓ : V → ℝ} {z : ℝ → V} {x : ℕ → V} {s : ℕ → ℝ} (hs : ∀ n, 0 < s n)
     (hz : ∀ n t, StatementCheck.jumpTime s n ≤ t → t < StatementCheck.jumpTime s (n + 1) → z t = x n)
     {t : ℝ} (ht : BeforeExplosion s t) :
     StatementCheck.clock ℓ z t = 2 * ∫ r in (0 : ℝ)..t, localTime ℓ z (z r) r := by

@@ -5,7 +5,7 @@ public import StatementCheck.Drift
 /-! # The half-line
 
 The half-line is the graph `ℕ` in which `n` and `n + 1` are adjacent. It is an infinite locally finite tree
-with `br_r(𝒯) = gr_p(𝒯) = 0`, and it satisfies the conditions (6) and (7). -/
+with `br_r(𝒯) = gr_p(𝒯) = 0` and `br(𝒯) = 1`, and it satisfies the conditions (6) and (7). -/
 
 @[expose] public section
 
@@ -72,6 +72,31 @@ theorem brr_halfLine : halfLine.brr = 0 := by
   rw [grp_halfLine] at h1
   exact le_antisymm (by exact_mod_cast h1) zero_le
 
+theorem br_halfLine : halfLine.br = 1 := by
+  refine le_antisymm ?_ halfLine.one_le_br
+  rw [RootedTree.br]
+  refine iSup_le fun γ ↦ iSup_le fun hγ ↦ iSup_le fun h ↦ ?_
+  by_contra hcon
+  have hγ1 : 1 < γ := by
+    rw [not_le] at hcon
+    have h1 : ENNReal.ofReal 1 < ENNReal.ofReal γ := by simpa using hcon
+    exact (ENNReal.ofReal_lt_ofReal_iff (by linarith)).1 h1
+  -- the weight of the only edge at the level `n` tends to zero
+  refine h.ne' (le_antisymm ?_ zero_le)
+  have h1 : ∀ n : ℕ, halfLine.minCut (halfLine.expWeight γ) ≤ ENNReal.ofReal ((1 / γ) ^ (n + 1)) :=
+    fun n ↦ by
+      refine (RootedTree.minCut_le_levelSet n _).trans (le_of_eq ?_)
+      have h2 : ∀ v ∈ halfLine.levelSet (n + 1), halfLine.expWeight γ v =
+          ENNReal.ofReal ((1 / γ) ^ (n + 1)) := fun v hv ↦ by
+        rw [RootedTree.expWeight, (halfLine.mem_levelSet).1 hv, one_div, inv_pow]
+      have h3 : #(halfLine.levelSet (n + 1)) = 1 := levelCard_halfLine (n + 1)
+      rw [Finset.sum_congr rfl h2, Finset.sum_const, h3, one_smul]
+  have h2 : Tendsto (fun n : ℕ ↦ ENNReal.ofReal ((1 / γ) ^ (n + 1))) atTop (𝓝 0) := by
+    rw [← ENNReal.ofReal_zero]
+    exact ENNReal.tendsto_ofReal ((tendsto_pow_atTop_nhds_zero_of_lt_one (by positivity)
+      ((div_lt_one (by linarith)).2 hγ1)).comp (tendsto_add_atTop_nat 1))
+  exact ge_of_tendsto' h2 h1
+
 /-- The half-line has no leaves except possibly the root. -/
 theorem core_halfLine : halfLine.core = Set.univ := by
   rw [RootedTree.core_eq_compl_iUnion_removed]
@@ -99,13 +124,14 @@ theorem image_card_coreChildren_halfLine (k : ℕ) :
   have h1 := halfLine.coreLevel_nonempty (k - 1)
   exact (Finset.coe_nonempty.2 h1).image_const 1
 
-/-- **The half-line** satisfies the conditions (6) and (7), and `br_r(𝒯) = gr_p(𝒯) = 0`. -/
+/-- **The half-line** satisfies the conditions (6) and (7), and `br_r(𝒯) = gr_p(𝒯) = 0` and `br(𝒯) = 1`. -/
 theorem halfLine_conditions : (SimpleGraph.hasse ℕ).IsTree ∧
-    branchingRuinNumber (SimpleGraph.hasse ℕ) 0 = 0 ∧ growthExponent (SimpleGraph.hasse ℕ) 0 = 0 ∧
-      GrowthCondition (SimpleGraph.hasse ℕ) 0 ∧ DepthCondition (SimpleGraph.hasse ℕ) 0 := by
+    branchingNumber (SimpleGraph.hasse ℕ) 0 = 1 ∧ branchingRuinNumber (SimpleGraph.hasse ℕ) 0 = 0 ∧
+      growthExponent (SimpleGraph.hasse ℕ) 0 = 0 ∧ GrowthCondition (SimpleGraph.hasse ℕ) 0 ∧
+        DepthCondition (SimpleGraph.hasse ℕ) 0 := by
   have h := represents_halfLine
-  refine ⟨h.isTree, h.branchingRuinNumber_eq.trans brr_halfLine, h.growthExponent_eq.trans grp_halfLine,
-    ⟨0, ?_, ?_⟩, ?_⟩
+  refine ⟨h.isTree, h.branchingNumber_eq.trans br_halfLine, h.branchingRuinNumber_eq.trans brr_halfLine,
+    h.growthExponent_eq.trans grp_halfLine, ⟨0, ?_, ?_⟩, ?_⟩
   · have h1 : ∀ k, minChildCard (SimpleGraph.hasse ℕ) 0 k = 1 := fun k ↦ by
       refine (h.minChildCard_eq k).trans ?_
       rw [RootedTree.minChildren, image_card_coreChildren_halfLine, csInf_singleton]

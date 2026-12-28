@@ -15,7 +15,7 @@
     "StatementCheck/Definitions.lean": "public import Mathlib\n@[expose] public section\nopen Filter MeasureTheory ProbabilityTheory\nopen scoped ENNReal Topology Nat\nnamespace StatementCheck\nsection Tree\nvariable {V : Type*} (G : SimpleGraph V) (ρ : V)\nend Tree\nsection Walk\nvariable {V : Type*} (G : SimpleGraph V) (ρ : V)\nvariable [MeasurableSpace V]\nopen scoped Classical in\nend Walk\nsection RandomEnvironment\nvariable {V : Type*} (G : SimpleGraph V) (ρ : V) {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω)\n  (env : Ω → V → V → ℝ)\nend RandomEnvironment\nsection Assumption\nvariable {V : Type*} (G : SimpleGraph V) (ρ : V) {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω)\n  (env : Ω → V → V → ℝ)\nend Assumption\nsection Flow\nvariable {V : Type*} (G : SimpleGraph V) (ρ : V)\nopen scoped Classical in\nend Flow\nsection Percolation\nvariable {V : Type*} (G : SimpleGraph V) (ρ : V) {Ω : Type*} [MeasurableSpace Ω] (Q : Measure Ω)\n  (O : Ω → Set (Sym2 V))\nend Percolation\nsection Sums\nvariable {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω) (Y : ℕ → Ω → ℝ)\nend Sums\nsection Power\nvariable {V : Type*} (G : SimpleGraph V) (ρ : V)\nend Power\nsection Reinforced\nvariable {V : Type*} (G : SimpleGraph V) (ρ : V) {Ω : Type*} [mΩ : MeasurableSpace Ω] (P : Measure Ω)\nopen scoped Classical in\nvariable [MeasurableSpace V]\nopen scoped Classical in\nopen scoped Classical in\nopen scoped Classical in\nopen scoped Classical in\nend Reinforced\nsection Boundary\nvariable {V : Type*} (G : SimpleGraph V) (ρ : V)\nend Boundary\nend StatementCheck",
     "StatementCheck/Theorems.lean": "public import StatementCheck.Drift\npublic import StatementCheck.Reinforced\npublic section\nopen Filter MeasureTheory ProbabilityTheory\nopen scoped ENNReal Topology\nnamespace StatementCheck\nend StatementCheck",
     "StatementCheck/Lemmas.lean": "public import StatementCheck.Boundary\npublic import StatementCheck.Drift\npublic import StatementCheck.Flows\npublic import StatementCheck.Reinforced\npublic import StatementCheck.Sums\npublic section\nopen Filter MeasureTheory ProbabilityTheory\nopen scoped ENNReal Topology\nnamespace StatementCheck\nopen scoped Classical in\nopen scoped Classical in\nend StatementCheck",
-    "StatementCheck/Examples.lean": "public import StatementCheck.Gaussian\npublic import StatementCheck.HalfLine\npublic import StatementCheck.Reinforced\npublic section\nopen Filter MeasureTheory ProbabilityTheory\nopen scoped ENNReal NNReal Topology Nat\nnamespace StatementCheck\nuniverse u\nopen scoped Classical in\nopen scoped Classical in\nend StatementCheck"
+    "StatementCheck/Examples.lean": "public import StatementCheck.BinaryTree\npublic import StatementCheck.Gaussian\npublic import StatementCheck.HalfLine\npublic import StatementCheck.SimpleWalk\npublic import StatementCheck.Theorems\npublic section\nopen Filter MeasureTheory ProbabilityTheory\nopen scoped ENNReal NNReal Topology Nat\nnamespace StatementCheck\nuniverse u\nopen scoped Classical in\nopen scoped Classical in\nopen scoped Classical in\nend StatementCheck"
   },
   "statements": [
     {
@@ -179,6 +179,13 @@
           "kind": "def",
           "text": "noncomputable def branchingNumber : ℝ≥0∞ :=\n  ⨆ (γ : ℝ) (_ : 1 ≤ γ)\n    (_ : 0 < cutsetInf G ρ fun e ↦ ENNReal.ofReal (γ ^ (-(edgeDist G ρ e : ℝ)))), ENNReal.ofReal γ",
           "elaborated": "bf24be8ac3118c15201d6f1b1254bd836dca1b5faa97e9c674b2a5ca5e20ca1f"
+        },
+        {
+          "file": "StatementCheck/Examples.lean",
+          "name": "binaryTree_example",
+          "kind": "theorem",
+          "text": "theorem binaryTree_example : ∃ G : SimpleGraph (List Bool),\n    (∀ u v, G.Adj u v ↔ (∃ b, v = b :: u) ∨ ∃ b, u = b :: v) ∧ Nonempty G.LocallyFinite ∧ G.IsTree ∧\n      branchingNumber G [] = 2 ∧ branchingRuinNumber G [] = ⊤ :=",
+          "elaborated": "894db47ba3673625dc612460ac65611e5cba3af1e246fe93cb59b27297585dca"
         }
       ]
     },
@@ -209,8 +216,8 @@
           "file": "StatementCheck/Lemmas.lean",
           "name": "growthExponent_eq_sub_one",
           "kind": "theorem",
-          "text": "theorem growthExponent_eq_sub_one {V : Type*} [Infinite V] (G : SimpleGraph V) [G.LocallyFinite]\n    (isTree : G.IsTree) (ρ : V) : growthExponent G ρ + 1 = limsup (fun n : ℕ ↦\n      ((Real.log (∑ k ∈ Finset.Icc 1 n, (levelCard G ρ k : ℝ)) / Real.log n : ℝ) : EReal)) atTop :=",
-          "elaborated": "1830d841244bdcf6780e820a012535fa93a543195e78a5c3a72cd7c3b0068d9d"
+          "text": "theorem growthExponent_eq_sub_one {V : Type*} [Infinite V] (G : SimpleGraph V) [G.LocallyFinite]\n    (isTree : G.IsTree) (ρ : V) : growthExponent G ρ = limsup (fun n : ℕ ↦\n      ((Real.log (∑ k ∈ Finset.Icc 1 n, (levelCard G ρ k : ℝ)) / Real.log n : ℝ) : EReal)) atTop - 1 :=",
+          "elaborated": "5d2fb37696558764521920de4ec314a0fad5e7b15a70ec52df9a848ca4e1478e"
         }
       ]
     },
@@ -407,6 +414,13 @@
           "kind": "theorem",
           "text": "theorem corollary_1_2\n    -- the tree\n    {V : Type*} [Infinite V] [MeasurableSpace V] [DiscreteMeasurableSpace V] (G : SimpleGraph V)\n    [G.LocallyFinite] (isTree : G.IsTree) (ρ : V)\n    -- the random environment\n    {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω) [IsProbabilityMeasure P] (env : Ω → V → V → ℝ)\n    (isRandomEnvironment : IsRandomEnvironment G P env)\n    -- a proper, lower semicontinuous, convex function `φ : ℝ → (-∞, ∞]` with `φ(0) = 0`, finite on `[0, 1]`\n    (φ : ℝ → EReal) (_φ_proper : ∀ x, φ x ≠ ⊥) (_φ_lsc : LowerSemicontinuous φ)\n    (_φ_convex : Convex ℝ {p : ℝ × ℝ | φ p.1 ≤ p.2}) (_φ_zero : φ 0 = 0)\n    (φ_finite : ∀ x ∈ Set.Icc (0 : ℝ) 1, φ x < ⊤)\n    -- the condition (5)\n    (condition_5 : ∀ x, φ x < ⊤ → lowerPhi G ρ P env x = φ x ∧ upperPhi G ρ P env x = φ x)\n    -- the number `q = sup_{x ∈ [0, 1]} (x - φ(x))`\n    (q : EReal) (q_def : q = ⨆ x ∈ Set.Icc (0 : ℝ) 1, ((x : EReal) - φ x)) :\n    ((branchingRuinNumber G ρ : EReal) > q → ∀ᵐ ω ∂P, IsTransient G (env ω)) ∧\n    ((branchingRuinNumber G ρ : EReal) < q → ∀ᵐ ω ∂P, IsRecurrent G (env ω)) :=",
           "elaborated": "1504870743002d14b49f730621a1e1a1f150a689ad1231f6094aa2f7a089d81c"
+        },
+        {
+          "file": "StatementCheck/Examples.lean",
+          "name": "simpleRandomWalk_example",
+          "kind": "theorem",
+          "text": "theorem simpleRandomWalk_example {V : Type*} [Infinite V] [MeasurableSpace V] [DiscreteMeasurableSpace V]\n    (G : SimpleGraph V) [G.LocallyFinite] (isTree : G.IsTree) (ρ : V) :\n    IsRandomEnvironment G (Measure.dirac ()) (fun _ v _ ↦ 1 / (G.degree v : ℝ)) ∧\n    (∀ x, lowerPhi G ρ (Measure.dirac ()) (fun _ v _ ↦ 1 / (G.degree v : ℝ)) x = 0 ∧\n      upperPhi G ρ (Measure.dirac ()) (fun _ v _ ↦ 1 / (G.degree v : ℝ)) x = 0) ∧\n    ((branchingRuinNumber G ρ : EReal) > 1 → IsTransient G fun v _ ↦ 1 / (G.degree v : ℝ)) ∧\n    ((branchingRuinNumber G ρ : EReal) < 1 → IsRecurrent G fun v _ ↦ 1 / (G.degree v : ℝ)) :=",
+          "elaborated": "87aadd5d5578614e5f2a7a85e9c3e1847c4e0eed8d6002e3d35ce36af54647a1"
         }
       ]
     },
@@ -550,8 +564,8 @@
           "file": "StatementCheck/Examples.lean",
           "name": "halfLine_example",
           "kind": "theorem",
-          "text": "theorem halfLine_example (α : ℝ) :\n    ∃ _ : (SimpleGraph.hasse ℕ).LocallyFinite,\n      (SimpleGraph.hasse ℕ).IsTree ∧ branchingRuinNumber (SimpleGraph.hasse ℕ) 0 = 0 ∧\n      growthExponent (SimpleGraph.hasse ℕ) 0 = 0 ∧ GrowthCondition (SimpleGraph.hasse ℕ) 0 ∧\n      DepthCondition (SimpleGraph.hasse ℕ) 0 ∧\n      ∃ (Ω : Type) (_ : MeasurableSpace Ω) (P : Measure Ω) (env : Ω → ℕ → ℕ → ℝ),\n        IsProbabilityMeasure P ∧ IsRandomEnvironment (SimpleGraph.hasse ℕ) P env ∧\n        MeanCondition (SimpleGraph.hasse ℕ) 0 P env α ∧ MomentCondition (SimpleGraph.hasse ℕ) 0 P env ∧\n        VarianceCondition (SimpleGraph.hasse ℕ) 0 P env ∧\n        CoreVarianceCondition (SimpleGraph.hasse ℕ) 0 P env :=",
-          "elaborated": "91df3288624cdabea0809bb0496cb3541759f45de0b5b68c2c93e32530de5368"
+          "text": "theorem halfLine_example (α : ℝ) :\n    ∃ _ : (SimpleGraph.hasse ℕ).LocallyFinite,\n      (SimpleGraph.hasse ℕ).IsTree ∧ branchingNumber (SimpleGraph.hasse ℕ) 0 = 1 ∧\n      branchingRuinNumber (SimpleGraph.hasse ℕ) 0 = 0 ∧\n      growthExponent (SimpleGraph.hasse ℕ) 0 = 0 ∧ GrowthCondition (SimpleGraph.hasse ℕ) 0 ∧\n      DepthCondition (SimpleGraph.hasse ℕ) 0 ∧\n      ∃ (Ω : Type) (_ : MeasurableSpace Ω) (P : Measure Ω) (env : Ω → ℕ → ℕ → ℝ),\n        IsProbabilityMeasure P ∧ IsRandomEnvironment (SimpleGraph.hasse ℕ) P env ∧\n        MeanCondition (SimpleGraph.hasse ℕ) 0 P env α ∧ MomentCondition (SimpleGraph.hasse ℕ) 0 P env ∧\n        VarianceCondition (SimpleGraph.hasse ℕ) 0 P env ∧\n        CoreVarianceCondition (SimpleGraph.hasse ℕ) 0 P env :=",
+          "elaborated": "c76bbb3e300cab65ff0de7e86d7de21abc28750fa67f0baa84d12f23b2db85c1"
         }
       ]
     },
@@ -568,8 +582,15 @@
           "file": "StatementCheck/Examples.lean",
           "name": "example_after_theorem_1_4",
           "kind": "theorem",
-          "text": "theorem example_after_theorem_1_4 {V : Type u} [Infinite V] (G : SimpleGraph V) [G.LocallyFinite]\n    (isTree : G.IsTree) (ρ : V) (α : ℝ) :\n    ∃ (Ω : Type u) (_ : MeasurableSpace Ω) (P : Measure Ω) (env : Ω → V → V → ℝ),\n      IsProbabilityMeasure P ∧ IsRandomEnvironment G P env ∧\n      -- the distribution of `B_e`\n      (∀ v, 2 ≤ G.dist ρ v → P.map (logRatio G ρ env v) = gaussianReal (-α / G.dist ρ v)\n        (Real.toNNReal (1 / (G.dist ρ v : ℝ) ^ 2 +\n          if ∃ k : ℕ, G.dist ρ v = 2 ^ k then 1 / √(G.dist ρ v) else 0))) ∧\n      -- Assumption 1.3\n      MeanCondition G ρ P env α ∧ MomentCondition G ρ P env ∧ VarianceCondition G ρ P env ∧\n      CoreVarianceCondition G ρ P env ∧\n      -- neither of the two criteria in Theorem 1.1\n      ¬(branchingRuinNumber G ρ : EReal) < upperQ G ρ P env ∧\n      ¬((branchingRuinNumber G ρ : EReal) > lowerQ G ρ P env ∧\n        ∀ x ∈ Set.Ico (0 : ℝ) 1, upperPhi G ρ P env x < ⊤) :=",
-          "elaborated": "7ac77c23d8ee0b4d4747a5a71d12d2e5158daffaa914c82cd7a883df28ca295c"
+          "text": "theorem example_after_theorem_1_4 {V : Type*} [Infinite V] (G : SimpleGraph V) [G.LocallyFinite]\n    (isTree : G.IsTree) (ρ : V)\n    {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω) [IsProbabilityMeasure P] (env : Ω → V → V → ℝ)\n    (isRandomEnvironment : IsRandomEnvironment G P env)\n    -- the variance of `B_e` for `|e| = n`\n    (w : ℕ → ℝ) (w_def : ∀ n, w n = 1 / (n : ℝ) ^ 2 + if ∃ k : ℕ, n = 2 ^ k then 1 / √n else 0)\n    -- the distribution of `B_e`\n    (α : ℝ) (law : ∀ v, 2 ≤ G.dist ρ v →\n      P.map (logRatio G ρ env v) = gaussianReal (-α / G.dist ρ v) (Real.toNNReal (w (G.dist ρ v))))\n    (evariance_lt_top : ∀ v, G.dist ρ v = 1 → eVar[logRatio G ρ env v; P] < ∞) :\n    -- the formula for `log E[A_e^x]`\n    (∀ v, 2 ≤ G.dist ρ v → ∀ x : ℝ,\n      ENNReal.log (∫⁻ ω, ENNReal.ofReal (ratio G ρ (env ω) v ^ x) ∂P) =\n        ((-α * x / G.dist ρ v + x ^ 2 / 2 * w (G.dist ρ v) : ℝ) : EReal)) ∧\n    -- Assumption 1.3\n    (MeanCondition G ρ P env α ∧ MomentCondition G ρ P env ∧ VarianceCondition G ρ P env ∧\n      CoreVarianceCondition G ρ P env) ∧\n    -- neither of the two criteria in Theorem 1.1\n    ¬(branchingRuinNumber G ρ : EReal) < upperQ G ρ P env ∧\n    ¬((branchingRuinNumber G ρ : EReal) > lowerQ G ρ P env ∧\n      ∀ x ∈ Set.Ico (0 : ℝ) 1, upperPhi G ρ P env x < ⊤) :=",
+          "elaborated": "a52e1793d99b22515c74fdd155ef9b32cb34f7b2e77fadca918510c945d42def"
+        },
+        {
+          "file": "StatementCheck/Examples.lean",
+          "name": "exists_example_after_theorem_1_4",
+          "kind": "theorem",
+          "text": "theorem exists_example_after_theorem_1_4 {V : Type u} [Infinite V] (G : SimpleGraph V) [G.LocallyFinite]\n    (isTree : G.IsTree) (ρ : V) (w : ℕ → ℝ) (w_nonneg : ∀ n, 0 ≤ w n) (α : ℝ) :\n    ∃ (Ω : Type u) (_ : MeasurableSpace Ω) (P : Measure Ω) (env : Ω → V → V → ℝ),\n      IsProbabilityMeasure P ∧ IsRandomEnvironment G P env ∧\n      (∀ v, 2 ≤ G.dist ρ v →\n        P.map (logRatio G ρ env v) = gaussianReal (-α / G.dist ρ v) (Real.toNNReal (w (G.dist ρ v)))) ∧\n      ∀ v, G.dist ρ v = 1 → eVar[logRatio G ρ env v; P] < ∞ :=",
+          "elaborated": "eac62e3eff15cf718dc800daa13d47bbc2a0af7c4acfc4df88e0657cd5df6cee"
         }
       ]
     },
@@ -620,6 +641,13 @@
           "kind": "theorem",
           "text": "theorem theorem_1_5\n    -- the tree\n    {V : Type*} [Infinite V] [MeasurableSpace V] [DiscreteMeasurableSpace V] (G : SimpleGraph V)\n    [G.LocallyFinite] (isTree : G.IsTree) (ρ : V)\n    -- the edge-reinforced random walk with the parameters `δ(v) > 0`\n    {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω) [IsProbabilityMeasure P] (δ : V → ℝ)\n    (δ_pos : ∀ v, 0 < δ v) (Y : ℕ → Ω → V) (isEdgeReinforcedWalk : IsEdgeReinforcedWalk G ρ P δ Y)\n    -- `max_{|v| = n} |n δ(v) - β| → 0` for some `β > 0`\n    (β : ℝ) (β_pos : 0 < β)\n    (limit : Tendsto (fun n : ℕ ↦ ⨆ v : {v // G.dist ρ v = n}, |n * δ v - β|) atTop (𝓝 0))\n    -- the number `q_β`\n    (q : ℝ) (q_def : q = if β ≤ 1 / 3 then 1 - β else (1 + β) ^ 2 / (8 * β)) :\n    -- `Y` is a.s. recurrent if `br_r(𝒯) < q_β`: every vertex is visited infinitely often\n    (branchingRuinNumber G ρ < ENNReal.ofReal q → ∀ᵐ ω ∂P, ∀ v, ∃ᶠ n in atTop, Y n ω = v) ∧\n    -- `Y` is a.s. transient if `br_r(𝒯) > q_β`: every vertex is visited finitely often\n    (branchingRuinNumber G ρ > ENNReal.ofReal q → ∀ᵐ ω ∂P, ∀ v, ∀ᶠ n in atTop, Y n ω ≠ v) :=",
           "elaborated": "ddd09ba80a1960ba4dbb5db884e417397d01a24b91de33e062b34c8ca70b8613"
+        },
+        {
+          "file": "StatementCheck/Examples.lean",
+          "name": "exists_reinforcement_parameters",
+          "kind": "theorem",
+          "text": "theorem exists_reinforcement_parameters {V : Type*} (G : SimpleGraph V) (ρ : V) (β : ℝ) (β_pos : 0 < β) :\n    ∃ δ : V → ℝ, (∀ v, 0 < δ v) ∧\n      Tendsto (fun n : ℕ ↦ ⨆ v : {v // G.dist ρ v = n}, |n * δ v - β|) atTop (𝓝 0) :=",
+          "elaborated": "b4f8db789cf24f3ea57de4214837402fcaf44e87a4197c04cd1f91d26d54f264"
         }
       ]
     },
@@ -691,6 +719,13 @@
           "kind": "theorem",
           "text": "theorem theorem_1_6\n    -- the tree\n    {V : Type*} [Infinite V] [MeasurableSpace V] [DiscreteMeasurableSpace V] (G : SimpleGraph V)\n    [G.LocallyFinite] (isTree : G.IsTree) (ρ : V) (branchingNumber_finite : branchingNumber G ρ < ∞)\n    -- the vertex-reinforced jump process with the initial values `ℓ_v > 0`\n    {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω) [IsProbabilityMeasure P] (ℓ : V → ℝ)\n    (ℓ_pos : ∀ v, 0 < ℓ v) (Z : ℝ → Ω → V) (X : ℕ → Ω → V) (S : ℕ → Ω → ℝ)\n    (isVertexReinforcedJumpProcess : IsVertexReinforcedJumpProcess G ρ P ℓ Z X S)\n    -- `max_{|v| = n} |ℓ_v / √n - γ| → 0` for some `γ > 0`\n    (γ : ℝ) (γ_pos : 0 < γ)\n    (limit : Tendsto (fun n : ℕ ↦ ⨆ v : {v // G.dist ρ v = n}, |ℓ v / √n - γ|) atTop (𝓝 0)) :\n    -- `Z` is a.s. recurrent if `br_r(𝒯) < 1 / (8 γ²)`: every vertex is visited at arbitrarily large times\n    (branchingRuinNumber G ρ < ENNReal.ofReal (1 / (8 * γ ^ 2)) →\n      ∀ᵐ ω ∂P, ∀ v, ∀ t, ∃ s ≥ t, Z s ω = v) ∧\n    -- `Z` is a.s. transient if `br_r(𝒯) > 1 / (8 γ²)`: every vertex is not visited after some time\n    (branchingRuinNumber G ρ > ENNReal.ofReal (1 / (8 * γ ^ 2)) →\n      ∀ᵐ ω ∂P, ∀ v, ∃ t, ∀ s ≥ t, Z s ω ≠ v) :=",
           "elaborated": "f546a2671fd4aa970934d26bacff285b3ce229950f6740623d6cff05a6aad564"
+        },
+        {
+          "file": "StatementCheck/Examples.lean",
+          "name": "exists_initial_values",
+          "kind": "theorem",
+          "text": "theorem exists_initial_values {V : Type*} (G : SimpleGraph V) (ρ : V) (γ : ℝ) (γ_pos : 0 < γ) :\n    ∃ ℓ : V → ℝ, (∀ v, 0 < ℓ v) ∧\n      Tendsto (fun n : ℕ ↦ ⨆ v : {v // G.dist ρ v = n}, |ℓ v / √n - γ|) atTop (𝓝 0) :=",
+          "elaborated": "a68a2225ffc85c1a33782b8c71941c75e205ff81c817f10c8d9d12ce41a46391"
         }
       ]
     },
@@ -1056,10 +1091,10 @@
       "lean": [
         {
           "file": "StatementCheck/Definitions.lean",
-          "name": "IsAdapted",
+          "name": "adaptedConductance",
           "kind": "def",
-          "text": "def IsAdapted (c : Sym2 V → ℝ) : Prop :=\n  ∀ v, v ≠ ρ → c (edge G ρ v) = Q.real {ω | v ∈ cluster G ρ (O ω)} /\n    (ProbabilityTheory.cond Q {ω | parent G ρ v ∈ cluster G ρ (O ω)}).real {ω | edge G ρ v ∉ O ω}",
-          "elaborated": "429427914fb5f8323e490fcf3b51df627dac9ec4279c8bd142c4fc41075b2e5a"
+          "text": "noncomputable def adaptedConductance (v : V) : ℝ≥0∞ :=\n  Q {ω | v ∈ cluster G ρ (O ω)} /\n    ProbabilityTheory.cond Q {ω | parent G ρ v ∈ cluster G ρ (O ω)} {ω | edge G ρ v ∉ O ω}",
+          "elaborated": "714bd1afc7672bb83abf58b47ff4f2b2be8dee2846ff03d6d35cb926c0f79ae1"
         }
       ]
     },
@@ -1076,8 +1111,22 @@
           "file": "StatementCheck/Lemmas.lean",
           "name": "lemma_3_1",
           "kind": "theorem",
-          "text": "theorem lemma_3_1 {V : Type*} [Infinite V] [MeasurableSpace V] [DiscreteMeasurableSpace V]\n    (G : SimpleGraph V) [G.LocallyFinite] (isTree : G.IsTree) (ρ : V)\n    -- a quasi-independent percolation, where `O` is the random set of the open edges\n    {Ω : Type*} [MeasurableSpace Ω] (Q : Measure Ω) [IsProbabilityMeasure Q] (O : Ω → Set (Sym2 V))\n    (measurable : ∀ e ∈ G.edgeSet, MeasurableSet {ω | e ∈ O ω})\n    (isQuasiIndependent : IsQuasiIndependent G ρ Q O)\n    -- the adapted conductances\n    (c : Sym2 V → ℝ) (isAdapted : IsAdapted G ρ Q O c) (c_pos : ∀ e ∈ G.edgeSet, 0 < c e)\n    -- the random walk with these conductances is transient\n    (transient : IsTransient G (conductanceEnv G c)) :\n    0 < Q {ω | (cluster G ρ (O ω)).Infinite} :=",
-          "elaborated": "746bdfd8711a62d2ce7287f9823cef1c9080664137b4b96fdcafa40e33ae0198"
+          "text": "theorem lemma_3_1 {V : Type*} [Infinite V] (G : SimpleGraph V) [G.LocallyFinite] (isTree : G.IsTree)\n    (ρ : V)\n    -- a quasi-independent percolation, where `O` is the random set of the open edges\n    {Ω : Type*} [MeasurableSpace Ω] (Q : Measure Ω) [IsProbabilityMeasure Q] (O : Ω → Set (Sym2 V))\n    (measurable : ∀ e ∈ G.edgeSet, MeasurableSet {ω | e ∈ O ω})\n    (isQuasiIndependent : IsQuasiIndependent G ρ Q O)\n    -- the random walk with the adapted conductances is transient\n    (transient : ∃ θ, IsFlow G ρ θ ∧ strength G ρ θ = 1 ∧ ∃ C : ℝ≥0∞, C < ∞ ∧ ∀ v,\n      ∑ k ∈ Finset.range (G.dist ρ v), ENNReal.ofReal (flowAt G ρ θ ((parent G ρ)^[k] v)) /\n        adaptedConductance G ρ Q O ((parent G ρ)^[k] v) ≤ C) :\n    0 < Q {ω | (cluster G ρ (O ω)).Infinite} :=",
+          "elaborated": "3c6ae8c6a82ee5b93871dac6802b654199bba85d6b2a2bc097b18ddd5ab951f6"
+        },
+        {
+          "file": "StatementCheck/Lemmas.lean",
+          "name": "isTransient_conductanceEnv_iff",
+          "kind": "theorem",
+          "text": "theorem isTransient_conductanceEnv_iff {V : Type*} [Infinite V] [MeasurableSpace V]\n    [DiscreteMeasurableSpace V] (G : SimpleGraph V) [G.LocallyFinite] (isTree : G.IsTree) (ρ : V)\n    (c : Sym2 V → ℝ) (c_pos : ∀ e ∈ G.edgeSet, 0 < c e) :\n    IsTransient G (conductanceEnv G c) ↔\n      ∃ θ, IsFlow G ρ θ ∧ strength G ρ θ = 1 ∧ ∃ C : ℝ≥0∞, C < ∞ ∧ ∀ v,\n        ∑ k ∈ Finset.range (G.dist ρ v), ENNReal.ofReal (flowAt G ρ θ ((parent G ρ)^[k] v)) /\n          ENNReal.ofReal (c (edge G ρ ((parent G ρ)^[k] v))) ≤ C :=",
+          "elaborated": "801027eeb6d9c2ba14c6ff1025f906021a6af303c21a49cfeba35fbc9cb6624b"
+        },
+        {
+          "file": "StatementCheck/Lemmas.lean",
+          "name": "lemma_3_1_of_isTransient",
+          "kind": "theorem",
+          "text": "theorem lemma_3_1_of_isTransient {V : Type*} [Infinite V] [MeasurableSpace V] [DiscreteMeasurableSpace V]\n    (G : SimpleGraph V) [G.LocallyFinite] (isTree : G.IsTree) (ρ : V)\n    -- a quasi-independent percolation, where `O` is the random set of the open edges\n    {Ω : Type*} [MeasurableSpace Ω] (Q : Measure Ω) [IsProbabilityMeasure Q] (O : Ω → Set (Sym2 V))\n    (measurable : ∀ e ∈ G.edgeSet, MeasurableSet {ω | e ∈ O ω})\n    (isQuasiIndependent : IsQuasiIndependent G ρ Q O)\n    -- the adapted conductances\n    (c : Sym2 V → ℝ) (c_pos : ∀ e ∈ G.edgeSet, 0 < c e)\n    (c_def : ∀ v, v ≠ ρ → ENNReal.ofReal (c (edge G ρ v)) = adaptedConductance G ρ Q O v)\n    -- the random walk with these conductances is transient\n    (transient : IsTransient G (conductanceEnv G c)) :\n    0 < Q {ω | (cluster G ρ (O ω)).Infinite} :=",
+          "elaborated": "3af81983d174e2c8327c35c5364415b56b147ca80ec836eb215a1fe8c4ac85df"
         }
       ]
     },
@@ -1393,6 +1442,13 @@
           "kind": "def",
           "text": "noncomputable def clock {V : Type*} (ℓ : V → ℝ) (z : ℝ → V) (t : ℝ) : ℝ :=\n  ∑' v, (localTime ℓ z v t ^ 2 - ℓ v ^ 2)",
           "elaborated": "8da05ed8b12fbf3f97783276e3a70ae935a7fcf1bb772a3cb026eac849dd9c9a"
+        },
+        {
+          "file": "StatementCheck/Lemmas.lean",
+          "name": "clock_eq_integral",
+          "kind": "theorem",
+          "text": "theorem clock_eq_integral {V : Type*} [MeasurableSpace V] (G : SimpleGraph V) [G.LocallyFinite] (ρ : V)\n    {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω) (ℓ : V → ℝ) (Z : ℝ → Ω → V) (X : ℕ → Ω → V)\n    (S : ℕ → Ω → ℝ) (isVertexReinforcedJumpProcess : IsVertexReinforcedJumpProcess G ρ P ℓ Z X S) :\n    ∀ᵐ ω ∂P, ∀ t, BeforeExplosion (fun k ↦ S k ω) t →\n      clock ℓ (fun s ↦ Z s ω) t = 2 * ∫ s in (0 : ℝ)..t, localTime ℓ (fun s ↦ Z s ω) (Z s ω) s :=",
+          "elaborated": "2ca79f59d1060f87eae2b5183c5d2fd226489d04e43ee229712786d213c4d60b"
         },
         {
           "file": "StatementCheck/Definitions.lean",

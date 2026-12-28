@@ -310,15 +310,13 @@ theorem isQuasiIndependent_iff : StatementCheck.IsQuasiIndependent G T.root Q O 
   exact exists_congr fun K ↦ and_congr_right fun _ ↦ ⟨fun h2 x y hx hy ↦ h2 x y _ hx hy rfl,
     fun h2 x y z hx hy hz ↦ hz ▸ h2 x y hx hy⟩
 
-theorem isAdapted_iff {c' : Sym2 V → ℝ} : StatementCheck.IsAdapted G T.root Q O c' ↔
-    Percolation.IsAdapted T Q (fun ω ↦ {v | v ≠ T.root ∧ edge G T.root v ∈ O ω})
-      fun v ↦ c' (edge G T.root v) := by
-  refine forall_congr' fun v ↦ forall_congr' fun hv ↦ ?_
+theorem adaptedConductance_eq {v : V} (hv : v ≠ T.root) : adaptedConductance G T.root Q O v =
+    Percolation.adaptedCond T Q (fun ω ↦ {v | v ≠ T.root ∧ edge G T.root v ∈ O ω}) v := by
   have h1 : {ω | v ∉ {v | v ≠ T.root ∧ edge G T.root v ∈ O ω}} = {ω | edge G T.root v ∉ O ω} := by
     ext ω
     exact not_congr (and_iff_right hv)
-  rw [h.setOf_mem_cluster_eq, h.parent_eq hv, h.setOf_mem_cluster_eq, h1]
-  rfl
+  rw [adaptedConductance, Percolation.adaptedCond, h.setOf_mem_cluster_eq, h.parent_eq hv,
+    h.setOf_mem_cluster_eq, h1]
 
 /-- The events that the edges are open are measurable. -/
 theorem measurableSet_open (hO : ∀ e ∈ G.edgeSet, MeasurableSet {ω | e ∈ O ω}) (v : V) :

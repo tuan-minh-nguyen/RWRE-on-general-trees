@@ -58,7 +58,7 @@ PASSAGES: list[tuple[str, str, str, list[str]]] = [
     ("The branching-ruin number (1)", r"^A parameter we will use is a quantity",
      r"^Where the infimum is taken over all cutsets", ["branchingRuinNumber"]),
     ("The branching number (2)", r"^The branching-ruin number can be viewed", r"\\end\{equation\}",
-     ["branchingNumber"]),
+     ["branchingNumber", "binaryTree_example"]),
     ("The polynomial growth exponent (3)", r"^Let \$M_n\$ be the number of vertices",
      r"\\end\{equation\}", ["levelCard", "growthExponent", "growthExponent_eq_sub_one"]),
     ("The abscissa of convergence", r"^Note that \$\\text\{br\}_r\(\\Tcal\)\\le",
@@ -79,7 +79,7 @@ PASSAGES: list[tuple[str, str, str, list[str]]] = [
      ["logRatio", "remaining", "coreVertices", "coreDepth", "coreChildCard", "minChildCard",
       "maxChildCard"]),
     ("The example after Theorem 1.4", r"^We stress that the phase transition between recurrence",
-     r"^which satisfies Assumption", ["example_after_theorem_1_4"]),
+     r"^which satisfies Assumption", ["example_after_theorem_1_4", "exists_example_after_theorem_1_4"]),
     ("The edge-reinforced random walk (8)", r"^Let \$\(\\delta\(v\)\)_\{v\\in V\}\$ be a collection",
      r"^where \$\\mathcal\{G\}_n=", ["traversals", "IsEdgeReinforcedWalk",
                                       "exists_isEdgeReinforcedWalk"]),
@@ -108,7 +108,7 @@ PASSAGES: list[tuple[str, str, str, list[str]]] = [
     ("Percolations and clusters", r"^For each edge \$e\\in E\$, we assign a Bernoulli",
      r"^For \$x,y\\in V\$, we write \$x\\le y\$", ["cluster", "IsMeet"]),
     ("Adapted conductances", r"^For each \$e=\\\{u\^\{-1\},u\\\}\\in E\$, let \$\$\\widehat",
-     r"adapted conductances", ["IsAdapted"]),
+     r"adapted conductances", ["adaptedConductance"]),
     ("The sums (21) and (22)", r"^Let \$\(Y_j\)_\{j\\ge1\}\$ be independent real-valued",
      r"^Let \$D\[0,1\]\$ be the space", ["psi", "partialSum", "rescaledSum"]),
     ("The function I (25)", r"^For \$y\\in\\R\$, let$", r"\\end\{equation\}", ["rateFunction"]),
@@ -119,7 +119,7 @@ PASSAGES: list[tuple[str, str, str, list[str]]] = [
      r"^Assume that \$\\br_r\(\\Tcal\)>\\underline q\$ and", r"^Let \$\(U_u\)_\{u\\in V", []),
     ("The time change of the vertex-reinforced jump process",
      r"^Let \$\$D\(t\)=\\sum_\{v\\in V\}", r"^Define \$\$\\widetilde\{Z\}_t",
-     ["clock", "BeforeExplosion"]),
+     ["clock", "clock_eq_integral", "BeforeExplosion"]),
     ("The inverse Gaussian distribution", r"^We say a random variable \$\\xi\$ is inverse Gaussian",
      r"f_\{\\xi\}\(x\)", ["inverseGaussianLaw"]),
     ("The abscissa of convergence of a Dirichlet series", r"^For each  \$s\\in \\mathbb C\$ and a sequence",
@@ -130,13 +130,14 @@ PASSAGES: list[tuple[str, str, str, list[str]]] = [
 # in it, and the definitions and theorems in StatementCheck/.
 RESULTS: list[tuple[str, str, str, list[str]]] = [
     ("Theorem 1.1", "theorem", r"\label{thm:main}", ["theorem_1_1"]),
-    ("Corollary 1.2", "corollary", r"\label{cor:main}", ["corollary_1_2"]),
+    ("Corollary 1.2", "corollary", r"\label{cor:main}", ["corollary_1_2", "simpleRandomWalk_example"]),
     ("Assumption 1.3", "assumption", r"\label{assum}",
      ["MeanCondition", "MomentCondition", "VarianceCondition", "CoreVarianceCondition"]),
     ("Theorem 1.4", "theorem", r"\label{thm.1}",
      ["GrowthCondition", "DepthCondition", "theorem_1_4_a", "theorem_1_4_b", "halfLine_example"]),
-    ("Theorem 1.5", "theorem", r"\label{thm.ERRW}", ["theorem_1_5"]),
-    ("Theorem 1.6", "theorem", r"\label{thm.VJRP}", ["theorem_1_6"]),
+    ("Theorem 1.5", "theorem", r"\label{thm.ERRW}",
+     ["theorem_1_5", "exists_reinforcement_parameters"]),
+    ("Theorem 1.6", "theorem", r"\label{thm.VJRP}", ["theorem_1_6", "exists_initial_values"]),
     ("Proposition 2.1", "proposition", r"\label{rwc}", ["proposition_2_1"]),
     ("Definition 1", "definition", r"\label{def:1}", ["IsFlow"]),
     ("Proposition 2.2", "proposition", r"\label{lem.Lyapunov}", ["proposition_2_2"]),
@@ -147,7 +148,8 @@ RESULTS: list[tuple[str, str, str, list[str]]] = [
     ("Proposition 2.7", "proposition", r"\label{strong.trans}", ["proposition_2_7"]),
     ("Definition 2", "definition", r"is called quasi-independent if",
      ["IsQuasiIndependent", "isQuasiIndependent_iff_cond"]),
-    ("Lemma 3.1", "lemma", r"\label{lem:qp}", ["lemma_3_1"]),
+    ("Lemma 3.1", "lemma", r"\label{lem:qp}",
+     ["lemma_3_1", "isTransient_conductanceEnv_iff", "lemma_3_1_of_isTransient"]),
     ("Proposition 3.2", "proposition", r"\label{quasi.subtree}", ["proposition_3_2"]),
     ("Proposition 4.1", "proposition", r"\label{thm:Wn}", ["proposition_4_1"]),
     ("Proposition 4.2", "proposition", r"\label{thm:Wn.lower}", ["proposition_4_2"]),
@@ -169,8 +171,8 @@ RESULTS: list[tuple[str, str, str, list[str]]] = [
 ]
 
 # Theorems in the files with the restatements that are steps of their proofs.
-AUXILIARY = {"coe_toReal_of_grp_lt_top", "coe_threshold", "errwParam_eq", "exampleVariance",
-             "exampleVariance_nonneg", "summable_exampleVariance", "frequently_le_mul_exampleVariance"}
+AUXILIARY = {"coe_toReal_of_grp_lt_top", "coe_threshold", "errwParam_eq", "summable_exampleVariance",
+             "frequently_le_mul_exampleVariance"}
 
 DECLARATION = re.compile(r"^(?:noncomputable )?(?P<kind>def|abbrev|structure|theorem) (?P<name>\w+)")
 
