@@ -2,6 +2,13 @@ module
 
 public import RWRETrees.Appendix.DirichletSeries
 public import RWRETrees.Appendix.ZetaSum
+public import RWRETrees.LargeDeviation.ChangeOfMeasure
+public import RWRETrees.LargeDeviation.Convexity
+public import RWRETrees.LargeDeviation.Functional
+public import RWRETrees.LargeDeviation.Kappa
+public import RWRETrees.LargeDeviation.Maximal
+public import RWRETrees.LargeDeviation.PathBound
+public import RWRETrees.LargeDeviation.RateFunction
 public import RWRETrees.Markov.PathLaw
 public import RWRETrees.Percolation.BranchingNumber
 public import RWRETrees.Percolation.QuasiIndependent
