@@ -1,13 +1,15 @@
 module
 
+public import RWRETrees.Reinforced.TransitionLaw
 public import StatementCheck.Walks
 
 /-! # The dictionary for reinforced processes
 
-* `isERRW`: the edge-reinforced random walks in `Definitions.lean` are those of the library.
-* `isVRJP`: the vertex-reinforced jump processes in `Definitions.lean` are those of the library.
-* `isMixedJumpProcess`: the mixture of Markov jump processes in Lemma 7.2.
-* `clock_eq_integral`: the formula `∑_v (L(v, t)² - ℓ_v²) = 2 ∫_0^t L(z_s, s) ds` for the clock. -/
+* `isERRW_iff`: the edge-reinforced random walks in `Definitions.lean` are those of the library.
+* `isVRJP_iff`: the vertex-reinforced jump processes in `Definitions.lean` are those of the library.
+* `isMixedJumpProcess`, `isMixture`: the mixture of Markov jump processes in Lemma 7.2.
+* `transition_law`: a vertex-reinforced jump process in the sense of `Definitions.lean` has the transition
+  law in Section 1.1, `P(Z_{t+h} = v ∣ ℋ_t) = L(v, t) h + o(h)` on the event `Z_t ∼ v`. -/
 
 @[expose] public section
 
@@ -58,27 +60,121 @@ include h
 
 omit [DiscreteMeasurableSpace V] in
 /-- The edge-reinforced random walks are those of the library. -/
-theorem isERRW {δ : V → ℝ} {Y : ℕ → Ω → V} (hY : IsEdgeReinforcedWalk G T.root P δ Y) :
-    IsERRW T δ P Y := by
+theorem isERRW_iff {δ : V → ℝ} {Y : ℕ → Ω → V} :
+    IsEdgeReinforcedWalk G T.root P δ Y ↔ IsERRW T δ P Y := by
   classical
-  refine ⟨hY.measurable, hY.start, fun n y ↦ ?_⟩
-  filter_upwards [hY.step n y] with ω hω
-  refine hω.trans ?_
-  simp only [errwProb, traversals_eq, h.neighborFinset, G.adj_comm (Y n ω), h y (Y n ω)]
+  constructor
+  · intro hY
+    refine ⟨hY.measurable, hY.start, fun n y ↦ ?_⟩
+    filter_upwards [hY.step n y] with ω hω
+    refine hω.trans ?_
+    simp only [errwProb, traversals_eq, h.neighborFinset, G.adj_comm (Y n ω), h y (Y n ω)]
+  · intro hY
+    refine ⟨hY.measurable, hY.start, fun n y ↦ ?_⟩
+    filter_upwards [hY.step n y] with ω hω
+    refine hω.trans ?_
+    simp only [errwProb, traversals_eq, h.neighborFinset, G.adj_comm (Y n ω), h y (Y n ω)]
+
+omit [DiscreteMeasurableSpace V] in
+theorem isERRW {δ : V → ℝ} {Y : ℕ → Ω → V} (hY : IsEdgeReinforcedWalk G T.root P δ Y) :
+    IsERRW T δ P Y := h.isERRW_iff.1 hY
 
 omit [DiscreteMeasurableSpace V] in
 /-- The vertex-reinforced jump processes are those of the library. -/
-theorem isVRJP {ℓ : V → ℝ} {Z : ℝ → Ω → V} {X : ℕ → Ω → V} {S : ℕ → Ω → ℝ}
-    (hZ : IsVertexReinforcedJumpProcess G T.root P ℓ Z X S) : IsVRJP T ℓ P Z X S := by
+theorem isVRJP_iff {ℓ : V → ℝ} {Z : ℝ → Ω → V} {X : ℕ → Ω → V} {S : ℕ → Ω → ℝ} :
+    IsVertexReinforcedJumpProcess G T.root P ℓ Z X S ↔ IsVRJP T ℓ P Z X S := by
   classical
-  refine ⟨hZ.measurable_position, hZ.measurable_time, hZ.start, hZ.time_pos, fun n u t ht ↦ ?_, hZ.path⟩
-  have h1 := hZ.step n u t ht
-  rw [bot_sup_eq] at h1
-  filter_upwards [h1, hZ.time_pos, hZ.path] with ω hω hpos hpath
-  refine hω.trans ?_
-  have h2 : IsJumpPath (fun s ↦ Z s ω) (fun k ↦ X k ω) fun k ↦ S k ω := ⟨hpos, hpath⟩
-  simp only [localTime_eq, jumpTime_eq, h2.occupation_jumpTime, jumpTail, h.neighborFinset,
-    G.adj_comm (X n ω), h u (X n ω)]
+  -- the two expressions for the conditional probabilities agree for all paths with positive holding times
+  have key : ∀ (n : ℕ) (u : V) (t : ℝ) (ω : Ω), (∀ n, 0 < S n ω) →
+      (∀ n t, StatementCheck.jumpTime (fun k ↦ S k ω) n ≤ t →
+        t < StatementCheck.jumpTime (fun k ↦ S k ω) (n + 1) → Z t ω = X n ω) →
+      (if G.Adj (X n ω) u then
+        localTime ℓ (fun s ↦ Z s ω) u (StatementCheck.jumpTime (fun k ↦ S k ω) n) /
+          (∑ w ∈ G.neighborFinset (X n ω),
+            localTime ℓ (fun s ↦ Z s ω) w (StatementCheck.jumpTime (fun k ↦ S k ω) n)) *
+          Real.exp (-((∑ w ∈ G.neighborFinset (X n ω),
+            localTime ℓ (fun s ↦ Z s ω) w (StatementCheck.jumpTime (fun k ↦ S k ω) n)) * t)) else 0) =
+      jumpTail T (X n ω) (vrjpWeight ℓ (fun k ↦ X k ω) (fun k ↦ S k ω) n) u t := by
+    intro n u t ω hpos hpath
+    have h2 : IsJumpPath (fun s ↦ Z s ω) (fun k ↦ X k ω) fun k ↦ S k ω := ⟨hpos, hpath⟩
+    simp only [localTime_eq, jumpTime_eq, h2.occupation_jumpTime, jumpTail, h.neighborFinset,
+      G.adj_comm (X n ω), h u (X n ω)]
+  constructor
+  · intro hZ
+    refine ⟨hZ.measurable_position, hZ.measurable_time, hZ.start, hZ.time_pos, fun n u t ht ↦ ?_,
+      hZ.path⟩
+    have h1 := hZ.step n u t ht
+    rw [bot_sup_eq] at h1
+    filter_upwards [h1, hZ.time_pos, hZ.path] with ω hω hpos hpath
+    exact hω.trans (key n u t ω hpos hpath)
+  · intro hZ
+    refine ⟨hZ.measurable_pos, hZ.measurable_time, hZ.start, hZ.time_pos, fun n u t ht ↦ ?_, hZ.path⟩
+    rw [bot_sup_eq]
+    filter_upwards [hZ.step n u t ht, hZ.time_pos, hZ.path] with ω hω hpos hpath
+    exact hω.trans (key n u t ω hpos hpath).symm
+
+omit [DiscreteMeasurableSpace V] in
+theorem isVRJP {ℓ : V → ℝ} {Z : ℝ → Ω → V} {X : ℕ → Ω → V} {S : ℕ → Ω → ℝ}
+    (hZ : IsVertexReinforcedJumpProcess G T.root P ℓ Z X S) : IsVRJP T ℓ P Z X S := h.isVRJP_iff.1 hZ
+
+/-- **The transition law of the vertex-reinforced jump process.** If the process does not explode, then
+`P(Z_{t+η} = v ∣ ℋ_t) = L(v, t) η + o(η)` almost surely on the event `Z_t ∼ v`, along each sequence of
+positive numbers `η` with the limit `0`. Here `ℋ_t = σ(Z_s : s ∈ [0, t])`. -/
+theorem transition_law [Infinite V] [IsProbabilityMeasure P] {ℓ : V → ℝ} (hℓ : ∀ v, 0 < ℓ v)
+    {Z : ℝ → Ω → V} {X : ℕ → Ω → V} {S : ℕ → Ω → ℝ}
+    (hZ : IsVertexReinforcedJumpProcess G T.root P ℓ Z X S) (hZm : ∀ t, Measurable (Z t))
+    (hne : ∀ᵐ ω ∂P, Tendsto (fun n ↦ StatementCheck.jumpTime (fun k ↦ S k ω) n) atTop atTop) {t : ℝ}
+    (ht : 0 ≤ t) (v : V) {η : ℕ → ℝ} (hη : ∀ k, 0 < η k) (hη0 : Tendsto η atTop (𝓝 0)) :
+    ∀ᵐ ω ∂P, G.Adj (Z t ω) v →
+      Tendsto (fun k ↦ (P⟦{ω | Z (t + η k) ω = v} | ⨆ s ∈ Set.Icc (0 : ℝ) t,
+        MeasurableSpace.comap (Z s) inferInstance⟧) ω / η k) atTop
+          (𝓝 (localTime ℓ (fun s ↦ Z s ω) v t)) := by
+  filter_upwards [(h.isVRJP hZ).tendsto_condProb_div hℓ T.nbrs_nonempty hZm hne ht v hη hη0] with ω hω h1
+  rw [G.adj_comm, h] at h1
+  exact hω h1
+
+omit [MeasurableSpace V] [DiscreteMeasurableSpace V] [MeasurableSpace Ω] [G.LocallyFinite] in
+theorem mixtureRate_eq (ℓ : V → ℝ) (Λ : T.Edge → ℝ) {lam : V → ℝ}
+    (hlam : ∀ v, v ≠ T.root → lam v = extendEdge T Λ v) (x : ℕ → V) (s : ℕ → ℝ) (n : ℕ) {w : V}
+    (hw : w ∈ T.nbrs (x n)) :
+    mixtureRate G T.root ℓ lam (x n) w = mixRates T ℓ (extendEdge T Λ) x s n w := by
+  classical
+  rw [mixtureRate, mixRates, mixRate]
+  by_cases hw' : w ∈ T.children (x n)
+  · rw [if_pos (h.isParent_iff.2 hw'), if_pos hw', hlam w (RootedTree.ne_root_of_mem_children hw')]
+    ring
+  · have hX : x n ≠ T.root := by
+      rcases T.mem_nbrs.1 hw with ⟨h4, _⟩ | h4
+      · exact h4
+      · exact absurd h4 hw'
+    rw [if_neg (fun h4 ↦ hw' (h.isParent_iff.1 h4)), if_neg hw', hlam _ hX]
+    rw [one_div, ← div_eq_inv_mul, div_div]
+    ring
+
+omit [MeasurableSpace V] [DiscreteMeasurableSpace V] [MeasurableSpace Ω] in
+theorem mixture_step_eq (ℓ : V → ℝ) (Λ : T.Edge → ℝ) {lam : V → ℝ}
+    (hlam : ∀ v, v ≠ T.root → lam v = extendEdge T Λ v) (x : ℕ → V) (s : ℕ → ℝ) (n : ℕ) (u : V)
+    (t : ℝ) [Decidable (G.Adj (x n) u)] :
+    (if G.Adj (x n) u then
+      mixtureRate G T.root ℓ lam (x n) u /
+        (∑ w ∈ G.neighborFinset (x n), mixtureRate G T.root ℓ lam (x n) w) *
+        Real.exp (-((∑ w ∈ G.neighborFinset (x n), mixtureRate G T.root ℓ lam (x n) w) * t)) else 0) =
+      jumpTail T (x n) (mixRates T ℓ (extendEdge T Λ) x s n) u t := by
+  classical
+  have h4 : ∑ w ∈ T.nbrs (x n), mixtureRate G T.root ℓ lam (x n) w =
+      ∑ w ∈ T.nbrs (x n), mixRates T ℓ (extendEdge T Λ) x s n w :=
+    Finset.sum_congr rfl fun w hw ↦ h.mixtureRate_eq ℓ Λ hlam x s n hw
+  simp only [h.neighborFinset, G.adj_comm (x n), h u (x n), jumpTail, h4]
+  split_ifs with hu
+  · rw [h.mixtureRate_eq ℓ Λ hlam x s n hu]
+  · rfl
+
+omit h [MeasurableSpace V] [DiscreteMeasurableSpace V] [MeasurableSpace Ω] [G.LocallyFinite] in
+theorem comap_edge_eq (Λ : T.Edge → Ω → ℝ) :
+    MeasurableSpace.comap (fun ω (e : T.Edge) ↦ Λ e ω) inferInstance =
+      ⨆ e : T.Edge, MeasurableSpace.comap (Λ e) inferInstance := by
+  simp only [inferInstance, MeasurableSpace.pi, MeasurableSpace.comap_iSup, MeasurableSpace.comap_comp]
+  rfl
 
 omit [DiscreteMeasurableSpace V] in
 /-- The mixtures of Markov jump processes in Lemma 7.2 are those of the library. -/
@@ -91,34 +187,40 @@ theorem isMixedJumpProcess {ℓ : V → ℝ} {Λ : V → Ω → ℝ} {Z : ℝ �
   · rw [hZ.law e e.2, h.parent_eq e.2, inverseGaussianLaw_eq]
   · exact measurable_pi_iff.2 fun e ↦ hZ.measurable e e.2
   · have h1 := hZ.process.step n u t ht
-    have h2 : MeasurableSpace.comap (fun ω (e : T.Edge) ↦ Λ e ω) inferInstance =
-        ⨆ v : {v // v ≠ T.root}, MeasurableSpace.comap (Λ v) inferInstance := by
-      simp only [inferInstance, MeasurableSpace.pi, MeasurableSpace.comap_iSup, MeasurableSpace.comap_comp]
-      rfl
-    rw [← h2] at h1
+    rw [← comap_edge_eq (T := T) fun e ↦ Λ e] at h1
     refine h1.trans (Eventually.of_forall fun ω ↦ ?_)
-    have h3 : ∀ w ∈ T.nbrs (X n ω), mixtureRate G T.root ℓ (fun v ↦ Λ v ω) (X n ω) w =
-        mixRates T ℓ (extendEdge T fun e ↦ Λ e ω) (fun k ↦ X k ω) (fun k ↦ S k ω) n w := by
-      intro w hw
-      rw [mixtureRate, mixRates, mixRate]
-      by_cases hw' : w ∈ T.children (X n ω)
-      · rw [if_pos (h.isParent_iff.2 hw'), if_pos hw', extendEdge,
-          dif_pos (RootedTree.ne_root_of_mem_children hw')]
-        ring
-      · have hX : X n ω ≠ T.root := by
-          rcases T.mem_nbrs.1 hw with ⟨h4, _⟩ | h4
-          · exact h4
-          · exact absurd h4 hw'
-        rw [if_neg (fun h4 ↦ hw' (h.isParent_iff.1 h4)), if_neg hw', extendEdge, dif_pos hX]
-        rw [one_div, ← div_eq_inv_mul, div_div]
-        ring
-    have h4 : ∑ w ∈ T.nbrs (X n ω), mixtureRate G T.root ℓ (fun v ↦ Λ v ω) (X n ω) w =
-        ∑ w ∈ T.nbrs (X n ω), mixRates T ℓ (extendEdge T fun e ↦ Λ e ω) (fun k ↦ X k ω)
-          (fun k ↦ S k ω) n w := Finset.sum_congr rfl h3
-    simp only [h.neighborFinset, G.adj_comm (X n ω), h u (X n ω), jumpTail, h4]
-    split_ifs with hu
-    · rw [h3 u hu]
-    · rfl
+    exact h.mixture_step_eq ℓ (fun e ↦ Λ e ω)
+      (fun v hv ↦ (extendEdge_of_ne (fun e : T.Edge ↦ Λ e ω) hv).symm) (fun k ↦ X k ω) (fun k ↦ S k ω) n u t
+
+omit [DiscreteMeasurableSpace V] in
+/-- Conversely, the mixtures of Markov jump processes in the library are those of Lemma 7.2. -/
+theorem isMixture {ℓ : V → ℝ} {Λ : T.Edge → Ω → ℝ} {Z : ℝ → Ω → V} {X : ℕ → Ω → V} {S : ℕ → Ω → ℝ}
+    (hX : IsMixedJumpProcess T ℓ P Λ X S)
+    (hpath : ∀ᵐ ω ∂P, ∀ n t, StatementCheck.jumpTime (fun k ↦ S k ω) n ≤ t →
+      t < StatementCheck.jumpTime (fun k ↦ S k ω) (n + 1) → Z t ω = X n ω) :
+    IsMixture G T.root P ℓ (fun v ω ↦ extendEdge T (fun e ↦ Λ e ω) v) Z X S := by
+  classical
+  have hΛ : ∀ e : T.Edge, (fun ω ↦ extendEdge T (fun e ↦ Λ e ω) e) = Λ e := fun e ↦ by
+    funext ω
+    exact extendEdge_of_ne _ e.2
+  have hΛ' : (fun (e : T.Edge) ω ↦ extendEdge T (fun e ↦ Λ e ω) e) = Λ := funext hΛ
+  refine ⟨fun v hv ↦ ?_, ?_, fun v hv ↦ ?_, hX.process.measurable_pos, hX.process.measurable_time,
+    hX.process.start, hX.process.time_pos, fun n u t ht ↦ ?_, hpath⟩
+  · rw [hΛ ⟨v, hv⟩]
+    exact hX.family.measurable _
+  · have h1 := hX.family.indep
+    rw [← hΛ'] at h1
+    exact h1
+  · rw [hΛ ⟨v, hv⟩, hX.family.law ⟨v, hv⟩, h.parent_eq hv, inverseGaussianLaw_eq]
+  · have h1 := hX.process.step n u t ht
+    have h2 : (⨆ v : {v // v ≠ T.root}, MeasurableSpace.comap
+        (fun ω ↦ extendEdge T (fun e ↦ Λ e ω) v) inferInstance) =
+          MeasurableSpace.comap (fun ω (e : T.Edge) ↦ Λ e ω) inferInstance := by
+      rw [comap_edge_eq]
+      exact iSup_congr fun e ↦ by rw [hΛ e]
+    rw [h2]
+    refine h1.trans (Eventually.of_forall fun ω ↦ ?_)
+    exact (h.mixture_step_eq ℓ (fun e ↦ Λ e ω) (fun v _ ↦ rfl) (fun k ↦ X k ω) (fun k ↦ S k ω) n u t).symm
 
 /-- **Lemma 7.2** in terms of the finite-dimensional distributions of the time-changed process
 `Z_{D^{-1}(t)}` and of the mixture. -/

@@ -6,9 +6,11 @@ public import Mathlib
 
 The statements of the manuscript are written out in the files `Theorems.lean` and `Lemmas.lean`. They
 use Mathlib and the definitions in this file. These definitions follow the text of the manuscript and
-are written in terms of Mathlib: this file does not import the library `RWRETrees`. The file
-`Dictionary.lean` contains the proofs that the definitions have the intended properties, and that
-they agree with those of the library.
+are written in terms of Mathlib: this file does not import the library `RWRETrees`. The files
+`Trees.lean`, `Walks.lean`, `Drift.lean`, `Flows.lean`, `Boundary.lean`, `Sums.lean` and
+`Reinforced.lean` contain the proofs that the definitions have the intended properties and that they
+agree with those of the library. The file `Examples.lean` contains the proofs that the processes
+considered in the manuscript exist and satisfy the hypotheses of the theorems.
 
 **Conventions.** The tree `𝒯 = (V, E)` is a graph `G : SimpleGraph V` with `G.IsTree`, with finite
 degrees (`G.LocallyFinite`) and with infinitely many vertices. Its root is a vertex `ρ`. The distance

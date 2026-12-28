@@ -54,6 +54,7 @@ public import RWRETrees.Reinforced.Mixture
 public import RWRETrees.Reinforced.MixtureLaw
 public import RWRETrees.Reinforced.NonExplosion
 public import RWRETrees.Reinforced.TimeChange
+public import RWRETrees.Reinforced.TransitionLaw
 public import RWRETrees.Reinforced.VertexExistence
 public import RWRETrees.Reinforced.VertexReinforced
 public import RWRETrees.Tree.Basic
