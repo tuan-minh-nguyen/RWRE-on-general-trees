@@ -26,14 +26,6 @@ namespace RWRETrees
 
 variable {V : Type*} {T : RootedTree V} {Ω : Type*} [MeasurableSpace Ω]
 
-/-- In an infinite tree each vertex has a neighbour. -/
-theorem RootedTree.nbrs_nonempty (T : RootedTree V) [Infinite V] (v : V) : (T.nbrs v).Nonempty := by
-  by_cases hv : v = T.root
-  · subst hv
-    rw [T.nbrs_root, ← T.levelSet_one]
-    exact T.levelSet_nonempty 1
-  · exact ⟨_, T.parent_mem_nbrs hv⟩
-
 /-- `env` is a Dirichlet random environment with parameters `a`: the random vectors `ω_v` are
 independent, and `ω_v = (ω_{v,u})_u` has the Dirichlet distribution with parameters `(a_{v,u})_u`,
 where `u` runs over the neighbours of `v`. -/

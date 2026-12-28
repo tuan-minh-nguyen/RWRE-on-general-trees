@@ -221,6 +221,21 @@ theorem IsMixedJumpProcess.lintegral_path [IsProbabilityMeasure P] {Λ : T.Edge 
     (hF.comp measurable_snd)]
   exact h.family.lmarginal_newDensity hℓ h0 n hF
 
+/-- The new holding times are random variables. -/
+theorem IsVRJP.measurable_timeChange (h : IsVRJP T ℓ μ Z X S) : Measurable fun y ↦
+    ((fun n ↦ X n y, fun n ↦ timeChange ℓ (fun k ↦ X k y) (fun k ↦ S k y) n) : (ℕ → V) × (ℕ → ℝ)) := by
+  have := T.countable
+  have hw : ∀ n v, Measurable fun y ↦ vrjpWeight ℓ (fun k ↦ X k y) (fun k ↦ S k y) n v := fun n v ↦
+    ((isRate_vrjpWeight ℓ).measurable n v).comp ((measurable_const (a := ())).prodMk
+      ((measurable_pi_iff.2 h.measurable_pos).prodMk (measurable_pi_iff.2 h.measurable_time)))
+  have hw' : ∀ n, Measurable fun y ↦
+      vrjpWeight ℓ (fun k ↦ X k y) (fun k ↦ S k y) n (X n y) := fun n ↦ by
+    have h1 : Measurable fun p : Ω' × V ↦ vrjpWeight ℓ (fun k ↦ X k p.1) (fun k ↦ S k p.1) n p.2 :=
+      measurable_from_prod_countable_left fun v ↦ hw n v
+    exact h1.comp (measurable_id.prodMk (h.measurable_pos n))
+  exact (measurable_pi_iff.2 h.measurable_pos).prodMk (measurable_pi_iff.2 fun n ↦
+    (((hw' n).add (h.measurable_time n)).pow_const 2).sub ((hw' n).pow_const 2))
+
 /-- **Lemma 7.2.** Let `D(t) = ∑_v (L(v, t)^2 - ℓ_v^2)`. The time-changed vertex-reinforced jump process
 `Z_{D^{-1}(t)}`, with the positions `X_n` and the holding times `D(τ_{n+1}) - D(τ_n)`, has the same law as the
 mixture of Markov jump processes with the positions `X'_n` and the holding times `S'_n`. -/
@@ -232,16 +247,8 @@ theorem IsVRJP.map_timeChange_eq [IsProbabilityMeasure μ] [IsProbabilityMeasure
   classical
   have := T.countable
   have hne : Nonempty V := ⟨T.root⟩
-  have hw : ∀ n v, Measurable fun y ↦ vrjpWeight ℓ (fun k ↦ X k y) (fun k ↦ S k y) n v := fun n v ↦
-    ((isRate_vrjpWeight ℓ).measurable n v).comp ((measurable_const (a := ())).prodMk
-      ((measurable_pi_iff.2 h.measurable_pos).prodMk (measurable_pi_iff.2 h.measurable_time)))
-  have hw' : ∀ n, Measurable fun y ↦
-      vrjpWeight ℓ (fun k ↦ X k y) (fun k ↦ S k y) n (X n y) := fun n ↦ by
-    have h1 : Measurable fun p : Ω' × V ↦ vrjpWeight ℓ (fun k ↦ X k p.1) (fun k ↦ S k p.1) n p.2 :=
-      measurable_from_prod_countable_left fun v ↦ hw n v
-    exact h1.comp (measurable_id.prodMk (h.measurable_pos n))
   have hS : ∀ n, Measurable fun y ↦ timeChange ℓ (fun k ↦ X k y) (fun k ↦ S k y) n := fun n ↦
-    (((hw' n).add (h.measurable_time n)).pow_const 2).sub ((hw' n).pow_const 2)
+    (measurable_pi_apply n).comp (measurable_snd.comp h.measurable_timeChange)
   refine map_eq_of_lintegral_path_eq h.measurable_pos hS h'.process.measurable_pos
     h'.process.measurable_time fun n x F hF ↦ ?_
   by_cases h0 : x 0 = T.root

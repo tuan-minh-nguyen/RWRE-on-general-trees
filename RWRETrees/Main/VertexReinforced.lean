@@ -314,12 +314,7 @@ theorem IsVRJP.recurrence_transience_pos (h : IsVRJP T ℓ μ Z X S) (hℓ : ∀
     (T.brr < ENNReal.ofReal (1 / (8 * γ ^ 2)) → ∀ᵐ y ∂μ, ∀ v, ∃ᶠ n in atTop, X n y = v) ∧
     (ENNReal.ofReal (1 / (8 * γ ^ 2)) < T.brr → ∀ᵐ y ∂μ, ∀ v, ∀ᶠ n in atTop, X n y ≠ v) := by
   have := T.countable
-  have hT : ∀ v, (T.nbrs v).Nonempty := fun v ↦ by
-    by_cases hv : v = T.root
-    · subst hv
-      rw [T.nbrs_root, ← T.levelSet_one]
-      exact T.levelSet_nonempty 1
-    · exact ⟨_, T.parent_mem_nbrs hv⟩
+  have hT := T.nbrs_nonempty
   obtain ⟨P, hP, hΛ⟩ := exists_isIGFamily T hℓ
   -- the walk with the conductances (61)
   set env := condEnv T hT (randomCond T ℓ fun e (ω : T.Edge → ℝ) ↦ ω e) (randomCond_pos hℓ _) with henv

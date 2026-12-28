@@ -155,7 +155,7 @@ theorem IsJumpProcess.lintegral_step [IsProbabilityMeasure μ] (h : IsJumpProces
 
 omit [MeasurableSpace V] [DiscreteMeasurableSpace V] in
 /-- The sum of the densities over the next positions. -/
-theorem tsum_jumpDensity {v : V} {r : V → ℝ} (hr : ∀ u, 0 ≤ r u) (t : ℝ) :
+theorem tsum_jumpDensity {v : V} {r : V → ℝ} (hr : ∀ u ∈ T.nbrs v, 0 ≤ r u) (t : ℝ) :
     ∑' u, jumpDensity T v r u t = (Set.Ioi 0).indicator (fun t ↦ ENNReal.ofReal
       ((∑ w ∈ T.nbrs v, r w) * Real.exp (-((∑ w ∈ T.nbrs v, r w) * t)))) t := by
   classical
@@ -164,7 +164,7 @@ theorem tsum_jumpDensity {v : V} {r : V → ℝ} (hr : ∀ u, 0 ≤ r u) (t : �
     have hE : 0 ≤ Real.exp (-((∑ w ∈ T.nbrs v, r w) * t)) := (Real.exp_pos _).le
     generalize Real.exp (-((∑ w ∈ T.nbrs v, r w) * t)) = E at hE
     rw [tsum_eq_sum (s := T.nbrs v) fun u hu ↦ by rw [if_neg hu, zero_mul, ENNReal.ofReal_zero],
-      Finset.sum_mul, ENNReal.ofReal_sum_of_nonneg fun u _ ↦ mul_nonneg (hr u) hE]
+      Finset.sum_mul, ENNReal.ofReal_sum_of_nonneg fun u hu ↦ mul_nonneg (hr u hu) hE]
     exact Finset.sum_congr rfl fun u hu ↦ by rw [if_pos hu]
   · simp only [jumpDensity, Set.indicator_of_notMem ht, tsum_zero]
 
@@ -225,7 +225,7 @@ theorem IsJumpProcess.lintegral_step_time [IsProbabilityMeasure μ] (h : IsJumpP
         refine lintegral_congr_ae ?_
         filter_upwards [hpos] with x hx
         refine lintegral_congr fun t ↦ ?_
-        rw [ENNReal.tsum_mul_right, tsum_jumpDensity fun u ↦ (hx n u).le]
+        rw [ENNReal.tsum_mul_right, tsum_jumpDensity fun u _ ↦ (hx n u).le]
 
 /-- The process moves between neighbours. -/
 theorem IsJumpProcess.ae_mem_nbrs [IsProbabilityMeasure μ] (h : IsJumpProcess T μ Λ X S q)

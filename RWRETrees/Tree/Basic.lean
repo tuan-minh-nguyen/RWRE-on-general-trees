@@ -472,6 +472,14 @@ theorem levelSet_nonempty [Infinite V] (n : ℕ) : (T.levelSet n).Nonempty := by
   rw [h] at h1
   exact Finset.notMem_empty _ h1
 
+/-- In an infinite tree each vertex has a neighbour. -/
+theorem nbrs_nonempty [Infinite V] (v : V) : (T.nbrs v).Nonempty := by
+  by_cases hv : v = T.root
+  · subst hv
+    rw [T.nbrs_root, ← T.levelSet_one]
+    exact T.levelSet_nonempty 1
+  · exact ⟨_, T.parent_mem_nbrs hv⟩
+
 /-- The number `M_n` of vertices at distance `n` from the root. -/
 def levelCard (n : ℕ) : ℕ := #(T.levelSet n)
 

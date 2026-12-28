@@ -588,12 +588,7 @@ theorem IsVRJP.nonexplosive [Infinite V] [IsProbabilityMeasure μ] (h : IsVRJP T
     (hlim : ∀ ε > 0, ∀ᶠ n : ℕ in atTop, ∀ v, T.level v = n → ℓ v ≤ ε * n) :
     ∀ᵐ y ∂μ, Tendsto (fun n ↦ jumpTime (fun k ↦ S k y) n) atTop atTop := by
   classical
-  have hT : ∀ v, (T.nbrs v).Nonempty := fun v ↦ by
-    by_cases hv : v = T.root
-    · subst hv
-      rw [T.nbrs_root, ← T.levelSet_one]
-      exact T.levelSet_nonempty 1
-    · exact ⟨_, T.parent_mem_nbrs hv⟩
+  have hT := T.nbrs_nonempty
   have hJ := h.isJumpProcess
   have hq := isRate_vrjpWeight (V := V) ℓ
   have hpos := h.ae_pos hℓ

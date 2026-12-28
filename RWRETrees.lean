@@ -30,6 +30,7 @@ public import RWRETrees.Main.PhaseTransition
 public import RWRETrees.Main.Recurrence
 public import RWRETrees.Main.Transience
 public import RWRETrees.Main.VertexReinforced
+public import RWRETrees.Markov.JumpExistence
 public import RWRETrees.Markov.JumpPath
 public import RWRETrees.Markov.JumpProcess
 public import RWRETrees.Markov.PathLaw
@@ -42,6 +43,7 @@ public import RWRETrees.RandomEnv.Block
 public import RWRETrees.RandomEnv.Exponents
 public import RWRETrees.RandomEnv.Independence
 public import RWRETrees.RandomEnv.Limits
+public import RWRETrees.Reinforced.Clock
 public import RWRETrees.Reinforced.ComparisonWalks
 public import RWRETrees.Reinforced.Crossings
 public import RWRETrees.Reinforced.DirichletEnv
@@ -52,6 +54,7 @@ public import RWRETrees.Reinforced.Mixture
 public import RWRETrees.Reinforced.MixtureLaw
 public import RWRETrees.Reinforced.NonExplosion
 public import RWRETrees.Reinforced.TimeChange
+public import RWRETrees.Reinforced.VertexExistence
 public import RWRETrees.Reinforced.VertexReinforced
 public import RWRETrees.Tree.Basic
 public import RWRETrees.Tree.BoundaryMeasure
