@@ -1,6 +1,9 @@
 module
 
+public import RWRETrees.Appendix.BoundaryMetric
 public import RWRETrees.Appendix.DirichletSeries
+public import RWRETrees.Appendix.Hausdorff
+public import RWRETrees.Appendix.Minkowski
 public import RWRETrees.Appendix.ZetaSum
 public import RWRETrees.AsymptoticDrift.Assumption
 public import RWRETrees.AsymptoticDrift.Concentration
