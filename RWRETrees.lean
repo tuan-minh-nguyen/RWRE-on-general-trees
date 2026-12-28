@@ -9,12 +9,15 @@ public import RWRETrees.LargeDeviation.Kappa
 public import RWRETrees.LargeDeviation.Maximal
 public import RWRETrees.LargeDeviation.PathBound
 public import RWRETrees.LargeDeviation.RateFunction
+public import RWRETrees.Main.Criterion
 public import RWRETrees.Main.Recurrence
+public import RWRETrees.Main.Transience
 public import RWRETrees.Markov.PathLaw
 public import RWRETrees.Percolation.BranchingNumber
 public import RWRETrees.Percolation.QuasiIndependent
 public import RWRETrees.Percolation.SecondMoment
 public import RWRETrees.RandomEnv.Basic
+public import RWRETrees.RandomEnv.Block
 public import RWRETrees.RandomEnv.Exponents
 public import RWRETrees.RandomEnv.Independence
 public import RWRETrees.Tree.Basic

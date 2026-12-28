@@ -69,6 +69,27 @@ theorem measurable_cond (h : ∀ v u, Measurable fun x ↦ (env x).prob v u) (e 
     Measurable fun x ↦ (env x).cond e :=
   Finset.measurable_fun_prod _ fun u _ ↦ measurable_ratio h u
 
+theorem edgeMoment_congr_ae {env' : Ω → Env T} (h : ∀ᵐ ω ∂P, env ω = env' ω) (x : ℝ) (e : V) :
+    edgeMoment P env x e = edgeMoment P env' x e :=
+  lintegral_congr_ae (h.mono fun ω hω ↦ by simp only [hω])
+
+theorem edgeMoment_comp {Ω' : Type*} [MeasurableSpace Ω'] {Q : Measure Ω'} {f : Ω' → Ω}
+    (hf : MeasurePreserving f Q P) (h : ∀ v u, Measurable fun x ↦ (env x).prob v u) (x : ℝ) (e : V) :
+    edgeMoment Q (fun ω ↦ env (f ω)) x e = edgeMoment P env x e :=
+  hf.lintegral_comp ((measurable_ratio h e).pow_const x).ennreal_ofReal
+
+theorem upperPhi_congr {Ω' : Type*} [MeasurableSpace Ω'] {Q : Measure Ω'} {env' : Ω' → Env T} {x : ℝ}
+    (h : ∀ e, edgeMoment P env x e = edgeMoment Q env' x e) : upperPhi P env x = upperPhi Q env' x := by
+  simp only [upperPhi, edgeLog, h]
+
+theorem lowerPhi_congr {Ω' : Type*} [MeasurableSpace Ω'] {Q : Measure Ω'} {env' : Ω' → Env T} {x : ℝ}
+    (h : ∀ e, edgeMoment P env x e = edgeMoment Q env' x e) : lowerPhi P env x = lowerPhi Q env' x := by
+  simp only [lowerPhi, edgeLog, h]
+
+theorem lowerQ_congr {Ω' : Type*} [MeasurableSpace Ω'] {Q : Measure Ω'} {env' : Ω' → Env T}
+    (h : ∀ x e, edgeMoment P env x e = edgeMoment Q env' x e) : lowerQ P env = lowerQ Q env' := by
+  simp only [lowerQ, lowerPhi_congr (h _)]
+
 /-- The moments are positive. -/
 theorem edgeMoment_ne_zero [IsProbabilityMeasure P] (h : IsRandomEnv P env) (x : ℝ) {e : V}
     (he : e ≠ T.root) : edgeMoment P env x e ≠ 0 := by
