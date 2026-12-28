@@ -2,6 +2,10 @@ module
 
 public import RWRETrees.Appendix.DirichletSeries
 public import RWRETrees.Appendix.ZetaSum
+public import RWRETrees.AsymptoticDrift.Assumption
+public import RWRETrees.AsymptoticDrift.Concentration
+public import RWRETrees.AsymptoticDrift.Criteria
+public import RWRETrees.AsymptoticDrift.ExpMoment
 public import RWRETrees.LargeDeviation.ChangeOfMeasure
 public import RWRETrees.LargeDeviation.Convexity
 public import RWRETrees.LargeDeviation.Functional
@@ -10,6 +14,7 @@ public import RWRETrees.LargeDeviation.Maximal
 public import RWRETrees.LargeDeviation.PathBound
 public import RWRETrees.LargeDeviation.RateFunction
 public import RWRETrees.Main.Criterion
+public import RWRETrees.Main.PhaseTransition
 public import RWRETrees.Main.Recurrence
 public import RWRETrees.Main.Transience
 public import RWRETrees.Markov.PathLaw
