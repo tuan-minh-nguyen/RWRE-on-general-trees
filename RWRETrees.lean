@@ -1,5 +1,6 @@
 module
 
+public import RWRETrees.Appendix.BesselK
 public import RWRETrees.Appendix.BoundaryMetric
 public import RWRETrees.Appendix.DirichletSeries
 public import RWRETrees.Appendix.Hausdorff
@@ -14,6 +15,8 @@ public import RWRETrees.AsymptoticDrift.HittingMoments
 public import RWRETrees.AsymptoticDrift.HittingOrder
 public import RWRETrees.AsymptoticDrift.Resistance
 public import RWRETrees.Distributions.Dirichlet
+public import RWRETrees.Distributions.InverseGaussian
+public import RWRETrees.Distributions.TruncatedMoments
 public import RWRETrees.LargeDeviation.ChangeOfMeasure
 public import RWRETrees.LargeDeviation.Convexity
 public import RWRETrees.LargeDeviation.Functional
@@ -26,6 +29,7 @@ public import RWRETrees.Main.EdgeReinforced
 public import RWRETrees.Main.PhaseTransition
 public import RWRETrees.Main.Recurrence
 public import RWRETrees.Main.Transience
+public import RWRETrees.Main.VertexReinforced
 public import RWRETrees.Markov.JumpPath
 public import RWRETrees.Markov.JumpProcess
 public import RWRETrees.Markov.PathLaw
@@ -38,11 +42,16 @@ public import RWRETrees.RandomEnv.Block
 public import RWRETrees.RandomEnv.Exponents
 public import RWRETrees.RandomEnv.Independence
 public import RWRETrees.RandomEnv.Limits
+public import RWRETrees.Reinforced.ComparisonWalks
 public import RWRETrees.Reinforced.Crossings
 public import RWRETrees.Reinforced.DirichletEnv
 public import RWRETrees.Reinforced.EdgeReinforced
 public import RWRETrees.Reinforced.Existence
+public import RWRETrees.Reinforced.JumpChain
+public import RWRETrees.Reinforced.Mixture
+public import RWRETrees.Reinforced.MixtureLaw
 public import RWRETrees.Reinforced.NonExplosion
+public import RWRETrees.Reinforced.TimeChange
 public import RWRETrees.Reinforced.VertexReinforced
 public import RWRETrees.Tree.Basic
 public import RWRETrees.Tree.BoundaryMeasure
