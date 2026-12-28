@@ -39,7 +39,7 @@ The branching-ruin number and the polynomial growth exponent of the tree are
 
 They are the Hausdorff dimension and, if the tree has no leaves, the upper Minkowski dimension of
 the boundary of $\mathcal T$ with the metric $d(\xi,\eta)=1/\lvert e\rvert$, where $e$ is the last
-common edge of the rays $\xi$ and $\eta$.
+common edge of the rays $\xi$ and $\eta$, and $d(\xi,\eta)=1$ if they have no common edge.
 
 ## Theorem 1.1 — Criteria for recurrence and transience
 
@@ -81,7 +81,7 @@ Let $B_e=\log A_e$, and let $\mathcal P_e$ be the set of the edges on the path f
 * strongly transient if $\alpha\lt2\mathrm{br_r}(\mathcal T)-\mathrm{gr_p}(\mathcal T)-3$;
 * weakly transient if $2\mathrm{br_r}(\mathcal T)-\mathrm{gr_p}(\mathcal T)-3\lt\alpha\lt\mathrm{br_r}(\mathcal T)-1$.
 
-A transient process is strongly transient if the expectation of the return time $\tau^+$ to the root, conditional on $\tau^+\lt\infty$, is finite, and weakly transient otherwise.
+A transient process in a fixed environment $\omega$ is strongly transient if the expectation of the return time $\tau^+$ to the root under $P_{\omega,\rho}$, conditional on $\tau^+\lt\infty$, is finite, and weakly transient otherwise. The words "almost surely" in Theorem 1.4 mean "for almost every environment".
 
 ## Theorem 1.5 — Edge-reinforced random walks
 
@@ -139,7 +139,7 @@ records textual dependencies in the manuscript, not verification of the proofs.
 | [Theorem 1.6 · Vertex-reinforced jump processes](paper/main.tex#L280) | **Formalised**. [Theorem](RWRETrees/Main/VertexReinforced.lean) · [Statement in terms of Mathlib](StatementCheck/Theorems.lean) |
 | [Section 1.1 · Trees, random environments and reinforced processes](paper/main.tex#L98) | **Formalised**. [Definitions](StatementCheck/Definitions.lean) · [Rooted trees](RWRETrees/Tree/Basic.lean) · [Cutsets](RWRETrees/Tree/Ray.lean) · [Growth](RWRETrees/Tree/Growth.lean) · [Quenched law](RWRETrees/Walk/Environment.lean) · [Random environments](RWRETrees/RandomEnv/Basic.lean) · [Assumption 1.3](RWRETrees/AsymptoticDrift/Assumption.lean) · [Edge-reinforced random walk](RWRETrees/Reinforced/EdgeReinforced.lean) · [Vertex-reinforced jump process](RWRETrees/Reinforced/VertexReinforced.lean) and its [transition law](RWRETrees/Reinforced/TransitionLaw.lean) · [Examples](StatementCheck/Examples.lean) |
 | [Proposition 2.1 · Conductances](paper/main.tex#L337) | **Formalised**. [Proposition and proof](RWRETrees/Walk/Conductance.lean) |
-| [Proposition 2.2 · Lyapunov functions](paper/main.tex#L367) | **Formalised**. [Flows](RWRETrees/Tree/Flow.lean) · [Proposition and proof](RWRETrees/Walk/Lyapunov.lean) |
+| [Proposition 2.2 · Lyapunov functions](paper/main.tex#L367) | **Formalised**. [Flows](RWRETrees/Tree/Flow.lean) · [Martingale](RWRETrees/Walk/Martingale.lean) · [Proposition and proof](RWRETrees/Walk/Lyapunov.lean) |
 | [Section 2.2 · The Hausdorff dimension of the boundary](paper/main.tex#L400) | **Formalised**. [Metric](RWRETrees/Appendix/BoundaryMetric.lean) · [Hausdorff dimension](RWRETrees/Appendix/Hausdorff.lean) |
 | [Propositions 2.3 and 2.4 · Dirichlet energy](paper/main.tex#L433) | **Formalised**. [Propositions and proofs](RWRETrees/Tree/BoundaryMeasure.lean) |
 | [Proposition 2.5 · The branching-ruin number and flows](paper/main.tex#L493) | **Formalised**. [Max-flow min-cut theorem](RWRETrees/Tree/Flow.lean) · [Proposition](RWRETrees/Tree/Growth.lean) |
@@ -156,7 +156,7 @@ records textual dependencies in the manuscript, not verification of the proofs.
 | [Proposition 5.1 · Concentration of conductances](paper/main.tex#L982) | **Formalised**. [Exponential moments](RWRETrees/AsymptoticDrift/ExpMoment.lean) · [Proposition](RWRETrees/AsymptoticDrift/Concentration.lean) |
 | [Lemma 5.2 · Hitting probabilities](paper/main.tex#L1032) | **Formalised**. [Finite branches](RWRETrees/Tree/Core.lean) · [Recursion for the hitting probabilities](RWRETrees/Walk/CoreHitting.lean) · [Resistances](RWRETrees/AsymptoticDrift/Resistance.lean) · [Moments of ratios](RWRETrees/AsymptoticDrift/HittingMoments.lean) · [Lemma](RWRETrees/AsymptoticDrift/HittingOrder.lean) |
 | [Sections 5.3 to 5.5 · Proof of Theorem 1.4](paper/main.tex#L1197) | **Formalised**. [Conductances of polynomial order](RWRETrees/AsymptoticDrift/Criteria.lean) · [Proof](RWRETrees/Main/PhaseTransition.lean) |
-| [Lemma 6.1 · Dirichlet random environment](paper/main.tex#L1262) | **Formalised**. [Dirichlet distribution](RWRETrees/Distributions/Dirichlet.lean) · [Random environment](RWRETrees/Reinforced/DirichletEnv.lean) · [Traversals](RWRETrees/Reinforced/Crossings.lean) · [Lemma](RWRETrees/Reinforced/EdgeReinforced.lean) |
+| [Lemma 6.1 · Dirichlet random environment](paper/main.tex#L1262) | **Formalised**. [Dirichlet distribution](RWRETrees/Distributions/Dirichlet.lean) · [Random environment](RWRETrees/Reinforced/DirichletEnv.lean) · [Traversals](RWRETrees/Reinforced/Crossings.lean) · [Pólya urns and lemma](RWRETrees/Reinforced/PolyaUrn.lean) |
 | [Section 6 · Proof of Theorem 1.5](paper/main.tex#L1282) | **Formalised**. [Stirling's approximation](RWRETrees/Appendix/Stirling.lean) · [Proof](RWRETrees/Main/EdgeReinforced.lean) |
 | [Lemma 7.1 · Non-explosion](paper/main.tex#L1353) | **Formalised**. [Lemma and proof](RWRETrees/Reinforced/NonExplosion.lean) |
 | [Lemma 7.2 · Mixture of Markov jump processes](paper/main.tex#L1390) | **Formalised**. [Time change](RWRETrees/Reinforced/TimeChange.lean) · [Densities](RWRETrees/Reinforced/Mixture.lean) · [Equality of the laws](RWRETrees/Reinforced/MixtureLaw.lean) · [Processes in continuous time](RWRETrees/Reinforced/VertexExistence.lean) |
@@ -172,13 +172,14 @@ There are none: no theorem from the literature is assumed in Lean. The results t
 
 | Result cited in the manuscript | Lean status |
 | --- | --- |
-| Lyons and Peres, *Probability on trees and networks*, 2016, Theorem 3.1, the max-flow min-cut theorem ([proof of Proposition 2.5](paper/main.tex#L500)) | **Formalised**. [Flow.lean](RWRETrees/Tree/Flow.lean) |
+| Lyons and Peres, *Probability on trees and networks*, 2016, Theorem 3.1, the max-flow min-cut theorem (proofs of [Proposition 2.5](paper/main.tex#L500), [Proposition 3.2(b)](paper/main.tex#L590) and [Theorem 1.1](paper/main.tex#L914)) | **Formalised**. [Flow.lean](RWRETrees/Tree/Flow.lean) |
 | Lyons and Peres, 2016, Theorem 5.19 ([Lemma 3.1](paper/main.tex#L569)) | **Formalised**. [SecondMoment.lean](RWRETrees/Percolation/SecondMoment.lean) |
 | Lo, Menshikov and Wade, *Strong transience for one-dimensional Markov chains with asymptotically zero drifts*, 2024, Lemma 4.1 ([Proposition 2.6](paper/main.tex#L529)) | **Formalised** for the walk on the tree. [DoobTransform.lean](RWRETrees/Walk/DoobTransform.lean) |
-| Kemeny, Snell and Knapp, *Denumerable Markov chains*, 1976, Proposition 9-131 ([Section 5.4](paper/main.tex#L1222)) | **Formalised** for the walk on the tree. [ReturnTime.lean](RWRETrees/Walk/ReturnTime.lean) |
-| Dembo and Zeitouni, *Large deviations techniques and applications*, 1998, Lemma 2.2.5 and the proof of Theorem 2.3.6 ([proof of Proposition 4.2](paper/main.tex#L677)) | **Formalised**. [ChangeOfMeasure.lean](RWRETrees/LargeDeviation/ChangeOfMeasure.lean), [Functional.lean](RWRETrees/LargeDeviation/Functional.lean) |
+| Kemeny, Snell and Knapp, *Denumerable Markov chains*, 1976, Proposition 9-131 ([Proposition 2.7](paper/main.tex#L536), [Section 5.4](paper/main.tex#L1222)) | **Formalised** for the walk on the tree. [ReturnTime.lean](RWRETrees/Walk/ReturnTime.lean) |
+| Dembo and Zeitouni, *Large deviations techniques and applications*, 1998, Lemma 2.2.5 and the proof of Theorem 2.3.6 ([proof of Proposition 4.2](paper/main.tex#L677)) | **Formalised** for the measures in this proof. [ChangeOfMeasure.lean](RWRETrees/LargeDeviation/ChangeOfMeasure.lean), [Functional.lean](RWRETrees/LargeDeviation/Functional.lean). The derivative of the logarithmic moment generating function is taken from Mathlib. |
 | Bernstein's inequality ([proof of Proposition 5.1](paper/main.tex#L988)) | The bound (42) is **formalised** with the argument of the manuscript. [Concentration.lean](RWRETrees/AsymptoticDrift/Concentration.lean) |
-| Renlund, *Reinforced random walk*, 2005, Theorem 2.4.2 ([proof of Lemma 6.1](paper/main.tex#L1269)) | **Not used**. The probabilities of the paths are computed with the moments of the Dirichlet distribution: [Dirichlet.lean](RWRETrees/Distributions/Dirichlet.lean). |
+| Renlund, *Reinforced random walk*, 2005, Theorem 2.4.2 ([proof of Lemma 6.1](paper/main.tex#L1269)) | **Formalised** for the urns in this proof. [PolyaUrn.lean](RWRETrees/Reinforced/PolyaUrn.lean) |
+| Renlund, 2005, page 25, the moments of the ratio of two components of a Dirichlet vector ([proof of Theorem 1.5](paper/main.tex#L1282)) | **Formalised**. [Dirichlet.lean](RWRETrees/Distributions/Dirichlet.lean) |
 | Chen and Zeng, *Speed of vertex-reinforced jump process on Galton–Watson trees*, 2018, Theorem 3 ([Lemma 7.2](paper/main.tex#L1390)) | **Formalised** for trees. [MixtureLaw.lean](RWRETrees/Reinforced/MixtureLaw.lean) |
 | Abramowitz and Stegun, *Handbook of mathematical functions*, 1966, formulas 6.1.41 and 9.7.2 ([Section 6](paper/main.tex#L1282), [Section 7](paper/main.tex#L1393)) | **Formalised** for real arguments. [Stirling.lean](RWRETrees/Appendix/Stirling.lean), [BesselK.lean](RWRETrees/Appendix/BesselK.lean). The formula 9.6.24 is the definition of the Bessel function. |
 | Hardy and Riesz, *The general theory of Dirichlet's series*, Theorem 7 ([Lemma A.1](paper/main.tex#L1468)) | **Formalised**. [DirichletSeries.lean](RWRETrees/Appendix/DirichletSeries.lean) |
