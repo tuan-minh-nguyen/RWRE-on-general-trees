@@ -4,6 +4,7 @@ public import RWRETrees.Appendix.BoundaryMetric
 public import RWRETrees.Appendix.DirichletSeries
 public import RWRETrees.Appendix.Hausdorff
 public import RWRETrees.Appendix.Minkowski
+public import RWRETrees.Appendix.Stirling
 public import RWRETrees.Appendix.ZetaSum
 public import RWRETrees.AsymptoticDrift.Assumption
 public import RWRETrees.AsymptoticDrift.Concentration
@@ -12,6 +13,7 @@ public import RWRETrees.AsymptoticDrift.ExpMoment
 public import RWRETrees.AsymptoticDrift.HittingMoments
 public import RWRETrees.AsymptoticDrift.HittingOrder
 public import RWRETrees.AsymptoticDrift.Resistance
+public import RWRETrees.Distributions.Dirichlet
 public import RWRETrees.LargeDeviation.ChangeOfMeasure
 public import RWRETrees.LargeDeviation.Convexity
 public import RWRETrees.LargeDeviation.Functional
@@ -20,6 +22,7 @@ public import RWRETrees.LargeDeviation.Maximal
 public import RWRETrees.LargeDeviation.PathBound
 public import RWRETrees.LargeDeviation.RateFunction
 public import RWRETrees.Main.Criterion
+public import RWRETrees.Main.EdgeReinforced
 public import RWRETrees.Main.PhaseTransition
 public import RWRETrees.Main.Recurrence
 public import RWRETrees.Main.Transience
@@ -27,10 +30,16 @@ public import RWRETrees.Markov.PathLaw
 public import RWRETrees.Percolation.BranchingNumber
 public import RWRETrees.Percolation.QuasiIndependent
 public import RWRETrees.Percolation.SecondMoment
+public import RWRETrees.RandomEnv.Annealed
 public import RWRETrees.RandomEnv.Basic
 public import RWRETrees.RandomEnv.Block
 public import RWRETrees.RandomEnv.Exponents
 public import RWRETrees.RandomEnv.Independence
+public import RWRETrees.RandomEnv.Limits
+public import RWRETrees.Reinforced.Crossings
+public import RWRETrees.Reinforced.DirichletEnv
+public import RWRETrees.Reinforced.EdgeReinforced
+public import RWRETrees.Reinforced.Existence
 public import RWRETrees.Tree.Basic
 public import RWRETrees.Tree.BoundaryMeasure
 public import RWRETrees.Tree.Core
