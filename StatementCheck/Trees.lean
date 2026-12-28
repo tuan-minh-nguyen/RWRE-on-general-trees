@@ -270,39 +270,40 @@ theorem cutsetInf_eq (w : Sym2 V → ℝ≥0∞) :
     rintro _ ⟨v, hv, rfl⟩
     exact hv.2
 
+/-- A cutset is the set of the edges `{v⁻¹, v}` for the vertices `v` in a cutset of the library. -/
+theorem exists_isCutset {π : Set (Sym2 V)} (hπ : IsCutset G T.root π) :
+    ∃ σ, T.IsCutset σ ∧ edge G T.root '' σ = π := by
+  set τ : Set V := {v | v ≠ T.root ∧ edge G T.root v ∈ π} with hτ
+  obtain ⟨σ, hσ⟩ : ∃ σ, T.IsCutset σ ∧ σ ⊆ τ :=
+    ⟨_, (h.separates_iff.1 hπ.prop).isCutset_cutsetOf, RootedTree.cutsetOf_subset _⟩
+  have h1 : edge G T.root '' σ ⊆ π := by
+    rintro _ ⟨v, hv, rfl⟩
+    exact (hσ.2 hv).2
+  exact ⟨σ, hσ.1, le_antisymm h1 (hπ.le_of_le (h.isCutset_image hσ.1).prop h1)⟩
+
 /-- A set of edges is a cutset if and only if every infinite self-avoiding path from the root uses
 exactly one of its edges, and each of its edges is used by such a path. -/
 theorem isCutset_iff {π : Set (Sym2 V)} : IsCutset G T.root π ↔
     (∀ ξ, IsRay G T.root ξ → ∃! i, s(ξ i, ξ (i + 1)) ∈ π) ∧
       ∀ e ∈ π, ∃ ξ, IsRay G T.root ξ ∧ ∃ i, s(ξ i, ξ (i + 1)) = e := by
-  set σ : Set V := {v | v ≠ T.root ∧ edge G T.root v ∈ π} with hσ
   constructor
   · intro hπ
-    -- `π` is the set of the edges `{v⁻¹, v}` for `v` in a cutset of the rooted tree
-    obtain ⟨σ', hσ'⟩ : ∃ σ', T.IsCutset σ' ∧ σ' ⊆ σ :=
-      ⟨_, (h.separates_iff.1 hπ.prop).isCutset_cutsetOf, RootedTree.cutsetOf_subset _⟩
-    have h1 : edge G T.root '' σ' = π := by
-      refine le_antisymm ?_ ?_
-      · rintro _ ⟨v, hv, rfl⟩
-        exact (hσ'.2 hv).2
-      · refine hπ.le_of_le (h.isCutset_image hσ'.1).prop ?_
-        rintro _ ⟨v, hv, rfl⟩
-        exact (hσ'.2 hv).2
-    have hmem : ∀ v, v ≠ T.root → (edge G T.root v ∈ π ↔ v ∈ σ') := fun v hv ↦ by
+    obtain ⟨σ, hσ, h1⟩ := h.exists_isCutset hπ
+    have hmem : ∀ v, v ≠ T.root → (edge G T.root v ∈ π ↔ v ∈ σ) := fun v hv ↦ by
       rw [← h1]
       constructor
       · rintro ⟨u, hu, huv⟩
-        rwa [← h.edge_injOn (hσ'.1.ne_root hu) hv huv]
+        rwa [← h.edge_injOn (hσ.ne_root hu) hv huv]
       · exact fun hv' ↦ ⟨v, hv', rfl⟩
     refine ⟨fun ξ hξ ↦ ?_, fun e he ↦ ?_⟩
     · obtain ⟨η, rfl⟩ := h.isRay_iff.1 hξ
       simp only [h.edge_ray]
-      obtain ⟨n, hn, hn'⟩ := hσ'.1.existsUnique η
+      obtain ⟨n, hn, hn'⟩ := hσ.existsUnique η
       exact ⟨n, (hmem _ (η.succ_ne_root n)).2 hn, fun m hm ↦ hn' m ((hmem _ (η.succ_ne_root m)).1 hm)⟩
     · rw [← h1] at he
       obtain ⟨v, hv, rfl⟩ := he
-      obtain ⟨η, hη⟩ := hσ'.1.exists_ray hv
-      have h2 := T.level_parent_add_one (hσ'.1.ne_root hv)
+      obtain ⟨η, hη⟩ := hσ.exists_ray hv
+      have h2 := T.level_parent_add_one (hσ.ne_root hv)
       refine ⟨η, h.isRay_iff.2 ⟨η, rfl⟩, T.level (T.parent v), ?_⟩
       rw [h.edge_ray, h2, hη]
   · rintro ⟨h1, h2⟩

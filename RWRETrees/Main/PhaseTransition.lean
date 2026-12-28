@@ -13,6 +13,7 @@ This file contains Theorem 1.4.
 * `AsymptoticDrift.ae_isNullRecurrent`, `AsymptoticDrift.ae_isPositiveRecurrent`: the phase transition
   between null recurrence and positive recurrence at `α = gr_p(𝒯) + 1`.
 * `HasRegularCore T`: the conditions (6) and (7) of Theorem 1.4(b).
+* `AsymptoticDrift.ae_tendsto_hitRoot`: Lemma 5.2 in the form (46).
 * `AsymptoticDrift.ae_isStronglyTransient`, `AsymptoticDrift.ae_isWeaklyTransient`: the phase
   transition between strong transience and weak transience at `α = 2 br_r(𝒯) - gr_p(𝒯) - 3`.
 -/
@@ -159,6 +160,45 @@ variable (h : AsymptoticDrift P env α) (henv : IsRandomEnv P env) (hgr : T.grp 
   (hV : HasSmallCoreVariance P env) (hT : HasRegularCore T)
 
 include h henv hgr hV hT
+
+/-- **Lemma 5.2** in the form (46): if `α < br_r(𝒯) - 1`, then almost surely
+`max_{|v| = n} |log h_ω(v) / log n - (α - br_r(𝒯) + 1)| → 0`. -/
+theorem ae_tendsto_hitRoot (hα : α < T.brr.toReal - 1) : ∀ᵐ x ∂P,
+    Tendsto (fun n : ℕ ↦ ⨆ v : T.levelSet n,
+      |Real.log ((env x).hitRoot (v : V)) / Real.log n - (α - T.brr.toReal + 1)|) atTop (𝓝 0) := by
+  obtain ⟨L, h1, h2⟩ := hT.growth
+  rw [RootedTree.brr_toReal_eq_of_tendsto h1 h2] at hα ⊢
+  have heq := henv.ae_positivePart_eq
+  have heq' : ∀ᵐ x ∂P, env x = (env x).positivePart := heq.mono fun _ hx ↦ hx.symm
+  have hhit : ∀ᵐ x ∂P, ∀ k : ℕ, ∃ n : ℕ, ∀ v, n ≤ T.level v →
+      |Real.log ((env x).positivePart.hitRoot v) - (α - L + 1) * Real.log (T.level v)| ≤
+        1 / ((k : ℝ) + 1) * Real.log (T.level v) :=
+    ae_all_iff.2 fun k ↦ (h.congr heq').ae_hitRoot henv.positivePart
+      (fun x ↦ (env x).positivePart_pos) hgr (hV.congr heq') h1 h2 (fun η hη ↦ hT.eventually_le hη) hα
+        (by positivity)
+  filter_upwards [hhit, heq] with x hx hx'
+  rw [hx'] at hx
+  rw [Metric.tendsto_atTop]
+  intro ε hε
+  obtain ⟨k, hk⟩ := exists_nat_one_div_lt hε
+  obtain ⟨n, hn⟩ := hx k
+  refine ⟨max n 2, fun m hm ↦ ?_⟩
+  have hm2 : 2 ≤ m := (le_max_right _ _).trans hm
+  have hlog : 0 < Real.log m := Real.log_pos (by exact_mod_cast hm2)
+  have hne : Nonempty (T.levelSet m) := (T.levelSet_nonempty m).to_subtype
+  have h3 : ∀ v : T.levelSet m,
+      |Real.log ((env x).hitRoot (v : V)) / Real.log m - (α - L + 1)| ≤ 1 / ((k : ℝ) + 1) := by
+    intro v
+    have hv := T.mem_levelSet.1 v.2
+    have h4 := hn v (by rw [hv]; exact (le_max_left _ _).trans hm)
+    rw [hv] at h4
+    have h5 : Real.log ((env x).hitRoot (v : V)) / Real.log m - (α - L + 1) =
+        (Real.log ((env x).hitRoot (v : V)) - (α - L + 1) * Real.log m) / Real.log m := by
+      field_simp
+    rw [h5, abs_div, abs_of_pos hlog, div_le_iff₀ hlog]
+    exact h4
+  rw [Real.dist_eq, sub_zero, abs_of_nonneg (Real.iSup_nonneg fun _ ↦ abs_nonneg _)]
+  exact (ciSup_le h3).trans_lt hk
 
 /-- The bounds (58) for the terms of the series in Proposition 2.7: almost surely
 `|v|^(α - 2 L + 2 - 4 ε) ≤ c(v⁻¹, v) h(v) h(v⁻¹) ≤ |v|^(α - 2 L + 2 + 4 ε)` for all `v` far from the
