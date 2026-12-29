@@ -127,7 +127,7 @@ PASSAGES: list[tuple[str, str, str, list[str]]] = [
     ("The inverse Gaussian distribution", r"^We say a random variable \$\\xi\$ is inverse Gaussian",
      r"f_\{\\xi\}\(x\)", ["inverseGaussianLaw"]),
     ("The abscissa of convergence of a Dirichlet series", r"^For each  \$s\\in \\mathbb C\$ and a sequence",
-     r"^the abscissa of convergence", []),
+     r"^the (\\textbf\{)?abscissa of convergence", []),
 ]
 
 # The assumption, Definitions 1 and 2, and the results: name, the kind of the environment, a text
@@ -150,7 +150,7 @@ RESULTS: list[tuple[str, str, str, list[str]]] = [
     ("Proposition 2.5", "proposition", r"\label{brr.def2}", ["proposition_2_5"]),
     ("Proposition 2.6", "proposition", r"\label{h.trans}", ["proposition_2_6"]),
     ("Proposition 2.7", "proposition", r"\label{strong.trans}", ["proposition_2_7"]),
-    ("Definition 2", "definition", r"is called quasi-independent if",
+    ("Definition 2", "definition", r"is called \textbf{quasi-independent} if",
      ["IsQuasiIndependent", "isQuasiIndependent_iff_cond"]),
     ("Lemma 3.1", "lemma", r"\label{lem:qp}",
      ["lemma_3_1", "isTransient_conductanceEnv_iff", "lemma_3_1_of_isTransient"]),

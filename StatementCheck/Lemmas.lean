@@ -82,8 +82,8 @@ theorem proposition_2_3 {V : Type*} [Infinite V] (G : SimpleGraph V) [G.LocallyF
     (θ : V → V → ℝ) (isFlow : IsFlow G ρ θ) (unit : strength G ρ θ = 1)
     (c : V → ℝ) (c_pos : ∀ v, v ≠ ρ → 0 < c v)
     (summable : Summable fun v : {v // v ≠ ρ} ↦ flowAt G ρ θ v ^ 2 / c v)
-    -- a cutset `π` with `|e| ≥ n` for `e ∈ π`
-    (n : ℕ) (π : Set (Sym2 V)) (isCutset : IsCutset G ρ π) (_far : ∀ e ∈ π, n ≤ edgeDist G ρ e) :
+    -- a cutset `π`
+    (π : Set (Sym2 V)) (isCutset : IsCutset G ρ π) :
     -- `∑_e θ(e)² / c(e) ≥ (∑_{e ∈ π} (∑_{σ ≤ e} c(σ)⁻¹)⁻¹)⁻¹`
     ∑' v : {v // v ≠ ρ}, flowAt G ρ θ v ^ 2 / c v ≥
       (∑' v : {v // v ≠ ρ ∧ edge G ρ v ∈ π},

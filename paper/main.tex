@@ -83,7 +83,7 @@
 \subjclass{60K35, 60K37, 82D30}
 
 \begin{abstract}
-    We study the asymptotic behaviour of a random walk in an asymptotically symmetric random environment defined on a general tree with  polynomial growth. We establish phase transitions for transience/recurrence, null recurrence/positive recurrence and weak transience/strong transience. The critical thresholds of these phase transitions correspond to the geometrical parameters of the tree's so-called branching-ruin number and polynomial growth exponent, which are connected to the Hausdorff dimension and the Minkowski dimension of its boundary under a certain metric. Furthermore, we apply our results to show phase transitions between the recurrent and transient regimes of linearly edge-reinforced random walks and  linearly vertex-reinforced jump processes with asymptotically zero reinforcement parameters.  
+    We study the asymptotic behaviour of a random walk in an asymptotically symmetric random environment defined on a general tree with  polynomial growth. We establish phase transitions for transience/recurrence, null recurrence/positive recurrence and weak transience/strong transience. The critical thresholds of these phase transitions correspond to the geometrical parameters of the tree's so-called branching-ruin number and polynomial growth exponent, which are connected to the Hausdorff dimension and the Minkowski dimension of its boundary under a certain metric. Furthermore, we apply our results to show phase transitions between the recurrent and transient regimes of linearly edge-reinforced random walks and  linearly vertex-reinforced jump processes with non-homogeneous reinforcement parameters.  
 \end{abstract}
 
 \maketitle
@@ -102,7 +102,7 @@ Let $\Ncal_v$ be the set of neighbours of $v$ and let $\deg(v)$ stand for the de
 
 For $n\in\N$, let $\Delta_n=\{ x=(x_1,x_2,\cdots, x_n)\in \R^n :\sum_{j=1}^n x_j=1 \text{ and }  x_j\ge0 \text{ for all } 1\le j\le n \}$ be the standard unit simplex in $\R^n$. A collection $\omega=(\omega_v)_{v\in V}$ with $\omega_v=(\omega_{v,u})_{u\in \mathcal{N}_v}\in \Delta_{\deg(v)}$ is called an environment on $\Tcal$. Let $\Omega$ be the space of all environments on $\Tcal$. 
  
-A random environment is specified by choosing a probability measure $\P$ together with a $\sigma$-field $\mathcal{F}$ on $\Omega$. For each $v\in V$ and $u\in \mathcal{N}_v$, $\omega_{v,u}$ can be interpreted as the random variable defined on the probability space $(\Omega, \mathcal{F}, \P)$ that maps each $\omega\in \Omega$ to $\omega_{v,u}\in [0,1]$ and $\omega_v$ is thus a random vector taking values in the simplex $\Delta_{\deg(v)} $. We assume throughout this paper that $(\omega_v)_{v\in V}$ are independent random vectors on $(\Omega,\mathcal{F},\P)$ and $\omega_{v,u}$ is positive $\P$-almost surely for any $(u, v)\in E$. 
+A random environment is specified by choosing a probability measure $\P$ together with a $\sigma$-field $\mathcal{F}$ on $\Omega$. For each $v\in V$ and $u\in \mathcal{N}_v$, $\omega_{v,u}$ can be interpreted as the random variable defined on the probability space $(\Omega, \mathcal{F}, \P)$ that maps each $\omega\in \Omega$ to $\omega_{v,u}\in [0,1]$ and $\omega_v$ is thus a random vector taking values in the simplex $\Delta_{\deg(v)} $. We assume throughout this paper that $(\omega_v)_{v\in V}$ are independent random vectors on $(\Omega,\mathcal{F},\P)$ and $\omega_{v,u}$ is positive $\P$-almost surely for any $\{u, v\}\in E$. 
   
 For each fixed environment $\omega$ and fixed vertex $v_0\in V$, the random walk in environment $\omega$ starting from $v_0$ is the nearest-neighbour Markov chain $\mathbf X= (X_n)_{n\ge0}$ taking values in $V$ with transition law $P_{\omega,v_0}$ given by $P_{\omega,v_0}(X_0=v_0)=1$ and
 $$P_{\omega,v_0}(X_{n+1}=v\mid X_n=u)=\mathbf{1}_{v\in\mathcal{N}_u}\omega_{u,v}.$$
@@ -439,7 +439,7 @@ In Sections \ref{sec:ERRW} and \ref{sec:VRJP}, we prove Theorems \ref{thm.ERRW} 
 
 \subsection*{Use of AI and Lean formalisation}
 This paper was prepared without any substantial assistance by AI tools.
-We used ChatGPT Edu (GPT-6.1) and Microsoft Copilot 365 (GPT-5.6) to polish and proofread the paper.
+We used ChatGPT Edu (GPT-6.1) and Microsoft 365 Copilot (GPT-5.6) to polish and proofread the paper.
 The proofs of the main results were formalised in Lean~4.33.1 with assistance from Claude.
 The Lean formalisation is available at
 \begin{center}
@@ -511,7 +511,7 @@ f_{\omega,\theta}(v) = \sum_{w\in\mathcal{N}_v }\omega_{v,w}f_{\omega,\theta}(w)
 In virtue of \eqref{harmonic}, we notice that $Y_n$ is a non-negative martingale under the probability measure $P_{\omega,u_0}$. Hence there exists a random variable $Y \ge 0$ such that $P_{\omega,u_0}$-almost surely, $\lim_{n\to\infty}Y_n = Y$ and $$\phi(u_0) = E_{\omega,u_0}[Y] \geq E_{\omega,u_0}[Y \1_{\{\tau < \infty\}}].$$
    We have $P_{\omega,u_0}$-almost surely,
    $Y \1_{\{\tau < \infty\}} = \lim_{n\to\infty}Y_n\1_{\{\tau < \infty\}} = \phi(X_\tau) \1_{\{\tau < \infty\}}=\phi(\rho)\1_{\{\tau < \infty\}}.$
-We thus get $\phi(u_0) \geq P_{\omega,u_0}(\tau < \infty)\phi(\rho)$. In particular, we obtain that  for $u_0\in V \setminus\{\rho\}$,
+We thus get $\phi(u_0) \geq P_{\omega,u_0}(\tau < \infty)\phi(\rho)$. In particular, we obtain that 
 $$P_{\omega,u_0}(\tau<\infty) \leq \frac{\phi(u_0)}{\phi(\rho)} < 1.$$ As we assume $\omega_{u,v}>0$ for all $\{u, v\}\in E$, the process $\X$ is an irreducible Markov chain under the quenched law $P_{\omega,v_0}$ for any $v_0\in V$. 
 Hence $(X_n)$ is $P_{\omega,v_0}$-almost surely  transient.
  
@@ -563,7 +563,7 @@ We include a proof of the above identity in the appendix (see Proposition \ref{M
 
 \begin{proposition}\label{energy.bound}
     Let $\theta$ be a unit flow and $(c(e))_{e\in E}$ be conductances on $\Tcal$ such that  $$\sum_{e\in E} \frac{\theta^2(e)}{c(e)}<\infty.$$
-    Then for any cut set $\pi$ such that $\min_{e\in\pi}|e|\ge n$, we have
+    Then for any cut set $\pi$, we have
     $$\sum_{e\in E} \frac{\theta^2(e)}{c(e)} \ge  \left( \sum_{e\in \pi} \Big(\sum_{\sigma\le e}c(\sigma)^{-1}\Big)^{-1}\right)^{-1}.$$
 \end{proposition} 
 \begin{proof}
@@ -571,8 +571,7 @@ We include a proof of the above identity in the appendix (see Proposition \ref{M
 %Let $\theta$ be a unit flow on $\Tcal$. 
 For each $e\in E$, we define 
 $\mu_{\theta}(U_e)=\theta(e)$.
-Notice that $\mu_{\theta}$ can be extended to a probability measure on $\partial\Tcal$. 
-For $n>0$, let $\pi$ be a cutset such that $\min_{e\in \pi}|e|\ge n$. 
+Notice that $\mu_{\theta}$ can be extended to a probability measure on $\partial\Tcal$. Fix a cutset $\pi$. 
 %Note that \begin{align}\label{incl}  \bigcup_{e\in \pi} U_e\times U_e\subset \left\{(\xi,\eta)\in  \partial\Tcal\times \partial\Tcal: d(\xi,\eta)\le \frac{1}{n}\right\}\supseteq\left\{(\xi,\eta)\in  \partial\Tcal\times \partial\Tcal: \exists e\in \eta\cap \xi, |e|\ge n\right\}.\end{align}
     Using Fubini's theorem, we thus have
 \begin{align}\label{Ener.tail}\nonumber\sum_{e\in E} \frac{\theta^2(e)}{c(e)} & =\sum_{e\in E}\frac{1}{c(e)} \int_{\partial \Tcal\times \partial\Tcal} \1_{e\in \eta\cap \xi} \text{d}\mu_{ \theta}(\xi)\text{d}\mu_{ \theta}(\eta) = \int_{\partial \Tcal\times \partial\Tcal}\sum_{e\in \eta\cap \xi}c(e)^{-1} \text{d}\mu_{ \theta}(\xi)\text{d}\mu_{ \theta}(\eta)
@@ -584,7 +583,7 @@ where in first identity we use Fubini's theorem and the fact that $\int_{\partia
 $\bigcup_{e\in\pi}(U_e\times U_e)\subset\partial\Tcal\times\partial\Tcal$; and in the last inequality we use the fact that $\{\sigma\in E: \sigma\le e\}\subset \eta\cap \xi$ for $\eta,\xi\in U_e$ and thus
 $$\sum_{\sigma\in \eta\cap \xi}c(\sigma)^{-1}\ge \sum_{\sigma\le e}c(\sigma)^{-1}.$$
 On the other hand, we have
-$$1=\sum_{e\in \pi} \theta(e)\le \sum_{e\in \pi} \Big(\sum_{\sigma\le e}c(\sigma)^{-1}\Big)^{-1}\sum_{e\in \pi} \theta(e)^2\sum_{\sigma\le e}c(\sigma)^{-1},$$
+$$1=\Big(\sum_{e\in \pi} \theta(e)\Big)^2\le \sum_{e\in \pi} \Big(\sum_{\sigma\le e}c(\sigma)^{-1}\Big)^{-1}\sum_{e\in \pi} \theta(e)^2\sum_{\sigma\le e}c(\sigma)^{-1},$$
 where in the last step we use the Cauchy-Schwarz inequality. Hence
 \begin{align}\label{WN.bound}
 \sum_{e\in \pi} \theta(e)^2\sum_{\sigma\le e}c(\sigma)^{-1}\ge \left(\sum_{e\in \pi} \Big(\sum_{\sigma\le e}c(\sigma)^{-1}\Big)^{-1}\right)^{-1}.
@@ -610,12 +609,12 @@ Using Fubini's theorem, we have
 \begin{align}
     \label{eng.inq}
  \sum_{e\in E} \frac{\theta(e)^2}{c(e)}= \sum_{e\in E}\int_{\partial \mathcal T}\frac{\theta(e)}{c(e)}\1_{e\in \eta}\rmd  \mu_{\theta}(\eta)=\int_{\partial \mathcal T} \sum_{e\in \eta}\frac{\theta(e)}{c(e)}\rmd  \mu_{\theta}(\eta)<\infty.\end{align}
-By Proposition \ref{energy.bound}, for any cut-set $\pi$ such that $\min_{e\in\pi}|e|\ge n$, we have
+By Proposition \ref{energy.bound}, for any cut-set $\pi$, we have
 \begin{align}\label{eng.inq2}
 \sum_{e\in E} \frac{\theta^2(e)}{c(e)} \ge \left(\sum_{e\in \pi} \Big(\sum_{\sigma\le e}c(\sigma)^{-1}\Big)^{-1}\right)^{-1}\ge \text{Const}\cdot \left(\sum_{e\in \pi}|e|^{-\lambda}\right)^{-1}.
 \end{align}
 
-Assume that ${\rm br}_r(\Tcal)<\lambda$. There exists a sequence of cut-sets $(\pi_n)_{n\ge 0}$ such that $\min_{e\in \pi_n} |e| \ge n$ and that $\lim_{n\to\infty}\sum_{e\in \pi_n} |e|^{-\lambda}=0$. Combining this fact with \eqref{eng.inq2}, it follows that $\sum_{e\in E} \frac{\theta(e)^2}{c(e)}=\infty$, which  contradicts \eqref{eng.inq}. Hence, ${\rm br}_r(\Tcal) \ge \lambda$.
+Assume that ${\rm br}_r(\Tcal)<\lambda$. There exists a sequence of cut-sets $(\pi_n)_{n\ge 0}$ such that  $\lim_{n\to\infty}\sum_{e\in \pi_n} |e|^{-\lambda}=0$. Combining this fact with \eqref{eng.inq2}, it follows that $\sum_{e\in E} \frac{\theta(e)^2}{c(e)}=\infty$, which  contradicts \eqref{eng.inq}. Hence, ${\rm br}_r(\Tcal) \ge \lambda$.
 \end{proof}
 
 We also use the following result in the proof of 
@@ -681,22 +680,22 @@ This implies the result of the proposition.
 \end{proof}
 
 \section{Quasi-independent percolation}\label{sec:percolation}
-For each edge $e\in E$, we assign a Bernoulli random variable $\xi_e$ with parameter $p_e$. The collection $(\xi_e)_{e\in E}$ is not necessarily independent or identically distributed. We say that $e$ is \textit{open} if $\xi_e=1$, and \textit{closed} otherwise.
-Let $\mathbf{Q}$ stand for the probability measure associated with $(\xi_e)_{e\in E}$. We call $\mathbf Q$ a \textit{percolation} on $\Tcal$. By removing all closed edges from $E$, we obtain connected components consisting of open edges, which we call \textit{clusters}. If two vertices $x$ and $y$ are in the same cluster, we write $x\leftrightarrow y$. The cluster containing $x$ is denoted by
+For each edge $e\in E$, we assign a Bernoulli random variable $\xi_e$ with parameter $p_e$. The collection $(\xi_e)_{e\in E}$ is not necessarily independent or identically distributed. We say that $e$ is \textbf{open} if $\xi_e=1$, and \textbf{closed} otherwise.
+Let $\mathbf{Q}$ stand for the probability measure associated with $(\xi_e)_{e\in E}$. We call $\mathbf Q$ a \textbf{percolation} on $\Tcal$. By removing all closed edges from $E$, we obtain connected components consisting of open edges, which we call \textbf{clusters}. If two vertices $x$ and $y$ are in the same cluster, we write $x\leftrightarrow y$. The cluster containing $x$ is denoted by
 $$\mathcal{K}_{x}=\{y\in V:x\leftrightarrow y\}.$$
 For $x,y\in V$, we write $x\le y$ if $x$ lies on the shortest path from $\rho$ to $y$, and denote by $x\wedge y$ the last common vertex of the shortest paths from $\rho$ to $x$ and $y$.
 
 \begin{definition}
-    A percolation $\mathbf Q$ is called quasi-independent if there exists a constant $K\in (0,\infty)$ such that
+    A percolation $\mathbf Q$ is called \textbf{quasi-independent} if there exists a constant $K\in (0,\infty)$ such that
 \begin{align}\label{eq:quasi}
-\mathbf Q_p(\rho\leftrightarrow x,\rho\leftrightarrow y)\mathbf Q_p(\rho\leftrightarrow x\wedge y)\le K\mathbf Q_p(\rho\leftrightarrow x)\mathbf Q_p(\rho\leftrightarrow y),
+\mathbf Q(\rho\leftrightarrow x,\rho\leftrightarrow y)\mathbf Q(\rho\leftrightarrow x\wedge y)\le K\mathbf Q(\rho\leftrightarrow x)\mathbf Q(\rho\leftrightarrow y),
 \end{align}
 or equivalently,
 \begin{align*}
 \mathbf{Q}(\rho\leftrightarrow x,\rho\leftrightarrow y \ | \ \rho\leftrightarrow x\wedge y)\le K  \mathbf{Q}(\rho\leftrightarrow x \ | \ \rho\leftrightarrow  x\wedge y)\mathbf{Q}(\rho\leftrightarrow y \ | \ \rho\leftrightarrow x\wedge y),\end{align*}
     for all $x, y \in V\setminus\{\rho\}$.
 \end{definition}
-For each $e=\{u^{-1},u\}\in E$, let $$\widehat{c}(e):=\frac{\mathbf{Q}(u\in \mathcal{K}_{\rho})}{\mathbf{Q}(e \text{ is closed}\mid u^{-1}\in \mathcal{K}_{\rho})}.$$ We call $(\widehat c(e))_{e\in E}$ \textit{adapted conductances} to $\mathbf{Q}$. We will use the following result:
+For each $e=\{u^{-1},u\}\in E$, let $$\widehat{c}(e):=\frac{\mathbf{Q}(u\in \mathcal{K}_{\rho})}{\mathbf{Q}(e \text{ is closed}\mid u^{-1}\in \mathcal{K}_{\rho})}.$$ We call $(\widehat c(e))_{e\in E}$ \textbf{adapted conductances} to $\mathbf{Q}$. We will use the following result:
 \begin{lemma}[Theorem 5.19 in \cite{LP2016}]\label{lem:qp} Let $\mathbf{Q}$ be a quasi-independent percolation on tree $\Tcal=(V,E)$.  
 Assume that the random walk among adapted conductances $(\widehat{c}(e))_{e\in E}$ is transient. Then   $\mathbf{Q}(|\mathcal{K}_{\rho}|=\infty)>0$.
 \end{lemma}
@@ -746,10 +745,10 @@ There exists a non-zero flow $\theta$ on $\Tcal$ such that $\theta(e)\le(p-2\eps
 Set
 $$\widehat{c}(e)=\frac{\mathbf{Q}_p(e\in\mathcal{K}_{\rho})}{1-\mathbf{Q}_p(e\text{ is open})},$$
 which is the adapted conductance of edge $e$. Note that $\widehat{c}(e)\ge\text{Const}\cdot(p-\eps)^{|e|}$. The Lyapunov function associated to $\theta$ and $(\widehat{c}(e))_{e\in E}$ is given by
-$$\widehat{f}_{\theta}(v)=\sum_{e\le v}\frac{\theta(e)}{\widehat{c}(e)}\le\text{Const}\sum_{n=1}^{|v|}\Big(\frac{p-2\eps}{p-\eps}\Big)^n,$$
+$$\widehat{f}_{\theta}(v)=\sum_{e\in \mathcal{P}_v}\frac{\theta(e)}{\widehat{c}(e)}\le\text{Const}\sum_{n=1}^{|v|}\Big(\frac{p-2\eps}{p-\eps}\Big)^n,$$
 which is uniformly bounded. Using Proposition \ref{lem.Lyapunov}, we have that the random walk among conductances $(\widehat{c}(e))_{e\in E}$ is transient. Using Lemma \ref{lem:qp}, we conclude that $\mathbf{Q}_p(\rho \leftrightarrow \infty) > 0$. 
     
-Let $b$ be a finite number such that $1<b<p\,\br(\Tcal)$. We next condition on the event that $\mathcal{K}_{\rho}$ is infinite. Let $\mathcal{K}^{(p)}_{\rho}$ be the connected component of $\rho$. We next perform an i.i.d. percolation on $\mathcal{K}^{(p)}_{\rho}$ with parameter $p'$. Denote by $\mathcal{K}^{(p,p')}_{\rho}$ the connected component containing the root generated by the second percolation. Note that $\mathcal{K}^{(p,p')}_{\rho}$ has the same distribution as $\mathcal{K}^{(pp')}_{\rho}$ (the latter is generated by the quasi-independent percolation $\mathbf{Q}_{pp'}$). 
+Let $b$ be a finite number such that $1<b<p\,\br(\Tcal)$.  Let $\mathcal{K}^{(p)}_{\rho}$ be the connected component of $\rho$. We next perform an i.i.d. percolation on $\mathcal{K}^{(p)}_{\rho}$ with parameter $p'$. Denote by $\mathcal{K}^{(p,p')}_{\rho}$ the connected component containing the root generated by the second percolation. Note that $\mathcal{K}^{(p,p')}_{\rho}$ has the same distribution as $\mathcal{K}^{(pp')}_{\rho}$ (the latter is generated by the quasi-independent percolation $\mathbf{Q}_{pp'}$). 
 Assume that almost surely, for every infinite subtree $\widehat\Tcal$ of $\mathcal{K}^{(p)}_{\rho}$,
 \begin{align}\label{subtree}\br(\widehat\Tcal)\le b.\end{align}
 Consider $p'\in(0,1)$ such that $pp'>1/\br(\Tcal)$ but $p'b<1$. Using the first part of (b) with $pp'$ in place of $p$, we obtain that $\mathcal{K}^{(p,p')}_{\rho}$ is infinite with positive probability. On the other hand, using \eqref{subtree}, on the event that $\mathcal{K}^{(p)}_{\rho}$ is infinite, we have almost surely $\br(\mathcal{K}^{(p)}_{\rho})\le b$. Hence
@@ -973,7 +972,7 @@ Hence $n_0^{\br_r(\Tcal)}\ge\br(\Tcal^{n_0})$.
 
 Assume $a>\br(\Tcal^{n_0})$. There exists a sequence of cutsets $(\widetilde{\pi}_k)$ of $\Tcal^{n_0}$ such that
 $$\lim_{k\to\infty}\sum_{\widetilde{e}\in\widetilde{\pi}_k}a^{-|\widetilde{e}|_2}=0.$$
-For each cutset $\widetilde{\pi}_k$, let $\pi_k$ be the set of $e=\{v^{-1},v\}\in E$ such that $\widetilde{e}=\{u,v\}$ with $u\le v$ is an element in $\widetilde{\pi}_k$. Note that $|\widetilde{e}|_2=1+\log|e|/\log n_0$. It is evident that $\pi_k$ is a cutset of $\Tcal$. We have
+For each cutset $\widetilde{\pi}_k$, let $\pi_k$ be the set of $e=\{v^{-1},v\}\in E$ such that $\widetilde{e}=\{u,v\}$ with $u\le v$ is an element of $\widetilde{\pi}_k$. Note that $|\widetilde{e}|_2=1+\log|e|/\log n_0$. It is evident that $\pi_k$ is a cutset of $\Tcal$. We have
 $$\sum_{e\in\pi_k}|e|^{-\frac{\log a}{\log n_0}}=\sum_{e\in\pi_k}a^{-\frac{\log|e|}{\log n_0}}=a\sum_{\widetilde{e}\in\widetilde{\pi}_k}a^{-|\widetilde{e}|_2}\to0.$$
 Hence $\log(\br(\Tcal^{n_0}))/\log n_0\ge\br_r(\Tcal)$. This completes the proof of the lemma.
 \end{proof}
@@ -1054,7 +1053,7 @@ By Lemma \ref{lem:block.lower}, for every $\sigma=\{u,v\}\in E^{n_0}$ with $n_0\
 $$\P(\sigma\text{ is open})\ge n_0^{-\underline q-\eps}.$$
 For $|u|=1$, since the conductances are positive a.s. and $U_u$ is independent of the environment, we have $\P(\sigma\text{ is open})>0$.
 We say $\sigma$ is \textbf{closed} if it is not open.
-Remove all closed edges and let $\mathcal K_\rho$ be the cluster containing the root $\rho$. By \eqref{def.A} and \eqref{conductance}, the opening events for edges with distinct parents depend on disjoint collections of the independent random vectors $\omega_v$ and random variables $U_u$. Hence these events are mutually independent. In virtue of Proposition \ref{quasi.subtree}, the percolation is quasi-independent. Since, by \eqref{eta.inq},
+Remove all closed edges and let $\mathcal K_\rho$ be the cluster containing the root $\rho$. By \eqref{def.A} and \eqref{conductance}, the events that edges with distinct parents are open depend on disjoint collections of the independent random vectors $\omega_v$ and random variables $U_u$. Hence these events are mutually independent. In virtue of Proposition \ref{quasi.subtree}, the percolation is quasi-independent. Since, by \eqref{eta.inq},
 $$1<n_0^\eps<n_0^{-\underline q-\eps}\br(\Tcal^{n_0}),$$
 using Proposition \ref{quasi.subtree}(b) with $p=n_0^{-\underline q-\eps}$ and $b=n_0^\eps$, we obtain that, with positive probability, $\mathcal K_\rho$ contains an infinite subtree of branching number greater than $n_0^\eps$. Hence on this event
 $$\br(\mathcal K_\rho)>n_0^\eps.$$
@@ -1400,7 +1399,7 @@ At the root $\rho$, all the parameters of the Dirichlet distribution are equal t
 \begin{proof}
     Assign to each vertex $x\in V$ a P\'{o}lya urn $\mathcal{U}_x=(U_n(x,y))_{y\in \mathcal{N}_x, n\ge0}$ with $\deg(x)$ colours, whose distribution is defined as follows. Set $U_0(x,x^{-1})=1+\delta(x)$ for $x\ne\rho$ and $U_0(x,y)=1$ for each child $y$ of $x$. The conditional distribution of the urn is given by
 $$\P\Big(U_{n+1}(x,y)=U_{n}(x,y)+2\delta(x) \ |\  \sigma\big(U_k(x,y): {y\in \mathcal{N}_x, 0\le k\le n} \big) \Big)=\frac{U_n(x,y)}{\sum_{v\in\mathcal{N}_x}U_n(x,v)}$$
-for each $y\in \mathcal{N}_x$. Assume that $(\mathcal{U}_x)_{x\in V}$ are independent. By Theorem 2.4.2 in \cite{RRW_Renlund}, for each $x\in V$, we can construct the P\'{o}lya urn $\mathcal{U}_x$ as follows. We first sample a random vector $(\omega_{x,y})_{y\in \mathcal{N}_x}$ having the Dirichlet distribution specified in Lemma \ref{en.Dir}. For a given realization of $(\omega_{x,y})_{y\in \mathcal{N}_x}$ and $n\ge 1$, we sample a random vector $\xi_{n}(x)=(\xi_n(x,y))_{y\in\mathcal{N}_x}$ such that $(\xi_{n}(x))_{n\ge 1}$ are i.i.d. copies of a multinomial random vector with one trial and probabilities $(\omega_{x,y})_{y\in \mathcal{N}_x}$. Set
+for each $y\in \mathcal{N}_x$. Assume that $(\mathcal{U}_x)_{x\in V}$ are independent. By Theorem 2.4.2 in \cite{RRW_Renlund}, for each $x\in V$, we can construct the P\'{o}lya urn $\mathcal{U}_x$ as follows. We first sample a random vector $(\omega_{x,y})_{y\in \mathcal{N}_x}$ having the Dirichlet distribution specified in \eqref{en.Dir}. For a given realization of $(\omega_{x,y})_{y\in \mathcal{N}_x}$ and $n\ge 1$, we sample a random vector $\xi_{n}(x)=(\xi_n(x,y))_{y\in\mathcal{N}_x}$ such that $(\xi_{n}(x))_{n\ge 1}$ are i.i.d. copies of a multinomial random vector with one trial and probabilities $(\omega_{x,y})_{y\in \mathcal{N}_x}$. Set
 $$U_n(x,y) = U_0(x,y) + 2\delta(x) \sum_{j=1}^n \xi_j({x,y})\quad\text{for }y\in\mathcal{N}_x.$$
 We notice that for each $y\in \mathcal{N}_x$, $\xi_n({x,y})=1$ if the colour associated to vertex $y$ is drawn at time $n$, and  $\xi_n({x,y})=0$ otherwise. 
 
@@ -1477,7 +1476,7 @@ Applying Corollary \ref{cor:main}, we obtain the result of Theorem \ref{thm.ERRW
 \end{proof}
 
 
-\section{Non-homogeneous vertex-reinforced jump process}\label{sec:VRJP}
+\section{Non-homogeneous vertex-reinforced jump processes}\label{sec:VRJP}
 
 We first give a non-explosion criterion for vertex-reinforced jump processes on locally finite trees.
 
@@ -1592,10 +1591,10 @@ By Corollary \ref{cor:main}, the walk with conductances $(c_2(e))_{e\in E}$ is a
 
 For each  $s\in \mathbb C$ and a sequence $(a_n)_{n\in\N}\subset \mathbb C$, the formal function 
 $\zeta(s)=\sum_{n=1}^{\infty}\frac{a_n}{n^s}$
-is called a Dirichlet series. Let $L=\sum_{k=1}^{\infty}a_{k}$ if it is finite, otherwise set $L=0$.
+is called a \textbf{Dirichlet series}. Let $L=\sum_{k=1}^{\infty}a_{k}$ if it is finite, otherwise set $L=0$.
 The limit $$\sigma =\limsup_{n\to \infty }\frac {\log |\sum_{k=1}^{n}a_{k}-L|}{\log n}.
 $$ is called
-the abscissa of convergence of $\zeta(s)$.
+the \textbf{abscissa of convergence} of $\zeta(s)$.
 \begin{lemma}[Hardy and Riesz, Theorem 7 in \cite{HR1914}]
     \label{abscissa}
     The Dirichlet series $\zeta(s)$ converges for ${\rm Re}(s)>\sigma$ and diverges for ${\rm Re}(s)<\sigma$.
@@ -1604,7 +1603,7 @@ the abscissa of convergence of $\zeta(s)$.
 
 
 \section{Polynomial growth exponent}
-The following result was proved for ultrametric Cantor sets in \cite{PB2009}. We include a simplified proof for polynomial trees for the sake of comprehensiveness. 
+The following result was proved for ultrametric Cantor sets in \cite{PB2009}. We include a simplified proof for trees with polynomial growth for the sake of completeness. 
 
 \begin{proposition}[Theorem 2 in \cite{PB2009}] \label{Mink.dim}  
 Assume that $\Tcal$ has no leaves. 

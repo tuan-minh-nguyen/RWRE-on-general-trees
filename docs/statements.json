@@ -63,7 +63,7 @@
         "file": "paper/main.tex",
         "first_line": 103,
         "last_line": 105,
-        "text": "For $n\\in\\N$, let $\\Delta_n=\\{ x=(x_1,x_2,\\cdots, x_n)\\in \\R^n :\\sum_{j=1}^n x_j=1 \\text{ and }  x_j\\ge0 \\text{ for all } 1\\le j\\le n \\}$ be the standard unit simplex in $\\R^n$. A collection $\\omega=(\\omega_v)_{v\\in V}$ with $\\omega_v=(\\omega_{v,u})_{u\\in \\mathcal{N}_v}\\in \\Delta_{\\deg(v)}$ is called an environment on $\\Tcal$. Let $\\Omega$ be the space of all environments on $\\Tcal$. \n \nA random environment is specified by choosing a probability measure $\\P$ together with a $\\sigma$-field $\\mathcal{F}$ on $\\Omega$. For each $v\\in V$ and $u\\in \\mathcal{N}_v$, $\\omega_{v,u}$ can be interpreted as the random variable defined on the probability space $(\\Omega, \\mathcal{F}, \\P)$ that maps each $\\omega\\in \\Omega$ to $\\omega_{v,u}\\in [0,1]$ and $\\omega_v$ is thus a random vector taking values in the simplex $\\Delta_{\\deg(v)} $. We assume throughout this paper that $(\\omega_v)_{v\\in V}$ are independent random vectors on $(\\Omega,\\mathcal{F},\\P)$ and $\\omega_{v,u}$ is positive $\\P$-almost surely for any $(u, v)\\in E$. "
+        "text": "For $n\\in\\N$, let $\\Delta_n=\\{ x=(x_1,x_2,\\cdots, x_n)\\in \\R^n :\\sum_{j=1}^n x_j=1 \\text{ and }  x_j\\ge0 \\text{ for all } 1\\le j\\le n \\}$ be the standard unit simplex in $\\R^n$. A collection $\\omega=(\\omega_v)_{v\\in V}$ with $\\omega_v=(\\omega_{v,u})_{u\\in \\mathcal{N}_v}\\in \\Delta_{\\deg(v)}$ is called an environment on $\\Tcal$. Let $\\Omega$ be the space of all environments on $\\Tcal$. \n \nA random environment is specified by choosing a probability measure $\\P$ together with a $\\sigma$-field $\\mathcal{F}$ on $\\Omega$. For each $v\\in V$ and $u\\in \\mathcal{N}_v$, $\\omega_{v,u}$ can be interpreted as the random variable defined on the probability space $(\\Omega, \\mathcal{F}, \\P)$ that maps each $\\omega\\in \\Omega$ to $\\omega_{v,u}\\in [0,1]$ and $\\omega_v$ is thus a random vector taking values in the simplex $\\Delta_{\\deg(v)} $. We assume throughout this paper that $(\\omega_v)_{v\\in V}$ are independent random vectors on $(\\Omega,\\mathcal{F},\\P)$ and $\\omega_{v,u}$ is positive $\\P$-almost surely for any $\\{u, v\\}\\in E$. "
       },
       "lean": [
         {
@@ -949,15 +949,15 @@
         "file": "paper/main.tex",
         "first_line": 564,
         "last_line": 568,
-        "text": "\\begin{proposition}\\label{energy.bound}\n    Let $\\theta$ be a unit flow and $(c(e))_{e\\in E}$ be conductances on $\\Tcal$ such that  $$\\sum_{e\\in E} \\frac{\\theta^2(e)}{c(e)}<\\infty.$$\n    Then for any cut set $\\pi$ such that $\\min_{e\\in\\pi}|e|\\ge n$, we have\n    $$\\sum_{e\\in E} \\frac{\\theta^2(e)}{c(e)} \\ge  \\left( \\sum_{e\\in \\pi} \\Big(\\sum_{\\sigma\\le e}c(\\sigma)^{-1}\\Big)^{-1}\\right)^{-1}.$$\n\\end{proposition} "
+        "text": "\\begin{proposition}\\label{energy.bound}\n    Let $\\theta$ be a unit flow and $(c(e))_{e\\in E}$ be conductances on $\\Tcal$ such that  $$\\sum_{e\\in E} \\frac{\\theta^2(e)}{c(e)}<\\infty.$$\n    Then for any cut set $\\pi$, we have\n    $$\\sum_{e\\in E} \\frac{\\theta^2(e)}{c(e)} \\ge  \\left( \\sum_{e\\in \\pi} \\Big(\\sum_{\\sigma\\le e}c(\\sigma)^{-1}\\Big)^{-1}\\right)^{-1}.$$\n\\end{proposition} "
       },
       "lean": [
         {
           "file": "StatementCheck/Lemmas.lean",
           "name": "proposition_2_3",
           "kind": "theorem",
-          "text": "theorem proposition_2_3 {V : Type*} [Infinite V] (G : SimpleGraph V) [G.LocallyFinite] (isTree : G.IsTree)\n    (ρ : V)\n    -- a unit flow `θ` and conductances `c(e) > 0` with `∑_e θ(e)² / c(e) < ∞`\n    (θ : V → V → ℝ) (isFlow : IsFlow G ρ θ) (unit : strength G ρ θ = 1)\n    (c : V → ℝ) (c_pos : ∀ v, v ≠ ρ → 0 < c v)\n    (summable : Summable fun v : {v // v ≠ ρ} ↦ flowAt G ρ θ v ^ 2 / c v)\n    -- a cutset `π` with `|e| ≥ n` for `e ∈ π`\n    (n : ℕ) (π : Set (Sym2 V)) (isCutset : IsCutset G ρ π) (_far : ∀ e ∈ π, n ≤ edgeDist G ρ e) :\n    -- `∑_e θ(e)² / c(e) ≥ (∑_{e ∈ π} (∑_{σ ≤ e} c(σ)⁻¹)⁻¹)⁻¹`\n    ∑' v : {v // v ≠ ρ}, flowAt G ρ θ v ^ 2 / c v ≥\n      (∑' v : {v // v ≠ ρ ∧ edge G ρ v ∈ π},\n        (∑ k ∈ Finset.range (G.dist ρ v), (c ((parent G ρ)^[k] v))⁻¹)⁻¹)⁻¹ :=",
-          "elaborated": "fd3ff897a46edb5cedc622d993e578347d68d5610665fa99002a7dabf6efc80e"
+          "text": "theorem proposition_2_3 {V : Type*} [Infinite V] (G : SimpleGraph V) [G.LocallyFinite] (isTree : G.IsTree)\n    (ρ : V)\n    -- a unit flow `θ` and conductances `c(e) > 0` with `∑_e θ(e)² / c(e) < ∞`\n    (θ : V → V → ℝ) (isFlow : IsFlow G ρ θ) (unit : strength G ρ θ = 1)\n    (c : V → ℝ) (c_pos : ∀ v, v ≠ ρ → 0 < c v)\n    (summable : Summable fun v : {v // v ≠ ρ} ↦ flowAt G ρ θ v ^ 2 / c v)\n    -- a cutset `π`\n    (π : Set (Sym2 V)) (isCutset : IsCutset G ρ π) :\n    -- `∑_e θ(e)² / c(e) ≥ (∑_{e ∈ π} (∑_{σ ≤ e} c(σ)⁻¹)⁻¹)⁻¹`\n    ∑' v : {v // v ≠ ρ}, flowAt G ρ θ v ^ 2 / c v ≥\n      (∑' v : {v // v ≠ ρ ∧ edge G ρ v ∈ π},\n        (∑ k ∈ Finset.range (G.dist ρ v), (c ((parent G ρ)^[k] v))⁻¹)⁻¹)⁻¹ :=",
+          "elaborated": "817a81cb38cb9db7ddfcaab4554b73f295de0f0bdf57f7493c4be9a7acfa568a"
         }
       ]
     },
@@ -965,8 +965,8 @@
       "name": "Proposition 2.4",
       "paper": {
         "file": "paper/main.tex",
-        "first_line": 596,
-        "last_line": 602,
+        "first_line": 595,
+        "last_line": 601,
         "text": "\\begin{proposition} \\label{ener.mtd}\nAssume that there exists a real number $\\lambda$ and a unit flow $\\theta$ on $\\Tcal$ such that \n\\begin{align}\n    \\sup_{v\\in V} \\sum_{e\\in \\mathcal{P}_v} \\theta(e) |e|^{\\lambda-1}<\\infty.\n\\end{align}\nThen ${\\rm br}_r(\\Tcal)\\ge \\lambda$.\n\\end{proposition}"
       },
       "lean": [
@@ -983,8 +983,8 @@
       "name": "Proposition 2.5",
       "paper": {
         "file": "paper/main.tex",
-        "first_line": 624,
-        "last_line": 629,
+        "first_line": 623,
+        "last_line": 628,
         "text": "\\begin{proposition}\n    \\label{brr.def2} We have that\n\\begin{equation*}\n    {\\rm br}_r(\\Tcal) = \\sup\\left\\{\\lambda > 0 :\\exists\\text{  a non-zero flow } \\theta \\text{ such that } \\forall e \\in E, \\theta(e) \\leq |e|^{-\\lambda} \\right\\}.\n\\end{equation*}   \n\\end{proposition} "
       },
       "lean": [
@@ -1001,8 +1001,8 @@
       "name": "Hitting probabilities and the Doob transform (18)",
       "paper": {
         "file": "paper/main.tex",
-        "first_line": 645,
-        "last_line": 657,
+        "first_line": 644,
+        "last_line": 656,
         "text": "Let $W$ be a subset of $V$ and let $\\tau_W=\\inf\\{n\\ge0 :X_n\\in W\\}$ and $h_{\\omega}^W(v)=P_{\\omega,v}(\\tau_W<\\infty)$ be respectively the first hitting time to $W$ and the probability that the walk starting from $v$ eventually hits $W$ in a finite time. Note that $h^W_{\\omega}$  defines a harmonic function on $V\\setminus W$ in the sense that $h^W_{\\omega}(v)=\\sum_{u\\in \\mathcal{N}_v} \\omega_{v,u}h^W_{\\omega}(u)$ for all vertices $v\\in V\\setminus W$. Assume that $h^W_{\\omega}(v)>0$ for all $v\\in V\\setminus W$.\n\nLet $\\widetilde{\\omega}=(\\widetilde{\\omega}_{v,u})_{{v\\in V}, u\\in\\mathcal{N}_v}$ with \n\\begin{align}\n\\label{omega.trans}\n\\widetilde{\\omega}_{v,u}=\n\\left\\{\\begin{matrix}\n{\\omega}_{v,u} & \\text{for $v\\in W$ and $u\\in V\\setminus W$,}\\\\\n\\displaystyle \\frac{h^W_{\\omega}(u)}{h^W_{\\omega}(v)} {\\omega}_{v,u} & \\text{otherwise}.\n\\end{matrix}\\right.\n\\end{align}\nNote that $\\widetilde{\\omega}\\in \\Omega$. \nThe corresponding probability measure $P_{\\widetilde\\omega, v}$ is called the Doob $h$-transformation of $P_{\\omega, v}$. Let $\\mathcal F_n=\\sigma(X_0,\\ldots,X_n)$ and $\\mathcal F_\\infty=\\sigma(\\bigcup_{n\\ge0}\\mathcal F_n)$. Let $$\\mathcal F_{\\tau_W} := \\left\\{ B\\in\\mathcal F_\\infty: B\\cap\\{\\tau_W\\le n\\}\\in\\mathcal F_n \\text{ for every }n\\ge0 \\right\\}.$$"
       },
       "lean": [
@@ -1033,8 +1033,8 @@
       "name": "Proposition 2.6",
       "paper": {
         "file": "paper/main.tex",
-        "first_line": 660,
-        "last_line": 663,
+        "first_line": 659,
+        "last_line": 662,
         "text": "\\begin{proposition}\\label{h.trans}\nThe law of $\\X$ in environment $\\omega$, conditioned on the event $\\{\\tau_W<\\infty\\}$, is equal, up to time $\\tau_W$, to the probability law of $\\X$ in environment $\\widetilde{\\omega}$, i.e., for any $B\\in\\mathcal F_{\\tau_W}$, we have\n\\begin{equation*}P_{\\omega,v}(B\\mid\\tau_W<\\infty) =P_{\\widetilde{\\omega},v}(B).\\end{equation*}\n\\end{proposition}"
       },
       "lean": [
@@ -1051,8 +1051,8 @@
       "name": "Proposition 2.7",
       "paper": {
         "file": "paper/main.tex",
-        "first_line": 667,
-        "last_line": 671,
+        "first_line": 666,
+        "last_line": 670,
         "text": "\\begin{proposition}\\label{strong.trans}\n    The process $\\X$ is $P_{\\omega,v}$-almost surely strongly transient if and only if $\\X$ is $P_{\\omega,v}$-almost surely transient and\n    $$\\sum_{\\{v^{-1},v\\}\\in E}c_{\\omega}(v^{-1},v) h_{\\omega}(v)h_{\\omega}(v^{-1})\n<\\infty.$$\n\\end{proposition}"
       },
       "lean": [
@@ -1069,9 +1069,9 @@
       "name": "Percolations and clusters",
       "paper": {
         "file": "paper/main.tex",
-        "first_line": 684,
-        "last_line": 687,
-        "text": "For each edge $e\\in E$, we assign a Bernoulli random variable $\\xi_e$ with parameter $p_e$. The collection $(\\xi_e)_{e\\in E}$ is not necessarily independent or identically distributed. We say that $e$ is \\textit{open} if $\\xi_e=1$, and \\textit{closed} otherwise.\nLet $\\mathbf{Q}$ stand for the probability measure associated with $(\\xi_e)_{e\\in E}$. We call $\\mathbf Q$ a \\textit{percolation} on $\\Tcal$. By removing all closed edges from $E$, we obtain connected components consisting of open edges, which we call \\textit{clusters}. If two vertices $x$ and $y$ are in the same cluster, we write $x\\leftrightarrow y$. The cluster containing $x$ is denoted by\n$$\\mathcal{K}_{x}=\\{y\\in V:x\\leftrightarrow y\\}.$$\nFor $x,y\\in V$, we write $x\\le y$ if $x$ lies on the shortest path from $\\rho$ to $y$, and denote by $x\\wedge y$ the last common vertex of the shortest paths from $\\rho$ to $x$ and $y$."
+        "first_line": 683,
+        "last_line": 686,
+        "text": "For each edge $e\\in E$, we assign a Bernoulli random variable $\\xi_e$ with parameter $p_e$. The collection $(\\xi_e)_{e\\in E}$ is not necessarily independent or identically distributed. We say that $e$ is \\textbf{open} if $\\xi_e=1$, and \\textbf{closed} otherwise.\nLet $\\mathbf{Q}$ stand for the probability measure associated with $(\\xi_e)_{e\\in E}$. We call $\\mathbf Q$ a \\textbf{percolation} on $\\Tcal$. By removing all closed edges from $E$, we obtain connected components consisting of open edges, which we call \\textbf{clusters}. If two vertices $x$ and $y$ are in the same cluster, we write $x\\leftrightarrow y$. The cluster containing $x$ is denoted by\n$$\\mathcal{K}_{x}=\\{y\\in V:x\\leftrightarrow y\\}.$$\nFor $x,y\\in V$, we write $x\\le y$ if $x$ lies on the shortest path from $\\rho$ to $y$, and denote by $x\\wedge y$ the last common vertex of the shortest paths from $\\rho$ to $x$ and $y$."
       },
       "lean": [
         {
@@ -1094,9 +1094,9 @@
       "name": "Definition 2",
       "paper": {
         "file": "paper/main.tex",
-        "first_line": 689,
-        "last_line": 698,
-        "text": "\\begin{definition}\n    A percolation $\\mathbf Q$ is called quasi-independent if there exists a constant $K\\in (0,\\infty)$ such that\n\\begin{align}\\label{eq:quasi}\n\\mathbf Q_p(\\rho\\leftrightarrow x,\\rho\\leftrightarrow y)\\mathbf Q_p(\\rho\\leftrightarrow x\\wedge y)\\le K\\mathbf Q_p(\\rho\\leftrightarrow x)\\mathbf Q_p(\\rho\\leftrightarrow y),\n\\end{align}\nor equivalently,\n\\begin{align*}\n\\mathbf{Q}(\\rho\\leftrightarrow x,\\rho\\leftrightarrow y \\ | \\ \\rho\\leftrightarrow x\\wedge y)\\le K  \\mathbf{Q}(\\rho\\leftrightarrow x \\ | \\ \\rho\\leftrightarrow  x\\wedge y)\\mathbf{Q}(\\rho\\leftrightarrow y \\ | \\ \\rho\\leftrightarrow x\\wedge y),\\end{align*}\n    for all $x, y \\in V\\setminus\\{\\rho\\}$.\n\\end{definition}"
+        "first_line": 688,
+        "last_line": 697,
+        "text": "\\begin{definition}\n    A percolation $\\mathbf Q$ is called \\textbf{quasi-independent} if there exists a constant $K\\in (0,\\infty)$ such that\n\\begin{align}\\label{eq:quasi}\n\\mathbf Q(\\rho\\leftrightarrow x,\\rho\\leftrightarrow y)\\mathbf Q(\\rho\\leftrightarrow x\\wedge y)\\le K\\mathbf Q(\\rho\\leftrightarrow x)\\mathbf Q(\\rho\\leftrightarrow y),\n\\end{align}\nor equivalently,\n\\begin{align*}\n\\mathbf{Q}(\\rho\\leftrightarrow x,\\rho\\leftrightarrow y \\ | \\ \\rho\\leftrightarrow x\\wedge y)\\le K  \\mathbf{Q}(\\rho\\leftrightarrow x \\ | \\ \\rho\\leftrightarrow  x\\wedge y)\\mathbf{Q}(\\rho\\leftrightarrow y \\ | \\ \\rho\\leftrightarrow x\\wedge y),\\end{align*}\n    for all $x, y \\in V\\setminus\\{\\rho\\}$.\n\\end{definition}"
       },
       "lean": [
         {
@@ -1119,9 +1119,9 @@
       "name": "Adapted conductances",
       "paper": {
         "file": "paper/main.tex",
-        "first_line": 699,
-        "last_line": 699,
-        "text": "For each $e=\\{u^{-1},u\\}\\in E$, let $$\\widehat{c}(e):=\\frac{\\mathbf{Q}(u\\in \\mathcal{K}_{\\rho})}{\\mathbf{Q}(e \\text{ is closed}\\mid u^{-1}\\in \\mathcal{K}_{\\rho})}.$$ We call $(\\widehat c(e))_{e\\in E}$ \\textit{adapted conductances} to $\\mathbf{Q}$. We will use the following result:"
+        "first_line": 698,
+        "last_line": 698,
+        "text": "For each $e=\\{u^{-1},u\\}\\in E$, let $$\\widehat{c}(e):=\\frac{\\mathbf{Q}(u\\in \\mathcal{K}_{\\rho})}{\\mathbf{Q}(e \\text{ is closed}\\mid u^{-1}\\in \\mathcal{K}_{\\rho})}.$$ We call $(\\widehat c(e))_{e\\in E}$ \\textbf{adapted conductances} to $\\mathbf{Q}$. We will use the following result:"
       },
       "lean": [
         {
@@ -1137,8 +1137,8 @@
       "name": "Lemma 3.1",
       "paper": {
         "file": "paper/main.tex",
-        "first_line": 700,
-        "last_line": 702,
+        "first_line": 699,
+        "last_line": 701,
         "text": "\\begin{lemma}[Theorem 5.19 in \\cite{LP2016}]\\label{lem:qp} Let $\\mathbf{Q}$ be a quasi-independent percolation on tree $\\Tcal=(V,E)$.  \nAssume that the random walk among adapted conductances $(\\widehat{c}(e))_{e\\in E}$ is transient. Then   $\\mathbf{Q}(|\\mathcal{K}_{\\rho}|=\\infty)>0$.\n\\end{lemma}"
       },
       "lean": [
@@ -1169,8 +1169,8 @@
       "name": "Proposition 3.2",
       "paper": {
         "file": "paper/main.tex",
-        "first_line": 708,
-        "last_line": 720,
+        "first_line": 707,
+        "last_line": 719,
         "text": "\\begin{proposition}\\label{quasi.subtree}\nLet $p\\in(0,1]$. Consider a percolation $\\mathbf Q_p$ on tree $\\Tcal=(V,E)$ such that the two following conditions are fulfilled:\n\\begin{itemize}\n\\item For each $\\eps>0$, there exists $n_0$ such that $$\\mathbf Q_p(e\\text{ is open})\\ge p-\\eps$$ for each edge $e\\in E$ with $|e|\\ge n_0$.\n\\item Assume that $(u_n)_{n\\in\\N}$ is a sequence of vertices in $V\\setminus\\{\\rho\\}$ such that $u_i^{-1}\\neq u_j^{-1}$ for $i\\neq j$. Then the events $\\big\\{\\text{edge }\\{u_n^{-1},u_n\\}\\text{ is open}\\big\\}$ with $n\\in\\N$ are mutually independent.\n\\end{itemize}\nThen $\\mathbf Q_p$ is quasi-independent. Furthermore,\n\\begin{itemize}\n\\item[a.] Assume that for each $\\eps>0$, there exists $n_0$ such that $$\\mathbf Q_p(e\\text{ is open})\\le p+\\eps$$ for each edge $e\\in E$ with $|e|\\ge n_0$.\nIf $p<1/{\\rm br}(\\Tcal)$ then the cluster $\\mathcal K_\\rho$ is finite almost surely;\n\\item[b.] If $p>1/{\\rm br}(\\Tcal)$ and $\\mathbf Q_p(e\\text{ is open})>0$ for every $e\\in E$, then, for every finite $b$ such that $1<b<p\\,{\\rm br}(\\Tcal)$, with positive probability, the cluster $\\mathcal K_\\rho$ is infinite and there exists an infinite subtree $\\Tcal^*$ of $\\mathcal K_\\rho$ such that ${\\rm br}(\\Tcal^*)>b$.\n\\end{itemize}\n\\end{proposition}"
       },
       "lean": [
@@ -1187,8 +1187,8 @@
       "name": "The sums (21) and (22)",
       "paper": {
         "file": "paper/main.tex",
-        "first_line": 767,
-        "last_line": 775,
+        "first_line": 766,
+        "last_line": 774,
         "text": "Let $(Y_j)_{j\\ge1}$ be independent real-valued random variables. For each $j\\ge1$ and $x\\in\\R$, let\n\\begin{equation}\\label{eq:mgf}\n\\psi_j(x):=j\\log\\E[e^{xY_j}].\n\\end{equation}\nDefine $S_k:=\\sum_{j=1}^kY_j$ and, for integers $N\\ge1$ and $n\\ge2$, define the process\n\\begin{equation}\\label{eq:Wn}\nW_{N,n}(t):=\\frac{S_{\\lfloor Nn^t\\rfloor}-S_N}{\\log n},\\quad t\\in[0,1].\n\\end{equation}\nLet $D[0,1]$ be the space of c\\`adl\\`ag functions on $[0,1]$ equipped with the topology of uniform convergence."
       },
       "lean": [
@@ -1219,8 +1219,8 @@
       "name": "Proposition 4.1",
       "paper": {
         "file": "paper/main.tex",
-        "first_line": 777,
-        "last_line": 783,
+        "first_line": 776,
+        "last_line": 782,
         "text": "\\begin{proposition}\\label{thm:Wn}\nLet $\\lambda>0$ and assume that $\\E[e^{\\lambda(S_{Nn}-S_N)}]<\\infty$. Then, for every $\\gamma\\in D[0,1]$, we have\n\\begin{equation}\\label{func.LDP_upper}\n\\P\\left(\\sup_{t\\in[0,1]}(W_{N,n}(t)-\\gamma(t))\\ge0\\right)\n\\le\\sup_{t\\in[0,1]}n^{-\\lambda\\gamma(t)}\\E\\left[e^{\\lambda(S_{\\lfloor Nn^t\\rfloor}-S_N)}\\right].\n\\end{equation}\n\\end{proposition}"
       },
       "lean": [
@@ -1237,8 +1237,8 @@
       "name": "Proposition 4.2",
       "paper": {
         "file": "paper/main.tex",
-        "first_line": 796,
-        "last_line": 806,
+        "first_line": 795,
+        "last_line": 805,
         "text": "\\begin{proposition}\\label{thm:Wn.lower}\nFor $N<j\\le Nn$, let $\\lambda_j\\in\\R$ be such that $\\psi_j$ is finite in a neighbourhood of $\\lambda_j$. Assume that for some $C<\\infty$,\n$$\\sum_{j=N+1}^{Nn}\\frac{(1+\\lambda_j^2)\\psi_j''(\\lambda_j)}j\\le C\\log n.$$\nDefine\n$$\\gamma(t):=\\frac1{\\log n}\\sum_{j=N+1}^{\\lfloor Nn^t\\rfloor}\\frac{\\psi_j'(\\lambda_j)}j\\quad\\text{for }t\\in[0,1].$$\nThen, for every $\\eta,\\varepsilon>0$ and all sufficiently large $n$, depending only on $C,\\eta,\\varepsilon$, we have\n\\begin{align}\\label{func.LDP_rate}\n\\P\\left(\\sup_{t\\in[0,1]}|W_{N,n}(t)-\\gamma(t)|<\\eta\\right)\n\\ge n^{-\\varepsilon}\\exp\\left(-\\sum_{j=N+1}^{Nn}\\frac{\\lambda_j\\psi_j'(\\lambda_j)-\\psi_j(\\lambda_j)}j\\right).\n\\end{align}\n\\end{proposition}"
       },
       "lean": [
@@ -1255,8 +1255,8 @@
       "name": "The function I (25)",
       "paper": {
         "file": "paper/main.tex",
-        "first_line": 828,
-        "last_line": 831,
+        "first_line": 827,
+        "last_line": 830,
         "text": "For $y\\in\\R$, let\n\\begin{equation}\\label{eq:psi.dual}\nI(y):=\\sup_{0<x<1}\\left(xy-\\liminf_{j\\to\\infty}\\psi_j(x)\\right).\n\\end{equation}"
       },
       "lean": [
@@ -1273,8 +1273,8 @@
       "name": "Theorem 4.3",
       "paper": {
         "file": "paper/main.tex",
-        "first_line": 833,
-        "last_line": 843,
+        "first_line": 832,
+        "last_line": 842,
         "text": "\\begin{theorem}\\label{thm:path.laplace}\nAssume that for every $x\\in(0,1)$,\n\\begin{equation}\\label{eq:path.moments}\n\\limsup_{j\\to\\infty}|\\psi_j(x)|<\\infty.\n\\end{equation}\nLet $U$ be uniformly distributed on $(0,1)$ and independent of $(Y_j)_{j\\ge1}$. Then, for every absolutely continuous function $\\gamma:[0,1]\\to\\R$ with $\\gamma(0)=0$ and every $\\varepsilon>0$, for all sufficiently large $n$ and every $N\\ge1$, we have\n\\begin{equation}\\label{eq:path.laplace}\n\\P\\left(W_{N,n}(t)\\ge\\gamma(t)+\\frac{\\log U}{\\log n}\\quad\\text{for all }t\\in[0,1]\\right)\n\\ge n^{-\\int_0^1 I(\\gamma'(t))\\rmd t-\\varepsilon}.\n\\end{equation}\n\\end{theorem}"
       },
       "lean": [
@@ -1291,8 +1291,8 @@
       "name": "Proposition 4.4",
       "paper": {
         "file": "paper/main.tex",
-        "first_line": 917,
-        "last_line": 928,
+        "first_line": 916,
+        "last_line": 927,
         "text": "\\begin{proposition}\\label{kappa.lem}\nFor $n\\ge2$, let\n\\begin{equation}\\label{eq:kappa}\n\\kappa_n:=\\left(\\sum_{k=1}^{n-1}e^{-S_k}\\right)^{-1}.\n\\end{equation}\nAssume that $\\E[e^{Y_1}]<\\infty$ and that for some $\\lambda\\in(0,1)$, $b<\\lambda$ and $C<\\infty$,\n$$\\E[e^{\\lambda(S_k-Y_1)}]\\le Ck^b\\quad\\text{for }1\\le k\\le n.$$\nThen, for some $C_{\\lambda,b}<\\infty$ depending only on $\\lambda$ and $b$, we have\n\\begin{align}\\label{kappa.order}\n\\E[\\kappa_n]\\le C_{\\lambda,b}C\\,\\E[e^{Y_1}]\\,n^{b-\\lambda}.\n\\end{align}\n\\end{proposition}"
       },
       "lean": [
@@ -1309,8 +1309,8 @@
       "name": "The tree with the vertices at the levels of a geometric sequence",
       "paper": {
         "file": "paper/main.tex",
-        "first_line": 953,
-        "last_line": 959,
+        "first_line": 952,
+        "last_line": 958,
         "text": "Let $n_0\\ge 2$ be a fixed integer. Let $\\Tcal^{n_0}=(V^{n_0}, E^{n_0})$ be the tree whose vertex set and edge set are respectively\n$$V^{n_0}=\\{\\rho\\}\\cup\\{v\\in V: |v|=n_0^k \\text{ for some integer }k\\ge0\\}$$\nand\n$$E^{n_0}=\\{\\{\\rho,v\\}: |v|=1\\}\\cup\\{\\{u,v\\}: u,v\\in V^{n_0}\\setminus\\{\\rho\\},\\ u\\le v \\text{ and } |v|/|u|=n_0\\}.$$\nFor an edge $\\sigma=\\{u,v\\}\\in E^{n_0}$ with $u\\le v$, define\n$$|\\sigma|_2=|v|_2:=1+\\log|v|/\\log(n_0)$$\nwhich is the distance from $\\sigma$ to the root in $\\Tcal^{n_0}$."
       },
       "lean": [
@@ -1334,8 +1334,8 @@
       "name": "Lemma 4.5",
       "paper": {
         "file": "paper/main.tex",
-        "first_line": 961,
-        "last_line": 964,
+        "first_line": 960,
+        "last_line": 963,
         "text": "\\begin{lemma}\\label{eq:branch}\nWe have\n\\begin{equation*}\\br(\\Tcal^{n_0})=n_0^{\\br_r(\\Tcal)}.\\end{equation*}\n\\end{lemma}"
       },
       "lean": [
@@ -1352,8 +1352,8 @@
       "name": "The hypotheses and the uniform random variables of Lemma 4.6",
       "paper": {
         "file": "paper/main.tex",
-        "first_line": 1013,
-        "last_line": 1018,
+        "first_line": 1012,
+        "last_line": 1017,
         "text": "Assume that $\\br_r(\\Tcal)>\\underline q$ and $\\overline\\varphi(x)<\\infty$ for every $x\\in[0,1)$. Recall that\n\\begin{equation}\\label{eq:q.def.trans}\n\\underline q=\\sup_{0\\le\\lambda\\le1}\\bigl(\\lambda-\\underline\\varphi(\\lambda)\\bigr).\n\\end{equation}\n\nLet $(U_u)_{u\\in V\\setminus\\{\\rho\\}}$ be independent random variables uniformly distributed on $(0,1)$ and independent of the environment. For edges $\\sigma=\\{u,v\\}\\in E^{n_0}$ with the same parent $u\\ne\\rho$, we use the same random variable $U_u$."
       },
       "lean": []
@@ -1362,8 +1362,8 @@
       "name": "Lemma 4.6",
       "paper": {
         "file": "paper/main.tex",
-        "first_line": 1020,
-        "last_line": 1025,
+        "first_line": 1019,
+        "last_line": 1024,
         "text": "\\begin{lemma}\\label{lem:block.lower}\nFor every $\\varepsilon>0$, for all sufficiently large $n_0$ and every $\\sigma=\\{u,v\\}\\in E^{n_0}$ with $n_0\\le|u|<|v|$, we have\n\\begin{align}\\label{eq:block.lowerbound}\n\\P\\Big(\\log\\frac{c_\\omega(e)}{c_\\omega(u^{-1},u)}\\ge\\sum_{j=|u|+1}^{|e|}\\frac1j+\\log U_u\\quad\\text{for all }e\\in\\mathcal P_v\\setminus\\mathcal P_u\\Big)\\ge n_0^{-\\underline q-\\varepsilon}.\n\\end{align}\n\\end{lemma}"
       },
       "lean": [
@@ -1380,8 +1380,8 @@
       "name": "Proposition 5.1",
       "paper": {
         "file": "paper/main.tex",
-        "first_line": 1113,
-        "last_line": 1117,
+        "first_line": 1112,
+        "last_line": 1116,
         "text": "\\begin{proposition}\\label{lem.conduct}\nSuppose that $\\gr_p(\\Tcal)<\\infty$ and Assumption~\\ref{assum}(a)--(c) is fulfilled.\nThen for each $\\eps>0$ and for $\\P$-almost every $\\omega\\in\\Omega$, there exists $n=n(\\omega)$ such that for all $|e|\\ge n$, we have\n$$|e|^{-\\alpha-\\eps}\\le c_\\omega(e)\\le |e|^{-\\alpha+\\eps}.$$\n\\end{proposition}"
       },
       "lean": [
@@ -1398,8 +1398,8 @@
       "name": "Lemma 5.2",
       "paper": {
         "file": "paper/main.tex",
-        "first_line": 1163,
-        "last_line": 1168,
+        "first_line": 1162,
+        "last_line": 1167,
         "text": "\\begin{lemma}\\label{hitting.lem}\nUnder the assumptions of Theorem~\\ref{thm.1}(b), if $\\alpha<\\br_r(\\Tcal)-1$, then for $\\P$-almost every $\\omega\\in\\Omega$,\n\\begin{align}\\label{hit.prob}\n    \\lim_{n\\to\\infty}\\max_{|v|=n}\\left|\\frac{\\log h_\\omega(v)}{\\log n}-\\big(\\alpha-\\br_r(\\Tcal)+1\\big)\\right|=0.\n\\end{align}\n\\end{lemma}"
       },
       "lean": [
@@ -1416,8 +1416,8 @@
       "name": "Lemma 6.1",
       "paper": {
         "file": "paper/main.tex",
-        "first_line": 1393,
-        "last_line": 1399,
+        "first_line": 1392,
+        "last_line": 1398,
         "text": "\\begin{lemma}\\label{ERRW.lem}\nThe process $\\Y$ is a random walk in the Dirichlet random environment $(\\omega_{x,y})_{x\\in V, y\\in\\mathcal{N}_x}$ defined as follows. For each vertex $x\\in V\\setminus\\{\\rho\\}$ which has children $y_1, y_2, \\cdots, y_k$, we have\n\\begin{equation}\\label{en.Dir}\n\\big(\\omega_{x,x^{-1}},\\omega_{x,y_1},\\omega_{x,y_2}, \\cdots, \\omega_{x,y_k}\\big) \\stackrel{d}{=} {\\rm Dirichlet}\\left( \\frac{1+\\delta(x)}{2\\delta(x)}, \\frac{1}{2\\delta(x)},\\cdots, \\frac{1}{2\\delta(x)} \\right).\n\\end{equation}\nAt the root $\\rho$, all the parameters of the Dirichlet distribution are equal to $1/(2\\delta(\\rho))$.\n\\end{lemma}"
       },
       "lean": [
@@ -1448,8 +1448,8 @@
       "name": "Lemma 7.1",
       "paper": {
         "file": "paper/main.tex",
-        "first_line": 1484,
-        "last_line": 1488,
+        "first_line": 1483,
+        "last_line": 1487,
         "text": "\\begin{lemma}\\label{VRJP.nonexplosion}\nAssume that $\\br(\\Tcal)<\\infty$ and that\n$$\\lim_{n\\to\\infty}\\frac{1}{n}\\max_{|v|=n}\\ell_v=0.$$\nThen the process $\\mathbf{Z}$ is a.s. non-explosive.\n\\end{lemma}"
       },
       "lean": [
@@ -1466,8 +1466,8 @@
       "name": "The time change of the vertex-reinforced jump process",
       "paper": {
         "file": "paper/main.tex",
-        "first_line": 1510,
-        "last_line": 1511,
+        "first_line": 1509,
+        "last_line": 1510,
         "text": "Let $$D(t)=\\sum_{v\\in V} \\left(  L(v,t)^2-\\ell_v^2\\right)=2\\int_0^{t} L({Z_s},s) \\rmd s.$$ \nDefine $$\\widetilde{Z}_t:=Z_{D^{-1}(t)}.$$ "
       },
       "lean": [
@@ -1498,8 +1498,8 @@
       "name": "The inverse Gaussian distribution",
       "paper": {
         "file": "paper/main.tex",
-        "first_line": 1513,
-        "last_line": 1514,
+        "first_line": 1512,
+        "last_line": 1513,
         "text": "We say a random variable $\\xi$ is inverse Gaussian distributed with mean $\\mu>0$ and shape parameter $\\lambda>0$, denoted by $\\xi\\sim {\\rm IG}(\\mu,\\lambda)$, if its probability density function is given by\n$${\\displaystyle f_{\\xi}(x)=\\1_{\\R_+}(x){\\sqrt {\\frac {\\lambda }{2\\pi x^{3}}}}\\exp {\\biggl (}-{\\frac {\\lambda (x-\\mu )^{2}}{2\\mu ^{2}x}}{\\biggr )}}.$$"
       },
       "lean": [
@@ -1516,8 +1516,8 @@
       "name": "Lemma 7.2",
       "paper": {
         "file": "paper/main.tex",
-        "first_line": 1521,
-        "last_line": 1523,
+        "first_line": 1520,
+        "last_line": 1522,
         "text": "\\begin{lemma}[Theorem 3 in \\cite{CZ2018}]\\label{lem.IG} Assume that $Z_0=\\rho$. Let $(\\Lambda_v)_{v\\in V\\setminus\\{\\rho\\}}$ be independent inverse Gaussian distributed random variables such that $\\Lambda_v\\sim {\\rm IG}\\big(1, \\ell_v\\ell_{v^{-1}}\\big)$. Let $(\\Upsilon_t)$ be a mixture of Markov jump processes on $\\Tcal$ starting from $\\rho$ such that, conditional on $(\\Lambda_v)_{v\\in V\\setminus\\{\\rho\\}}$, it is a Markov jump process that jumps from $v$ to $v^{-1}$ with rate $\\frac{1}{2}\\frac{\\ell_{v^{-1}}}{\\ell_v\\Lambda_v}$ and from $v^{-1}$ to $v$ with rate $\\frac{1}{2}\\frac{\\ell_v\\Lambda_v}{\\ell_{v^{-1}}}$.\nThen $(\\widetilde{Z}_t)$ has the same law as $(\\Upsilon_t)$. \n\\end{lemma}"
       },
       "lean": [
@@ -1555,9 +1555,9 @@
       "name": "The abscissa of convergence of a Dirichlet series",
       "paper": {
         "file": "paper/main.tex",
-        "first_line": 1593,
-        "last_line": 1598,
-        "text": "For each  $s\\in \\mathbb C$ and a sequence $(a_n)_{n\\in\\N}\\subset \\mathbb C$, the formal function \n$\\zeta(s)=\\sum_{n=1}^{\\infty}\\frac{a_n}{n^s}$\nis called a Dirichlet series. Let $L=\\sum_{k=1}^{\\infty}a_{k}$ if it is finite, otherwise set $L=0$.\nThe limit $$\\sigma =\\limsup_{n\\to \\infty }\\frac {\\log |\\sum_{k=1}^{n}a_{k}-L|}{\\log n}.\n$$ is called\nthe abscissa of convergence of $\\zeta(s)$."
+        "first_line": 1592,
+        "last_line": 1597,
+        "text": "For each  $s\\in \\mathbb C$ and a sequence $(a_n)_{n\\in\\N}\\subset \\mathbb C$, the formal function \n$\\zeta(s)=\\sum_{n=1}^{\\infty}\\frac{a_n}{n^s}$\nis called a \\textbf{Dirichlet series}. Let $L=\\sum_{k=1}^{\\infty}a_{k}$ if it is finite, otherwise set $L=0$.\nThe limit $$\\sigma =\\limsup_{n\\to \\infty }\\frac {\\log |\\sum_{k=1}^{n}a_{k}-L|}{\\log n}.\n$$ is called\nthe \\textbf{abscissa of convergence} of $\\zeta(s)$."
       },
       "lean": []
     },
@@ -1565,8 +1565,8 @@
       "name": "Lemma A.1",
       "paper": {
         "file": "paper/main.tex",
-        "first_line": 1599,
-        "last_line": 1602,
+        "first_line": 1598,
+        "last_line": 1601,
         "text": "\\begin{lemma}[Hardy and Riesz, Theorem 7 in \\cite{HR1914}]\n    \\label{abscissa}\n    The Dirichlet series $\\zeta(s)$ converges for ${\\rm Re}(s)>\\sigma$ and diverges for ${\\rm Re}(s)<\\sigma$.\n\\end{lemma}"
       },
       "lean": [
@@ -1583,8 +1583,8 @@
       "name": "Proposition B.1",
       "paper": {
         "file": "paper/main.tex",
-        "first_line": 1609,
-        "last_line": 1614,
+        "first_line": 1608,
+        "last_line": 1613,
         "text": "\\begin{proposition}[Theorem 2 in \\cite{PB2009}] \\label{Mink.dim}  \nAssume that $\\Tcal$ has no leaves. \n%Let $a_n=\\max\\{\\deg(v)-1 : |v|\\le n\\}.$ Assume that $\\Tcal$ has no leaves, each vertex eventually has a descendant with two children and $\\log a_n=o(\\log(n))$.\nThen\n$$\\overline{\\dim}(\\partial\\Tcal)=\\gr_p(\\Tcal).$$\n\\end{proposition}"
       },
       "lean": [
@@ -1601,8 +1601,8 @@
       "name": "Lemma B.2",
       "paper": {
         "file": "paper/main.tex",
-        "first_line": 1658,
-        "last_line": 1660,
+        "first_line": 1657,
+        "last_line": 1659,
         "text": "\\begin{lemma}\\label{br.ineq} We have that\n    $${\\rm br}_r(\\Tcal)\\le\\liminf_{n \\to\\infty}\\frac{\\log(M_n)}{\\log(n)}\\le \\gr_p(\\Tcal)\\le\\limsup_{n \\to\\infty}\\frac{\\log(M_n)}{\\log(n)}.$$\n\\end{lemma}"
       },
       "lean": [
@@ -1619,8 +1619,8 @@
       "name": "Lemma C.1",
       "paper": {
         "file": "paper/main.tex",
-        "first_line": 1680,
-        "last_line": 1683,
+        "first_line": 1679,
+        "last_line": 1682,
         "text": "\\begin{lemma} \\label{zetasum}\nFor $s>1$, we have\n$$\\sum_{n=1}^{\\infty}\\left( x+n\\right)^{-s}\\sim (s-1)^{-1}x^{-s+1}$$ as $x\\to\\infty$.\n\\end{lemma}"
       },
       "lean": [
