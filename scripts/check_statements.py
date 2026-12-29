@@ -56,7 +56,7 @@ PASSAGES: list[tuple[str, str, str, list[str]]] = [
     ("Cutsets", r"^In order to characterise the growth of trees", r"cutset",
      ["IsRay", "Separates", "IsCutset", "cutsetInf"]),
     ("The branching-ruin number (1)", r"^A parameter we will use is a quantity",
-     r"^Where the infimum is taken over all cutsets", ["branchingRuinNumber"]),
+     r"\\end\{equation\}", ["branchingRuinNumber"]),
     ("The branching number (2)", r"^The branching-ruin number can be viewed", r"\\end\{equation\}",
      ["branchingNumber", "binaryTree_example"]),
     ("The polynomial growth exponent (3)", r"^Let \$M_n\$ be the number of vertices",

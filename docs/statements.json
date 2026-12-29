@@ -24,7 +24,7 @@
         "file": "paper/main.tex",
         "first_line": 100,
         "last_line": 101,
-        "text": "Let $\\Tcal=(V,E)$ be an infinite locally finite undirected tree with root $\\rho$. For each vertex $v\\in V\\setminus\\{\\rho\\}$ denote by $v^{-1}$ the parent of $v$, and let $|v|$ be the distance of $v$ from $\\rho$, i.e. the number of edges on the unique shortest path connecting $v$ to $\\rho$. For each edge $e=\\{v^{-1},v\\}\\in E$, also let $|e|=|v|$ be the distance of edge $e$ to the root. \nLet $\\Ncal_v$ be the set of neighbours of $v$ and let $\\deg(v)$ stand for the degree of $v$. "
+        "text": "Let $\\Tcal=(V,E)$ be an infinite locally finite undirected tree with root $\\rho$. For each vertex $v\\in V\\setminus\\{\\rho\\}$ denote by $v^{-1}$ the parent of $v$, and let $v^{-k}$ be the $k$-ancestor of $v$. Let $|v|$ be the distance of $v$ from $\\rho$, i.e. the number of edges on the unique shortest path connecting $v$ to $\\rho$. For each edge $e=\\{v^{-1},v\\}\\in E$, also let $|e|=|v|$ be the distance of edge $e$ to the root. \nLet $\\Ncal_v$ be the set of neighbours of $v$ and let $\\deg(v)$ stand for the degree of $v$. "
       },
       "lean": [
         {
@@ -158,8 +158,8 @@
       "paper": {
         "file": "paper/main.tex",
         "first_line": 115,
-        "last_line": 119,
-        "text": "A parameter we will use is a quantity to measure the polynomial growth of trees introduced in \\cite{CKS2020} as the \\textbf{branching-ruin number} of a tree.\n\\begin{equation}\\label{brr2}\n\\text{br}_r(\\Tcal):= \\sup\\left\\{\\lambda > 0: \\inf_{\\pi\\in \\Pi}\\sum_{e\\in\\pi}|e|^{-\\lambda} > 0\\right\\}.\n\\end{equation}\nWhere the infimum is taken over all cutsets that separate the root from infinity, i.e. leave the root as a vertex in a finite subtree."
+        "last_line": 118,
+        "text": "A parameter we will use is a quantity to measure the polynomial growth of trees introduced in \\cite{CKS2020} as the \\textbf{branching-ruin number} of a tree, and is defined as follows\n\\begin{equation}\\label{brr2}\n\\text{br}_r(\\Tcal):= \\sup\\left\\{\\lambda > 0: \\inf_{\\pi\\in \\Pi}\\sum_{e\\in\\pi}|e|^{-\\lambda} > 0\\right\\}.\n\\end{equation}"
       },
       "lean": [
         {
@@ -234,7 +234,7 @@
         "file": "paper/main.tex",
         "first_line": 134,
         "last_line": 134,
-        "text": "Note that $\\text{br}_r(\\Tcal)\\le \\gr_p(\\Tcal)$ (see Lemma \\ref{br.ineq} in the appendix). It is also worth mentioning that $\\gr_p(\\Tcal)+1$ is the \\textit{abscissa of convergence} of the Dirichlet series $$\\mathcal{M}(s)=\\sum_{n=1}^{\\infty}\\frac{M_n}{n^s}.$$ "
+        "text": "Note that $\\text{br}_r(\\Tcal)\\le \\gr_p(\\Tcal)$ (see Lemma \\ref{br.ineq} in the appendix). It is also worth mentioning that $\\gr_p(\\Tcal)+1$ is the \\textit{abscissa of convergence} of the Dirichlet series $$\\mathcal{M}(s):=\\sum_{n=1}^{\\infty}\\frac{M_n}{n^s}.$$ "
       },
       "lean": [
         {
@@ -262,7 +262,7 @@
         "file": "paper/main.tex",
         "first_line": 140,
         "last_line": 150,
-        "text": "We say that the process $\\X$ is \\textit{a.s. recurrent}, \\textit{a.s. transient}, \\textit{a.s. positive recurrent}, or \\textit{a.s. null recurrent} if, for $\\P$-almost every environment $\\omega$, the process $\\X$ under $P_{\\omega,v_0}$ is recurrent, transient, positive recurrent, or null recurrent, respectively.\n\nLet $\\tau^+=\\inf\\{n\\ge1:X_n=\\rho\\}$. We say that the process $\\X$ is \\textbf{strongly transient} in environment $\\omega$ if it is transient in environment $\\omega$ and\n\\[\nE_{\\omega,\\rho}\\big[\\tau^+\\mid\\tau^+<\\infty\\big]<\\infty.\n\\]\nWe say that it is \\textbf{weakly transient} in environment $\\omega$ if\nit is transient but not strongly transient. We say that $\\X$ is\n\\textit{a.s. strongly transient} or \\textit{a.s. weakly transient} if\nthe corresponding property holds for $\\P$-almost every environment\n$\\omega$. The concept of strong transience was first introduced by"
+        "text": "We say that the process $\\X$ is \\textit{a.s. recurrent}, \\textit{a.s. transient}, \\textit{a.s. positive recurrent}, or \\textit{a.s. null recurrent} if, for $\\P$-almost every environment $\\omega$, the process $\\X$ under $P_{\\omega,v_0}$ is recurrent, transient, positive recurrent, or null recurrent, respectively, in the usual sense for irreducible Markov chains.\n\nLet $\\tau^+:=\\inf\\{n\\ge1:X_n=\\rho\\}$. We say that the process $\\X$ is \\textbf{strongly transient} in environment $\\omega$ if it is transient in environment $\\omega$ and\n\\[\nE_{\\omega,\\rho}\\big[\\tau^+\\mid\\tau^+<\\infty\\big]<\\infty.\n\\]\nWe say that it is \\textbf{weakly transient} in environment $\\omega$ if\nit is transient but not strongly transient. We say that $\\X$ is\n\\textit{a.s. strongly transient} or \\textit{a.s. weakly transient} if\nthe corresponding property holds for $\\P$-almost every environment\n$\\omega$. The concept of strong transience was first introduced by"
       },
       "lean": [
         {
@@ -322,7 +322,7 @@
         "file": "paper/main.tex",
         "first_line": 155,
         "last_line": 158,
-        "text": "For each edge $e=\\{v^{-1}, v\\}\\in E,$ let $A_{e}$ be a random variable in $(\\Omega, \\mathcal{F},\\P)$ defined such that for each $\\omega\\in \\Omega$,\n\\begin{align}\\label{def.A}\n    A_{e}(\\omega)=\\frac{\\omega_{v^{-1},v}}{\\omega_{v^{-1},v^{-2}}} \\text{ for } |v|\\ge 2 \\text{ and } A_e(\\omega)=\\omega_{\\rho,v} \\text{ for } v\\sim \\rho.\n    \\end{align}"
+        "text": "For each edge $e=\\{v^{-1}, v\\}\\in E,$ let $A_{e}$ be a random variable in $(\\Omega, \\mathcal{F},\\P)$ defined such that for each $\\omega\\in \\Omega$,\n\\begin{align}\\label{def.A}\n    A_{e}(\\omega):=\\frac{\\omega_{v^{-1},v}}{\\omega_{v^{-1},v^{-2}}} \\text{ for } |v|\\ge 2 \\text{ and } A_e(\\omega) =\\omega_{\\rho,v} \\text{ for } v\\sim \\rho.\n    \\end{align}"
       },
       "lean": [
         {
@@ -525,7 +525,7 @@
         "file": "paper/main.tex",
         "first_line": 209,
         "last_line": 222,
-        "text": "\\begin{assumption}\\label{assum}\n    Suppose that\n    \\begin{itemize}\n        \\item[(a)] there exists $\\alpha\\in\\R$ such that\n$$\\lim_{n\\to\\infty}\\max_{|e|=n}\\big|n\\E[B_e]+\\alpha\\big|=0.$$\n        \\item[(b)] for each $\\delta>0$ there exist $m\\in\\N$ and $K>0$ such that\n$$\\big|\\E\\big[(B_e-\\E[B_e])^j\\big]\\big|\\le K\\cdot\\Var(B_e)j!\\delta^{-j}$$\n        for any edge $e$ with $|e|\\ge m$ and for any integer $j\\ge3$.\n        \\item[(c)] as $n\\to\\infty$,\n$$\\max_{|e|=n}\\sum_{\\sigma\\in\\mathcal{P}_e}\\Var(B_\\sigma)=o(\\log n).$$\n        \\item[(d)] as $n\\to\\infty$,\n$$\\sum_{k=1}^n\\max_{\\substack{e\\in E_\\infty\\\\ |e|=k}}\\Var(B_e)=o(\\log n).$$\n    \\end{itemize}\n\\end{assumption}"
+        "text": "\\begin{assumption}\\label{assum}\n    Suppose that\n    \\begin{itemize}\n        \\item[(a)] there exists $\\alpha\\in\\R$ such that\n$$\\lim_{n\\to\\infty}\\max_{|e|=n}\\big|n\\E[B_e]+\\alpha\\big|=0.$$\n        \\item[(b)] For each $\\delta>0$ there exist $m\\in\\N$ and $K>0$ such that\n$$\\big|\\E\\big[(B_e-\\E[B_e])^j\\big]\\big|\\le K\\cdot\\Var(B_e)j!\\delta^{-j}$$\n        for any edge $e$ with $|e|\\ge m$ and for any integer $j\\ge3$.\n        \\item[(c)] As $n\\to\\infty$,\n$$\\max_{|e|=n}\\sum_{\\sigma\\in\\mathcal{P}_e}\\Var(B_\\sigma)=o(\\log n).$$\n        \\item[(d)] As $n\\to\\infty$,\n$$\\sum_{k=1}^n\\max_{\\substack{e\\in E_\\infty\\\\ |e|=k}}\\Var(B_e)=o(\\log n).$$\n    \\end{itemize}\n\\end{assumption}"
       },
       "lean": [
         {
@@ -635,7 +635,7 @@
         "file": "paper/main.tex",
         "first_line": 254,
         "last_line": 258,
-        "text": "Let $(\\delta(v))_{v\\in V}$ be a collection of positive real numbers. Let $\\Y=(Y_{n})_{n\\ge0}$ be an \\textbf{edge-reinforced random walk} on $\\Tcal=(V,E)$. It is a discrete time nearest-neighbour process on $\\Tcal$ starting at $Y_0=\\rho$, whose transition law is defined as follows: \n\\begin{align}\\label{ERRW.law}\n     \\P(Y_{n+1}=x\\ |\\ \\mathcal{G}_n) =\\1_{\\{x\\sim Y_n\\}} \\frac{1 + \\delta(Y_n)\\Xi_n(Y_n, x)}{\\sum_{v\\in \\mathcal{N}_{Y_n}}\\big(1+ \\delta(Y_n)\\Xi_n(Y_n, v)\\big)},\n     \\end{align}\nwhere $\\mathcal{G}_n=\\sigma(Y_1,\\dots, Y_n)$ and $\\Xi_n(e)=\\sum_{k=0}^{n-1}\\1_{\\{Y_k,Y_{k+1}\\}=e}$ is the number of traversals along edge $e$ up to time $n$. The linearly edge-reinforced random walk originally introduced by Coppersmith and Diaconis in their unpublished manuscript \\cite{CD1986}."
+        "text": "Let $(\\delta(v))_{v\\in V}$ be a collection of positive real numbers. Let $\\Y=(Y_{n})_{n\\ge0}$ be an \\textbf{edge-reinforced random walk} on $\\Tcal=(V,E)$. It is a discrete time nearest-neighbour process on $\\Tcal$ starting at $Y_0=\\rho$, whose transition law is defined as follows: \n\\begin{align}\\label{ERRW.law}\n     \\P(Y_{n+1}=x\\ |\\ \\mathcal{G}_n) =\\1_{\\{x\\sim Y_n\\}} \\frac{1 + \\delta(Y_n)\\Xi_n(Y_n, x)}{\\sum_{v\\in \\mathcal{N}_{Y_n}}\\big(1+ \\delta(Y_n)\\Xi_n(Y_n, v)\\big)},\n     \\end{align}\nwhere $\\mathcal{G}_n=\\sigma(Y_1,\\dots, Y_n)$ and $\\Xi_n(e)=\\sum_{k=0}^{n-1}\\1_{\\{Y_k,Y_{k+1}\\}=e}$ is the number of traversals along the edge $e$ up to time $n$. The linearly edge-reinforced random walk was originally introduced by Coppersmith and Diaconis in their unpublished manuscript \\cite{CD1986} and has attracted the attention of many mathematicians since then (see \\cite{ST2015} and the references therein)."
       },
       "lean": [
         {
@@ -692,7 +692,7 @@
         "file": "paper/main.tex",
         "first_line": 276,
         "last_line": 279,
-        "text": "Let $(\\ell_v)_{v\\in V}$ be a collection of positive real numbers. Let $\\mathbf{Z}=(Z_t)_{t\\ge0}$ be a \\textbf{vertex-reinforced jump process} on $\\Tcal$. It is a continuous-time jump process on $\\Tcal$ starting at $Z_0=\\rho$, whose transition law is defined as follows. Conditional on the event $\\{Z_t\\sim v\\}$,\n$$\\P\\Big(Z_{t+h}=v\\ | \\ \\mathcal{H}_t\\Big)=L(v,t) h + o(h)$$\nalmost surely as $h\\to 0$, where $\\mathcal{H}_t=\\sigma(Z_s: s\\in [0,t])$, and $$L(v,t)=\\ell_v+\\int_{0}^t\\1_{\\{Z_s=v\\}}\\rmd s$$ is initial value $\\ell_v$ plus the total time spent by the process at $v$ up to time $t$. More precisely, given $\\mathcal{H}_t$, the process jumps from $Z_t$ to each neighbour $v$ of $Z_t$ with rate $L(v,t)$, and it has no other jumps. The vertex-reinforced jump process was originally proposed by Wendelin Werner and first studied by Davis and Volkov \\cite{DV2002, DV2004}.\nWe assume that $\\br(\\Tcal)<\\infty$. Notice that, the process is non-explosive, i.e. it undergoes only finitely many jumps in any finite time interval (see Lemma~\\ref{VRJP.nonexplosion})."
+        "text": "Let $(\\ell_v)_{v\\in V}$ be a collection of positive real numbers. Let $\\mathbf{Z}=(Z_t)_{t\\ge0}$ be a \\textbf{vertex-reinforced jump process} on $\\Tcal$. It is a continuous-time jump process on $\\Tcal$ starting at $Z_0=\\rho$, whose transition law is defined as follows. Conditional on the event $\\{Z_t\\sim v\\}$,\n$$\\P\\Big(Z_{t+h}=v\\ | \\ \\mathcal{H}_t\\Big)=L(v,t) h + o(h)$$\nalmost surely as $h\\to 0$, where $\\mathcal{H}_t=\\sigma(Z_s: s\\in [0,t])$, and $$L(v,t)=\\ell_v+\\int_{0}^t\\1_{\\{Z_s=v\\}}\\rmd s$$ is the initial value $\\ell_v$ plus the total time spent by the process at $v$ up to time $t$. More precisely, given $\\mathcal{H}_t$, the process jumps from $Z_t$ to each neighbour $v$ of $Z_t$ with rate $L(v,t)$, and it has no other jumps. The vertex-reinforced jump process was originally proposed by Wendelin Werner and was first studied by Davis and Volkov \\cite{DV2002, DV2004}.\nWe assume that $\\br(\\Tcal)<\\infty$. Notice that the process is non-explosive, i.e. it undergoes only finitely many jumps in any finite time interval (see Lemma~\\ref{VRJP.nonexplosion})."
       },
       "lean": [
         {

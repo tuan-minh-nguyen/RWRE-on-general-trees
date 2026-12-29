@@ -97,7 +97,7 @@
 Inspired by the work of Lamperti~\cite{L1960,L1962,L1963} on stochastic processes with asymptotically zero drift, we study random walks in asymptotically symmetric random environments on trees. These walks can be viewed as random perturbations of simple random walks. On trees with polynomial growth, simple random walks exhibit a phase transition between recurrence and transience~\cite{CKS2020}. It is therefore natural to ask whether this phase transition persists under such perturbations and, if so, how the critical threshold changes. We investigate how the geometry of the tree and the drift parameters of the environment influence this threshold. We also study two further phase transitions, one between positive and null recurrence and the other between weak and strong transience. As an application, we establish criteria for recurrence and transience of linearly edge-reinforced random walks and linearly vertex-reinforced jump processes with non-homogeneous reinforcement parameters.
 
 \subsection{Description of the model and main results}
-Let $\Tcal=(V,E)$ be an infinite locally finite undirected tree with root $\rho$. For each vertex $v\in V\setminus\{\rho\}$ denote by $v^{-1}$ the parent of $v$, and let $|v|$ be the distance of $v$ from $\rho$, i.e. the number of edges on the unique shortest path connecting $v$ to $\rho$. For each edge $e=\{v^{-1},v\}\in E$, also let $|e|=|v|$ be the distance of edge $e$ to the root. 
+Let $\Tcal=(V,E)$ be an infinite locally finite undirected tree with root $\rho$. For each vertex $v\in V\setminus\{\rho\}$ denote by $v^{-1}$ the parent of $v$, and let $v^{-k}$ be the $k$-ancestor of $v$. Let $|v|$ be the distance of $v$ from $\rho$, i.e. the number of edges on the unique shortest path connecting $v$ to $\rho$. For each edge $e=\{v^{-1},v\}\in E$, also let $|e|=|v|$ be the distance of edge $e$ to the root. 
 Let $\Ncal_v$ be the set of neighbours of $v$ and let $\deg(v)$ stand for the degree of $v$. 
 
 For $n\in\N$, let $\Delta_n=\{ x=(x_1,x_2,\cdots, x_n)\in \R^n :\sum_{j=1}^n x_j=1 \text{ and }  x_j\ge0 \text{ for all } 1\le j\le n \}$ be the standard unit simplex in $\R^n$. A collection $\omega=(\omega_v)_{v\in V}$ with $\omega_v=(\omega_{v,u})_{u\in \mathcal{N}_v}\in \Delta_{\deg(v)}$ is called an environment on $\Tcal$. Let $\Omega$ be the space of all environments on $\Tcal$. 
@@ -112,11 +112,11 @@ which defines a probability measure on the space of nearest neighbour trajectori
   and $\mathsf E_{v_0}$ the expectations corresponding to the probability measures $\P$, $P_{\omega,v_0}$ and $\mathsf P_{v_0}$ respectively.
 
 In order to characterise the growth of trees, it will be useful to introduce the notion of cutsets. A cutset in $\Tcal$ is a minimal set $\pi$ of edges that separates the root from infinity. In particular, for any infinite self avoiding path $(v_i)_{i\ge 0}$ with $v_0=\rho$, there exists a unique $i$ such that $\{v_i, v_{i+1}\} \in \pi$. Denote $|\pi| := \min\{|e|: e\in\pi \}$. We say that $\pi\to\infty$ when $|\pi|\to\infty$. Let $\Pi$ be the set of all cutsets in $\Tcal$.
-A parameter we will use is a quantity to measure the polynomial growth of trees introduced in \cite{CKS2020} as the \textbf{branching-ruin number} of a tree.
+A parameter we will use is a quantity to measure the polynomial growth of trees introduced in \cite{CKS2020} as the \textbf{branching-ruin number} of a tree, and is defined as follows
 \begin{equation}\label{brr2}
 \text{br}_r(\Tcal):= \sup\left\{\lambda > 0: \inf_{\pi\in \Pi}\sum_{e\in\pi}|e|^{-\lambda} > 0\right\}.
 \end{equation}
-Where the infimum is taken over all cutsets that separate the root from infinity, i.e. leave the root as a vertex in a finite subtree.
+%The infimum is taken over all cutsets that separate the root from infinity, i.e. leave the root as a vertex in a finite subtree.
 The branching-ruin number can be viewed as a polynomial analogue of the \textbf{branching number} introduced by Lyons \cite{Lyons1989, Lyons1990} to measure the exponential growth of trees, which is defined by
 \begin{equation}\label{def:br}
 \operatorname{br}(\mathcal{T}) = \sup\Big\{\gamma \ge 1: \inf_{\pi\in \Pi}\sum_{e\in\pi}{\gamma}^{-|e|} > 0\Big\}.
@@ -131,15 +131,15 @@ We define a new parameter for trees with polynomial growth, the so-called  \text
 \begin{equation}\label{grr.def}
     \gr_p(\Tcal):=\limsup_{n\to\infty}\frac{\log(\frac{1}{n}\sum_{k=1}^n M_k)}{\log(n)}=\limsup_{n\to\infty}\frac{\log(\sum_{k=1}^n M_k)}{\log(n)}-1.
 \end{equation}
-Note that $\text{br}_r(\Tcal)\le \gr_p(\Tcal)$ (see Lemma \ref{br.ineq} in the appendix). It is also worth mentioning that $\gr_p(\Tcal)+1$ is the \textit{abscissa of convergence} of the Dirichlet series $$\mathcal{M}(s)=\sum_{n=1}^{\infty}\frac{M_n}{n^s}.$$ 
+Note that $\text{br}_r(\Tcal)\le \gr_p(\Tcal)$ (see Lemma \ref{br.ineq} in the appendix). It is also worth mentioning that $\gr_p(\Tcal)+1$ is the \textit{abscissa of convergence} of the Dirichlet series $$\mathcal{M}(s):=\sum_{n=1}^{\infty}\frac{M_n}{n^s}.$$ 
 See Lemma \ref{abscissa} in the appendix for further details.
 
 Let $\partial \Tcal$ stand for the \textbf{boundary} of $\Tcal$, which is the set of all infinite self-avoiding paths connecting the root and $\infty$. We define the metric between any two infinite paths $\xi, \eta \in  \partial \Tcal$ with the last common edge $e$ to be equal to $d(\xi, \eta) = 1/|e|$, and $d(\xi, \eta) = 1$ if they have no common edge. 
 We notice that ${\rm br}_r(\Tcal)$ and, if $\Tcal$ has no leaves, $\gr_p(\Tcal)$ are respectively equal to the \textbf{Hausdorff dimension} and the \textbf{upper Minkowski dimension} of $\partial \Tcal$ corresponding to the above-mentioned metric $d$. We explain these geometrical parameters in more detail in Section \ref{geo.sec}.
 
-We say that the process $\X$ is \textit{a.s. recurrent}, \textit{a.s. transient}, \textit{a.s. positive recurrent}, or \textit{a.s. null recurrent} if, for $\P$-almost every environment $\omega$, the process $\X$ under $P_{\omega,v_0}$ is recurrent, transient, positive recurrent, or null recurrent, respectively.
+We say that the process $\X$ is \textit{a.s. recurrent}, \textit{a.s. transient}, \textit{a.s. positive recurrent}, or \textit{a.s. null recurrent} if, for $\P$-almost every environment $\omega$, the process $\X$ under $P_{\omega,v_0}$ is recurrent, transient, positive recurrent, or null recurrent, respectively, in the usual sense for irreducible Markov chains.
 
-Let $\tau^+=\inf\{n\ge1:X_n=\rho\}$. We say that the process $\X$ is \textbf{strongly transient} in environment $\omega$ if it is transient in environment $\omega$ and
+Let $\tau^+:=\inf\{n\ge1:X_n=\rho\}$. We say that the process $\X$ is \textbf{strongly transient} in environment $\omega$ if it is transient in environment $\omega$ and
 \[
 E_{\omega,\rho}\big[\tau^+\mid\tau^+<\infty\big]<\infty.
 \]
@@ -154,7 +154,7 @@ transient trajectories.
 
 For each edge $e=\{v^{-1}, v\}\in E,$ let $A_{e}$ be a random variable in $(\Omega, \mathcal{F},\P)$ defined such that for each $\omega\in \Omega$,
 \begin{align}\label{def.A}
-    A_{e}(\omega)=\frac{\omega_{v^{-1},v}}{\omega_{v^{-1},v^{-2}}} \text{ for } |v|\ge 2 \text{ and } A_e(\omega)=\omega_{\rho,v} \text{ for } v\sim \rho.
+    A_{e}(\omega):=\frac{\omega_{v^{-1},v}}{\omega_{v^{-1},v^{-2}}} \text{ for } |v|\ge 2 \text{ and } A_e(\omega) =\omega_{\rho,v} \text{ for } v\sim \rho.
     \end{align}
 Notice that on any infinite ray $\eta\in \partial\mathcal{T}$, the random variables $(A_e)_{e\in \eta}$ are independent. 
 
@@ -211,12 +211,12 @@ In $\Tcal_\infty$, for each $k\ge1$, let $d_k^-$ and $d_k^+$ be the minimum and 
     \begin{itemize}
         \item[(a)] there exists $\alpha\in\R$ such that
 $$\lim_{n\to\infty}\max_{|e|=n}\big|n\E[B_e]+\alpha\big|=0.$$
-        \item[(b)] for each $\delta>0$ there exist $m\in\N$ and $K>0$ such that
+        \item[(b)] For each $\delta>0$ there exist $m\in\N$ and $K>0$ such that
 $$\big|\E\big[(B_e-\E[B_e])^j\big]\big|\le K\cdot\Var(B_e)j!\delta^{-j}$$
         for any edge $e$ with $|e|\ge m$ and for any integer $j\ge3$.
-        \item[(c)] as $n\to\infty$,
+        \item[(c)] As $n\to\infty$,
 $$\max_{|e|=n}\sum_{\sigma\in\mathcal{P}_e}\Var(B_\sigma)=o(\log n).$$
-        \item[(d)] as $n\to\infty$,
+        \item[(d)] As $n\to\infty$,
 $$\sum_{k=1}^n\max_{\substack{e\in E_\infty\\ |e|=k}}\Var(B_e)=o(\log n).$$
     \end{itemize}
 \end{assumption}
@@ -255,9 +255,9 @@ Let $(\delta(v))_{v\in V}$ be a collection of positive real numbers. Let $\Y=(Y_
 \begin{align}\label{ERRW.law}
      \P(Y_{n+1}=x\ |\ \mathcal{G}_n) =\1_{\{x\sim Y_n\}} \frac{1 + \delta(Y_n)\Xi_n(Y_n, x)}{\sum_{v\in \mathcal{N}_{Y_n}}\big(1+ \delta(Y_n)\Xi_n(Y_n, v)\big)},
      \end{align}
-where $\mathcal{G}_n=\sigma(Y_1,\dots, Y_n)$ and $\Xi_n(e)=\sum_{k=0}^{n-1}\1_{\{Y_k,Y_{k+1}\}=e}$ is the number of traversals along edge $e$ up to time $n$. The linearly edge-reinforced random walk originally introduced by Coppersmith and Diaconis in their unpublished manuscript \cite{CD1986}.
+where $\mathcal{G}_n=\sigma(Y_1,\dots, Y_n)$ and $\Xi_n(e)=\sum_{k=0}^{n-1}\1_{\{Y_k,Y_{k+1}\}=e}$ is the number of traversals along the edge $e$ up to time $n$. The linearly edge-reinforced random walk was originally introduced by Coppersmith and Diaconis in their unpublished manuscript \cite{CD1986} and has attracted the attention of many mathematicians since then (see \cite{ST2015} and the references therein).
 
-We prove the following result, which is a counterpart of the phase transition result on the edge-reinforced random walks on Galton-Watson trees obtained by Pemantle in \cite{P1988}.
+We prove the following result, which is a counterpart of the phase transition result on edge-reinforced random walks on Galton-Watson trees obtained by Pemantle in \cite{P1988}.
 
 \begin{theorem}\label{thm.ERRW}
 Assume that for some $\beta>0$,
@@ -275,8 +275,8 @@ and is a.s. transient if $\br_r(\Tcal)>q_{\beta}$.
 
 Let $(\ell_v)_{v\in V}$ be a collection of positive real numbers. Let $\mathbf{Z}=(Z_t)_{t\ge0}$ be a \textbf{vertex-reinforced jump process} on $\Tcal$. It is a continuous-time jump process on $\Tcal$ starting at $Z_0=\rho$, whose transition law is defined as follows. Conditional on the event $\{Z_t\sim v\}$,
 $$\P\Big(Z_{t+h}=v\ | \ \mathcal{H}_t\Big)=L(v,t) h + o(h)$$
-almost surely as $h\to 0$, where $\mathcal{H}_t=\sigma(Z_s: s\in [0,t])$, and $$L(v,t)=\ell_v+\int_{0}^t\1_{\{Z_s=v\}}\rmd s$$ is initial value $\ell_v$ plus the total time spent by the process at $v$ up to time $t$. More precisely, given $\mathcal{H}_t$, the process jumps from $Z_t$ to each neighbour $v$ of $Z_t$ with rate $L(v,t)$, and it has no other jumps. The vertex-reinforced jump process was originally proposed by Wendelin Werner and first studied by Davis and Volkov \cite{DV2002, DV2004}.
-We assume that $\br(\Tcal)<\infty$. Notice that, the process is non-explosive, i.e. it undergoes only finitely many jumps in any finite time interval (see Lemma~\ref{VRJP.nonexplosion}).
+almost surely as $h\to 0$, where $\mathcal{H}_t=\sigma(Z_s: s\in [0,t])$, and $$L(v,t)=\ell_v+\int_{0}^t\1_{\{Z_s=v\}}\rmd s$$ is the initial value $\ell_v$ plus the total time spent by the process at $v$ up to time $t$. More precisely, given $\mathcal{H}_t$, the process jumps from $Z_t$ to each neighbour $v$ of $Z_t$ with rate $L(v,t)$, and it has no other jumps. The vertex-reinforced jump process was originally proposed by Wendelin Werner and was first studied by Davis and Volkov \cite{DV2002, DV2004}.
+We assume that $\br(\Tcal)<\infty$. Notice that the process is non-explosive, i.e. it undergoes only finitely many jumps in any finite time interval (see Lemma~\ref{VRJP.nonexplosion}).
 
 \begin{theorem}\label{thm.VJRP}
 Assume that for some $\gamma>0$,
@@ -286,7 +286,7 @@ and is a.s. transient if $\br_r(\Tcal)>\frac{1}{8\gamma^2}$.
 \end{theorem}
 
 
-The above theorem can be compared with the result for vertex-reinforced jump processes on Galton-Watson trees, which was studied by Basdevant and Singh in \cite{BS2012}. See also the earlier work of Collevecchio on transience on Galton--Watson trees \cite{C2006} and limit theorems on regular trees \cite{C2009}.
+The above theorem can be compared with the result for vertex-reinforced jump processes on Galton-Watson trees, which was studied by Basdevant and Singh in \cite{BS2012}. See also the earlier work of Collevecchio on transience of processes defined on Galton--Watson trees \cite{C2006} and limit theorems on regular trees \cite{C2009}.
 
 \subsection{Literature review}
 
