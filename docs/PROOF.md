@@ -1,6 +1,6 @@
 # The proofs of the manuscript in Lean
 
-The Lean proofs follow the arguments of [paper/main.tex](../paper/main.tex#L94). The tables below list, for the steps of these arguments, the Lean declarations that contain them. The numbers (1)–(65) are the equation numbers in [paper/main.pdf](../paper/main.pdf). The names are relative to the namespace `RWRETrees`. The section [Differences from the manuscript](#differences-from-the-manuscript) describes the places where a Lean proof differs from the text, and the proofs of the results that the manuscript cites.
+The Lean proofs follow the arguments of [paper/main.tex](../paper/main.tex#L95). The tables below list, for the steps of these arguments, the Lean declarations that contain them. The numbers (1)–(65) are the equation numbers in [paper/main.pdf](../paper/main.pdf). The names are relative to the namespace `RWRETrees`. The section [Differences from the manuscript](#differences-from-the-manuscript) describes the places where a Lean proof differs from the text, and the proofs of the results that the manuscript cites.
 
 `scripts/check_declarations.py` checks that each declaration exists in the linked file. That it corresponds to the step in the first column is a reading of the two texts, not a machine check. The tables were written by the AI agent that wrote the Lean code. Two other agents then compared the proofs in Lean with the manuscript, step by step; see [How the comparison was made](STATEMENT.md#how-the-comparison-was-made).
 
@@ -37,14 +37,14 @@ These facts are used in the manuscript without a proof.
 
 | Manuscript | Lean |
 | --- | --- |
-| **[Proposition 2.1](../paper/main.tex#L337)** | [`Env.hasConductance_cond`](../RWRETrees/Walk/Conductance.lean) |
-| [Definition 1](../paper/main.tex#L343), the strength of a flow, unit flows | [`RootedTree.Flow`](../RWRETrees/Tree/Flow.lean), [`RootedTree.Flow.strength`](../RWRETrees/Tree/Flow.lean), [`RootedTree.Flow.IsUnit`](../RWRETrees/Tree/Flow.lean) |
+| **[Proposition 2.1](../paper/main.tex#L468)** | [`Env.hasConductance_cond`](../RWRETrees/Walk/Conductance.lean) |
+| [Definition 1](../paper/main.tex#L474), the strength of a flow, unit flows | [`RootedTree.Flow`](../RWRETrees/Tree/Flow.lean), [`RootedTree.Flow.strength`](../RWRETrees/Tree/Flow.lean), [`RootedTree.Flow.IsUnit`](../RWRETrees/Tree/Flow.lean) |
 | The Lyapunov function (10) | [`RootedTree.lyapunov`](../RWRETrees/Walk/Lyapunov.lean) |
 | (11), $f_{\omega,\theta}$ is harmonic by the node law | [`Env.lyapunov_eq_sum`](../RWRETrees/Walk/Lyapunov.lean) |
 | The martingale $Y_n=\phi(X_{n\wedge\tau})$ for $\phi=\sup f_{\omega,\theta}-f_{\omega,\theta}$ | [`Env.martingale_stoppedProcess`](../RWRETrees/Walk/Martingale.lean) |
 | $\phi(u_0)\ge P_{\omega,u_0}(\tau\lt\infty)\phi(\rho)$ by the martingale convergence theorem, and transience | [`Env.hitRoot_mul_le_of_harmonic`](../RWRETrees/Walk/Martingale.lean), [`Env.isTransient_of_bddAbove_lyapunov`](../RWRETrees/Walk/Lyapunov.lean) |
 | The flow $\widetilde\theta(u,v)$ defined by the hitting probabilities, and its Lyapunov function | [`Env.IsTransient.exists_flow`](../RWRETrees/Walk/Lyapunov.lean) |
-| **[Proposition 2.2](../paper/main.tex#L367)** | [`Env.isTransient_iff_exists_flow`](../RWRETrees/Walk/Lyapunov.lean), and [`Env.HasConductance.isTransient_iff_exists_flow`](../RWRETrees/Walk/Lyapunov.lean) for given conductances |
+| **[Proposition 2.2](../paper/main.tex#L498)** | [`Env.isTransient_iff_exists_flow`](../RWRETrees/Walk/Lyapunov.lean), and [`Env.HasConductance.isTransient_iff_exists_flow`](../RWRETrees/Walk/Lyapunov.lean) for given conductances |
 
 ## Section 2.2 · Geometry of trees
 
@@ -55,10 +55,10 @@ These facts are used in the manuscript without a proof.
 | (12) | [`RootedTree.hausdorffPre`](../RWRETrees/Appendix/Hausdorff.lean), [`RootedTree.hausdorffPre_eq_iInf_ediam`](../RWRETrees/Appendix/Hausdorff.lean), [`RootedTree.hausdorffPre_eq_iInf_level`](../RWRETrees/Appendix/Hausdorff.lean) |
 | $\dim_{\mathcal H}(\partial\mathcal T)=\mathrm{br_r}(\mathcal T)$, by (12) | [`RootedTree.hausdorffMeasure_eq_zero`](../RWRETrees/Appendix/Hausdorff.lean), [`RootedTree.minCut_le_hausdorffMeasure`](../RWRETrees/Appendix/Hausdorff.lean), [`RootedTree.dimH_eq_brr`](../RWRETrees/Appendix/Hausdorff.lean) |
 | The measure $\mu_\theta$ on $\partial\mathcal T$ with $\mu_\theta(U_e)=\theta(e)$ | [`RootedTree.exists_boundaryMeasure`](../RWRETrees/Tree/BoundaryMeasure.lean) |
-| (13) and (14), and **[Proposition 2.3](../paper/main.tex#L433)** | [`RootedTree.Flow.inv_le_energy`](../RWRETrees/Tree/BoundaryMeasure.lean), [`RootedTree.Flow.le_energy`](../RWRETrees/Tree/BoundaryMeasure.lean) |
+| (13) and (14), and **[Proposition 2.3](../paper/main.tex#L564)** | [`RootedTree.Flow.inv_le_energy`](../RWRETrees/Tree/BoundaryMeasure.lean), [`RootedTree.Flow.le_energy`](../RWRETrees/Tree/BoundaryMeasure.lean) |
 | (16), by Fubini's theorem | [`RootedTree.Flow.lintegral_tsum_through`](../RWRETrees/Tree/BoundaryMeasure.lean) |
-| (17), and **[Proposition 2.4](../paper/main.tex#L465)** | [`RootedTree.le_brr_of_bddAbove`](../RWRETrees/Tree/BoundaryMeasure.lean) |
-| **[Proposition 2.5](../paper/main.tex#L493)**, by the max-flow min-cut theorem | [`RootedTree.brr_eq_iSup_flow`](../RWRETrees/Tree/Growth.lean) |
+| (17), and **[Proposition 2.4](../paper/main.tex#L596)** | [`RootedTree.le_brr_of_bddAbove`](../RWRETrees/Tree/BoundaryMeasure.lean) |
+| **[Proposition 2.5](../paper/main.tex#L624)**, by the max-flow min-cut theorem | [`RootedTree.brr_eq_iSup_flow`](../RWRETrees/Tree/Growth.lean) |
 
 ## Section 2.3 · Conditioned random walks
 
@@ -66,21 +66,21 @@ These facts are used in the manuscript without a proof.
 | --- | --- |
 | $\tau_W$ and $h_\omega^W$ | [`hitTime`](../RWRETrees/Walk/Environment.lean), [`Env.hit`](../RWRETrees/Walk/Environment.lean), [`Env.hit_eq_sum`](../RWRETrees/Walk/Environment.lean) |
 | The Doob transform (18) | [`Env.doob`](../RWRETrees/Walk/DoobTransform.lean) |
-| **[Proposition 2.6](../paper/main.tex#L529)**, first for the paths which reach $W$ at time $n$ | [`Env.law_cyl_eq_doob`](../RWRETrees/Walk/DoobTransform.lean), [`Env.law_inter_hitTime_eq`](../RWRETrees/Walk/DoobTransform.lean), [`Env.cond_law_eq_doob_law`](../RWRETrees/Walk/DoobTransform.lean) |
+| **[Proposition 2.6](../paper/main.tex#L660)**, first for the paths which reach $W$ at time $n$ | [`Env.law_cyl_eq_doob`](../RWRETrees/Walk/DoobTransform.lean), [`Env.law_inter_hitTime_eq`](../RWRETrees/Walk/DoobTransform.lean), [`Env.cond_law_eq_doob_law`](../RWRETrees/Walk/DoobTransform.lean) |
 | $E_{\omega,v}[\tau\mid\tau\lt\infty]=E_{\widetilde\omega,v}[\tau]$, and the comparison with the expectations of $\tau^+$ | [`Env.lintegral_hitTime_cond_eq`](../RWRETrees/Walk/DoobTransform.lean), [`Env.lintegral_returnTime_lt_top_iff`](../RWRETrees/Walk/DoobTransform.lean) |
 | The conductances $c_{\widetilde\omega}(e)$ | [`Env.cond_doobRoot`](../RWRETrees/Walk/DoobTransform.lean) |
 | Positive recurrence if and only if $\sum_ec(e)\lt\infty$, Proposition 9-131 of Kemeny, Snell and Knapp | [`Env.HasConductance.isPositiveRecurrent_iff`](../RWRETrees/Walk/ReturnTime.lean), [`Env.IsRecurrent.meanReturn_root_lt_top_iff`](../RWRETrees/Walk/DoobTransform.lean) |
-| **[Proposition 2.7](../paper/main.tex#L536)** | [`Env.isStronglyTransient_iff`](../RWRETrees/Walk/DoobTransform.lean) |
+| **[Proposition 2.7](../paper/main.tex#L667)** | [`Env.isStronglyTransient_iff`](../RWRETrees/Walk/DoobTransform.lean) |
 
 ## Section 3 · Quasi-independent percolation
 
 | Manuscript | Lean |
 | --- | --- |
 | The cluster $\mathcal K_\rho$, and $\rho\leftrightarrow x$ | [`RootedTree.cluster`](../RWRETrees/Tree/Subtree.lean), [`Percolation.conn`](../RWRETrees/Percolation/SecondMoment.lean), [`Percolation.connProb`](../RWRETrees/Percolation/SecondMoment.lean) |
-| [Definition 2](../paper/main.tex#L558) | [`Percolation.IsQuasiIndependent`](../RWRETrees/Percolation/SecondMoment.lean) |
+| [Definition 2](../paper/main.tex#L689) | [`Percolation.IsQuasiIndependent`](../RWRETrees/Percolation/SecondMoment.lean) |
 | Adapted conductances $\widehat c(e)\in[0,\infty]$, and $1/\widehat c(e)$ | [`Percolation.adaptedCond`](../RWRETrees/Percolation/SecondMoment.lean), [`Percolation.inv_adaptedCond`](../RWRETrees/Percolation/SecondMoment.lean) |
-| **[Lemma 3.1](../paper/main.tex#L569)**, by the second moment method | [`Percolation.inv_connProb_eq`](../RWRETrees/Percolation/SecondMoment.lean), [`Percolation.le_measure_reach`](../RWRETrees/Percolation/SecondMoment.lean), [`Percolation.measure_infinite_cluster_pos_of_flow`](../RWRETrees/Percolation/SecondMoment.lean), [`Percolation.measure_infinite_cluster_pos`](../RWRETrees/Percolation/SecondMoment.lean), [`Percolation.measure_infinite_cluster_pos_of_isTransient`](../RWRETrees/Percolation/SecondMoment.lean) |
-| The second condition in [Proposition 3.2](../paper/main.tex#L577) | [`Percolation.HasIndependentOpenings`](../RWRETrees/Percolation/QuasiIndependent.lean) |
+| **[Lemma 3.1](../paper/main.tex#L700)**, by the second moment method | [`Percolation.inv_connProb_eq`](../RWRETrees/Percolation/SecondMoment.lean), [`Percolation.le_measure_reach`](../RWRETrees/Percolation/SecondMoment.lean), [`Percolation.measure_infinite_cluster_pos_of_flow`](../RWRETrees/Percolation/SecondMoment.lean), [`Percolation.measure_infinite_cluster_pos`](../RWRETrees/Percolation/SecondMoment.lean), [`Percolation.measure_infinite_cluster_pos_of_isTransient`](../RWRETrees/Percolation/SecondMoment.lean) |
+| The second condition in [Proposition 3.2](../paper/main.tex#L708) | [`Percolation.HasIndependentOpenings`](../RWRETrees/Percolation/QuasiIndependent.lean) |
 | $\mathbf Q_p(\rho\leftrightarrow x)$ as a product over the path to $x$ | [`Percolation.HasIndependentOpenings.connProb_eq`](../RWRETrees/Percolation/QuasiIndependent.lean) |
 | The lower bound for the opening probabilities, and the quasi-independence | [`Percolation.exists_lower_bound`](../RWRETrees/Percolation/QuasiIndependent.lean), [`Percolation.isQuasiIndependent`](../RWRETrees/Percolation/QuasiIndependent.lean) |
 | **Part (a)**: the union bound over a cutset | [`Percolation.measure_infinite_cluster_le`](../RWRETrees/Percolation/BranchingNumber.lean), [`Percolation.ae_finite_cluster`](../RWRETrees/Percolation/BranchingNumber.lean) |
@@ -94,12 +94,12 @@ These facts are used in the manuscript without a proof.
 | --- | --- |
 | $\psi_j$ in (21), $S_k$ and $W_{N,n}$ in (22) | [`psi`](../RWRETrees/LargeDeviation/Functional.lean), [`walkSum`](../RWRETrees/LargeDeviation/Functional.lean), [`rescaled`](../RWRETrees/LargeDeviation/Functional.lean) |
 | Doob's maximal inequality for $(M_k)$ | [`martingale_prod`](../RWRETrees/LargeDeviation/Maximal.lean), [`measure_exists_le_prod_le`](../RWRETrees/LargeDeviation/Maximal.lean) |
-| **[Proposition 4.1](../paper/main.tex#L646)** | [`measure_sup_rescaled_le`](../RWRETrees/LargeDeviation/Functional.lean) |
+| **[Proposition 4.1](../paper/main.tex#L777)** | [`measure_sup_rescaled_le`](../RWRETrees/LargeDeviation/Functional.lean) |
 | The measure $\mathbb P_{N,n,\lambda}$, under which the $Y_j$ are independent | [`productTilt`](../RWRETrees/LargeDeviation/ChangeOfMeasure.lean), [`iIndepFun_productTilt`](../RWRETrees/LargeDeviation/ChangeOfMeasure.lean) |
 | The means and the variances under $\mathbb P_{N,n,\lambda}$ | [`deriv_psi`](../RWRETrees/LargeDeviation/Functional.lean), [`deriv_deriv_psi`](../RWRETrees/LargeDeviation/Functional.lean), [`le_measure_partial_sums`](../RWRETrees/LargeDeviation/Functional.lean) |
 | Doob's inequality for the martingale $(M_k)$ under $\mathbb P_{N,n,\lambda}$ | [`measure_exists_le_abs_sum_le`](../RWRETrees/LargeDeviation/Maximal.lean) |
 | Chebyshev's inequality and the change of measure | [`le_measure_partial_sums`](../RWRETrees/LargeDeviation/Functional.lean), [`exists_le_measure_partial_sums`](../RWRETrees/LargeDeviation/Functional.lean) |
-| **[Proposition 4.2](../paper/main.tex#L665)** | [`le_measure_sup_rescaled`](../RWRETrees/LargeDeviation/Functional.lean) |
+| **[Proposition 4.2](../paper/main.tex#L796)** | [`le_measure_sup_rescaled`](../RWRETrees/LargeDeviation/Functional.lean) |
 | The function $I$ in (25) | [`rate`](../RWRETrees/LargeDeviation/RateFunction.lean) |
 | (26) | [`BoundedPsi`](../RWRETrees/LargeDeviation/Convexity.lean) |
 | Uniform bounds for $\psi_j$ and $\psi_j'$ by convexity, and (29) | [`exists_uniform_bound`](../RWRETrees/LargeDeviation/Convexity.lean), [`iteratedDeriv_two_cgf_le`](../RWRETrees/LargeDeviation/Convexity.lean) |
@@ -108,11 +108,11 @@ These facts are used in the manuscript without a proof.
 | (30), by Jensen's inequality | [`mul_le_integral_of_convexOn`](../RWRETrees/LargeDeviation/PathBound.lean) |
 | The function $g$, the number $b=\inf_t(g(t)-\gamma(t))$, and the bound (27) for $N\ge J$ | [`BoundedPsi.exists_path_bound`](../RWRETrees/LargeDeviation/PathBound.lean), [`BoundedPsi.exists_path_laplace`](../RWRETrees/LargeDeviation/PathBound.lean) |
 | Given $U\le n^{-\varepsilon/4}$, the random variable $n^{\varepsilon/4}U$ is uniformly distributed on $(0,1)$ | [`BoundedPsi.measure_scaled_uniform`](../RWRETrees/LargeDeviation/PathBound.lean) |
-| **[Theorem 4.3](../paper/main.tex#L702)**, with the case $N\lt J$ | [`BoundedPsi.path_laplace`](../RWRETrees/LargeDeviation/PathBound.lean) |
+| **[Theorem 4.3](../paper/main.tex#L833)**, with the case $N\lt J$ | [`BoundedPsi.path_laplace`](../RWRETrees/LargeDeviation/PathBound.lean) |
 | $\kappa_n$ in (31) | [`kappa`](../RWRETrees/LargeDeviation/Kappa.lean) |
 | The bound for $\mathbb P(\kappa_n\ge u)$ by Proposition 4.1 with $\gamma(t)=bt/\lambda+x$ | [`measure_kappa_gt_le`](../RWRETrees/LargeDeviation/Kappa.lean) |
 | Integration over $u\in(0,1]$ | [`lintegral_kappa_le_of_zero`](../RWRETrees/LargeDeviation/Kappa.lean) |
-| **[Proposition 4.4](../paper/main.tex#L786)** | [`lintegral_kappa_le`](../RWRETrees/LargeDeviation/Kappa.lean) |
+| **[Proposition 4.4](../paper/main.tex#L917)** | [`lintegral_kappa_le`](../RWRETrees/LargeDeviation/Kappa.lean) |
 
 ## Section 4.2 · Mapping to a tree with exponential growth
 
@@ -121,11 +121,11 @@ These facts are used in the manuscript without a proof.
 | The tree $\mathcal T^{n_0}$ and $\lvert\sigma\rvert_2$ | [`RootedTree.power`](../RWRETrees/Tree/Power.lean), [`RootedTree.power_level_eq`](../RWRETrees/Tree/Power.lean) |
 | The cutset $\widetilde\pi$ of $\mathcal T^{n_0}$ for a cutset $\pi$ of $\mathcal T$ | [`RootedTree.powerProj`](../RWRETrees/Tree/Power.lean), [`RootedTree.minCut_power_le`](../RWRETrees/Tree/Power.lean) |
 | A cutset of $\mathcal T^{n_0}$ as a cutset of $\mathcal T$ | [`RootedTree.minCut_le_power`](../RWRETrees/Tree/Power.lean) |
-| **[Lemma 4.5](../paper/main.tex#L830)** | [`RootedTree.br_power`](../RWRETrees/Tree/Power.lean), and [`RootedTree.br_power_restrict`](../RWRETrees/Tree/Power.lean) for the subtrees of $\mathcal T$ |
+| **[Lemma 4.5](../paper/main.tex#L961)** | [`RootedTree.br_power`](../RWRETrees/Tree/Power.lean), and [`RootedTree.br_power_restrict`](../RWRETrees/Tree/Power.lean) for the subtrees of $\mathcal T$ |
 
 ## Section 4.3 · Theorem 1.1, recurrence
 
-[Statement](../paper/main.tex#L173) · [Proof](../paper/main.tex#L856)
+[Statement](../paper/main.tex#L174) · [Proof](../paper/main.tex#L987)
 
 | Manuscript | Lean |
 | --- | --- |
@@ -142,7 +142,7 @@ These facts are used in the manuscript without a proof.
 
 ## Section 4.4 · Lemma 4.6 and Theorem 1.1, transience
 
-[Lemma 4.6](../paper/main.tex#L889) · [Proof of transience](../paper/main.tex#L914)
+[Lemma 4.6](../paper/main.tex#L1020) · [Proof of transience](../paper/main.tex#L1045)
 
 | Manuscript | Lean |
 | --- | --- |
@@ -163,22 +163,22 @@ These facts are used in the manuscript without a proof.
 | The flow $\theta^\ast$ by the max-flow min-cut theorem, and its Lyapunov function | [`Env.isTransient_of_minCut_pos`](../RWRETrees/Main/Transience.lean) |
 | Kolmogorov's zero-one law | [`IsRandomEnv.measure_isTransient_eq`](../RWRETrees/RandomEnv/Basic.lean), [`IsRandomEnv.ae_isTransient_or`](../RWRETrees/RandomEnv/Basic.lean) |
 | **Theorem 1.1**, second part | [`IsRandomEnv.ae_isTransient_of_pos`](../RWRETrees/Main/Transience.lean), [`IsRandomEnv.ae_isTransient`](../RWRETrees/Main/Criterion.lean) |
-| **Theorem 1.1** and **[Corollary 1.2](../paper/main.tex#L181)** | [`IsRandomEnv.criterion`](../RWRETrees/Main/Criterion.lean), [`IsRandomEnv.sharp_criterion`](../RWRETrees/Main/Criterion.lean) |
+| **Theorem 1.1** and **[Corollary 1.2](../paper/main.tex#L182)** | [`IsRandomEnv.criterion`](../RWRETrees/Main/Criterion.lean), [`IsRandomEnv.sharp_criterion`](../RWRETrees/Main/Criterion.lean) |
 
 ## Section 5.1 · Concentration of conductances
 
 | Manuscript | Lean |
 | --- | --- |
-| [Assumption 1.3](../paper/main.tex#L208)(a)–(c), and $B_e$ | [`AsymptoticDrift`](../RWRETrees/AsymptoticDrift/Assumption.lean), [`logRatio`](../RWRETrees/AsymptoticDrift/Assumption.lean) |
+| [Assumption 1.3](../paper/main.tex#L209)(a)–(c), and $B_e$ | [`AsymptoticDrift`](../RWRETrees/AsymptoticDrift/Assumption.lean), [`logRatio`](../RWRETrees/AsymptoticDrift/Assumption.lean) |
 | $\mathbb E[\cosh(\delta(B_\sigma-\mathbb E[B_\sigma]))]\lt\infty$ | [`integrable_cosh_of_moments`](../RWRETrees/AsymptoticDrift/ExpMoment.lean) |
 | (40) and (41) | [`exp_moment_bounds`](../RWRETrees/AsymptoticDrift/ExpMoment.lean), [`AsymptoticDrift.exists_exp_moment_bounds`](../RWRETrees/AsymptoticDrift/Assumption.lean) |
 | (42), by Markov's inequality | [`AsymptoticDrift.exists_tail_bound`](../RWRETrees/AsymptoticDrift/Concentration.lean) |
 | (45), for the sum over the edges $\sigma\le e$ with $\lvert\sigma\rvert\gt m$ | [`AsymptoticDrift.exists_mean_bound`](../RWRETrees/AsymptoticDrift/Concentration.lean) |
-| **[Proposition 5.1](../paper/main.tex#L982)**, with (43) by the Borel–Cantelli lemma and (44) | [`AsymptoticDrift.ae_cond_bounds`](../RWRETrees/AsymptoticDrift/Concentration.lean) |
+| **[Proposition 5.1](../paper/main.tex#L1113)**, with (43) by the Borel–Cantelli lemma and (44) | [`AsymptoticDrift.ae_cond_bounds`](../RWRETrees/AsymptoticDrift/Concentration.lean) |
 
 ## Section 5.2 · Hitting probabilities
 
-[Lemma 5.2](../paper/main.tex#L1032) · [Proof](../paper/main.tex#L1039)
+[Lemma 5.2](../paper/main.tex#L1163) · [Proof](../paper/main.tex#L1170)
 
 | Manuscript | Lean |
 | --- | --- |
@@ -206,7 +206,7 @@ These facts are used in the manuscript without a proof.
 
 ## Sections 5.3 to 5.5 · Theorem 1.4
 
-[Statement](../paper/main.tex#L225) · [Section 5.3](../paper/main.tex#L1197) · [Section 5.4](../paper/main.tex#L1222) · [Section 5.5](../paper/main.tex#L1235)
+[Statement](../paper/main.tex#L226) · [Section 5.3](../paper/main.tex#L1328) · [Section 5.4](../paper/main.tex#L1353) · [Section 5.5](../paper/main.tex#L1366)
 
 | Manuscript | Lean |
 | --- | --- |
@@ -222,7 +222,7 @@ These facts are used in the manuscript without a proof.
 
 ## Section 6 · Edge-reinforced random walks
 
-[Lemma 6.1](../paper/main.tex#L1262) · [Theorem 1.5](../paper/main.tex#L261) · [Proof of Theorem 1.5](../paper/main.tex#L1282)
+[Lemma 6.1](../paper/main.tex#L1393) · [Theorem 1.5](../paper/main.tex#L262) · [Proof of Theorem 1.5](../paper/main.tex#L1413)
 
 | Manuscript | Lean |
 | --- | --- |
@@ -246,7 +246,7 @@ These facts are used in the manuscript without a proof.
 
 ## Section 7 · Vertex-reinforced jump processes
 
-[Lemma 7.1](../paper/main.tex#L1353) · [Lemma 7.2](../paper/main.tex#L1390) · [Theorem 1.6](../paper/main.tex#L280) · [Proof of Theorem 1.6](../paper/main.tex#L1393)
+[Lemma 7.1](../paper/main.tex#L1484) · [Lemma 7.2](../paper/main.tex#L1521) · [Theorem 1.6](../paper/main.tex#L281) · [Proof of Theorem 1.6](../paper/main.tex#L1524)
 
 | Manuscript | Lean |
 | --- | --- |
@@ -282,13 +282,13 @@ These facts are used in the manuscript without a proof.
 
 | Manuscript | Lean |
 | --- | --- |
-| **[Lemma A.1](../paper/main.tex#L1468)**, Theorem 7 of Hardy and Riesz, by summation by parts | [`abscissa`](../RWRETrees/Appendix/DirichletSeries.lean), [`dirichletConverges_of_bound`](../RWRETrees/Appendix/DirichletSeries.lean), [`dirichletConverges_of_abscissa_lt`](../RWRETrees/Appendix/DirichletSeries.lean), [`not_dirichletConverges_of_lt_abscissa`](../RWRETrees/Appendix/DirichletSeries.lean) |
+| **[Lemma A.1](../paper/main.tex#L1599)**, Theorem 7 of Hardy and Riesz, by summation by parts | [`abscissa`](../RWRETrees/Appendix/DirichletSeries.lean), [`dirichletConverges_of_bound`](../RWRETrees/Appendix/DirichletSeries.lean), [`dirichletConverges_of_abscissa_lt`](../RWRETrees/Appendix/DirichletSeries.lean), [`not_dirichletConverges_of_lt_abscissa`](../RWRETrees/Appendix/DirichletSeries.lean) |
 | $N_{1/n}(\partial\mathcal T)=M_n$ | [`RootedTree.coverNumber_eq`](../RWRETrees/Appendix/Minkowski.lean) |
 | $(M_n)$ is nondecreasing, and $\limsup_n\log M_n/\log n=\mathrm{gr_p}(\mathcal T)$ | [`RootedTree.levelCard_mono`](../RWRETrees/Appendix/Minkowski.lean), [`RootedTree.grp_le_limsup_of_no_leaves`](../RWRETrees/Appendix/Minkowski.lean), [`RootedTree.limsup_log_levelCard_eq`](../RWRETrees/Appendix/Minkowski.lean) |
-| **[Proposition B.1](../paper/main.tex#L1478)** | [`RootedTree.upperMinkowskiDim_eq_grp`](../RWRETrees/Appendix/Minkowski.lean) |
-| **[Lemma B.2](../paper/main.tex#L1527)** | [`RootedTree.brr_le_liminf`](../RWRETrees/Tree/Growth.lean), [`RootedTree.liminf_le_grp`](../RWRETrees/Tree/Growth.lean), [`RootedTree.grp_le_limsup`](../RWRETrees/Tree/Growth.lean) |
+| **[Proposition B.1](../paper/main.tex#L1609)** | [`RootedTree.upperMinkowskiDim_eq_grp`](../RWRETrees/Appendix/Minkowski.lean) |
+| **[Lemma B.2](../paper/main.tex#L1658)** | [`RootedTree.brr_le_liminf`](../RWRETrees/Tree/Growth.lean), [`RootedTree.liminf_le_grp`](../RWRETrees/Tree/Growth.lean), [`RootedTree.grp_le_limsup`](../RWRETrees/Tree/Growth.lean) |
 | $\sum_{n\ge1}(x+n)^{-s}\le\int_0^\infty(x+t)^{-s}\mathrm dt\le\sum_{n\ge0}(x+n)^{-s}$ | [`tsum_add_rpow_neg_le`](../RWRETrees/Appendix/ZetaSum.lean), [`le_tsum_add_rpow_neg`](../RWRETrees/Appendix/ZetaSum.lean) |
-| **[Lemma C.1](../paper/main.tex#L1549)** | [`isEquivalent_tsum_add_rpow_neg`](../RWRETrees/Appendix/ZetaSum.lean) |
+| **[Lemma C.1](../paper/main.tex#L1680)** | [`isEquivalent_tsum_add_rpow_neg`](../RWRETrees/Appendix/ZetaSum.lean) |
 
 ## Differences from the manuscript
 
@@ -296,22 +296,22 @@ These facts are used in the manuscript without a proof.
 
 No result from the literature is assumed. Mathlib contains Doob's maximal inequality, the martingale convergence theorem, the Borel–Cantelli lemma, Kolmogorov's zero-one law and the basic properties of tilted measures. The following results are proved in the library.
 
-* **The max-flow min-cut theorem** ([Proposition 2.5](../paper/main.tex#L493), [Proposition 3.2(b)](../paper/main.tex#L590) and the end of [Section 4.4](../paper/main.tex#L914)). For an edge $e$ and $k\ge0$ let $F_k(e)$ be the smallest weight of a set of edges that separates $e$ from the vertices $k$ levels below $e$, where the set may contain $e$ itself. Then $F_{k+1}(e)$ is the minimum of the weight of $e$ and the sum of the numbers $F_k(\sigma)$ over the children $\sigma$ of $e$. The limits as $k\to\infty$ satisfy the same recursion, and a flow whose strength is the infimum of the weights of the cutsets is obtained by splitting at each vertex in proportion to these limits.
-* **[Lemma 3.1](../paper/main.tex#L569)**, Theorem 5.19 of Lyons and Peres. Let $\theta$ be a unit flow with a bounded Lyapunov function for the adapted conductances. The second moments of $\sum_{\lvert x\rvert=N}\theta(x)\mathbf 1_{\lbrace\rho\leftrightarrow x\rbrace}/\mathbf Q(\rho\leftrightarrow x)$ are bounded in $N$, and the Cauchy–Schwarz inequality gives a lower bound for the probability that the cluster reaches the level $N$.
-* **[Proposition 2.6](../paper/main.tex#L529)**, for which the manuscript refers to Lemma 4.1 of Lo, Menshikov and Wade. The probability of a given path that reaches $W$ for the first time at time $n$ is a telescoping product.
-* **Proposition 9-131 of Kemeny, Snell and Knapp** ([Proposition 2.7](../paper/main.tex#L536) and [Section 5.4](../paper/main.tex#L1222)) follows from the identity $\sum_v\pi(v)P_{\omega,v}(\tau_a\lt\infty)=\pi(a)E_{\omega,a}[\tau_a^+]$ for the reversing measure $\pi(v)=\sum_{u\sim v}c(v,u)$, where $\tau_a$ and $\tau_a^+$ are the times of the first visit and of the first return to $a$ ([`Env.HasConductance.tsum_mass_mul_hit`](../RWRETrees/Walk/ReturnTime.lean)).
-* **Theorem 2.4.2 of Renlund** ([Lemma 6.1](../paper/main.tex#L1262)), the representation of a Pólya urn as a mixture of independent draws. If $(\omega_i)$ has the Dirichlet distribution with the parameters $(a_i)$, then $\mathbb E[\omega_j\prod_i\omega_i^{k_i}]=\frac{a_j+k_j}{\sum_i(a_i+k_i)}\mathbb E[\prod_i\omega_i^{k_i}]$ for all integers $k_i\ge0$ ([`lintegral_dirichlet_mul`](../RWRETrees/Distributions/Dirichlet.lean)). Hence, if the draws are independent given $(\omega_i)$ with the probabilities $\omega_i$, then the conditional probabilities of the next draw, given the previous ones, are those of the urn ([`IsDirichletEnv.isPolyaUrn`](../RWRETrees/Reinforced/PolyaUrn.lean)). The formula for the moments of the ratio of two components of a Dirichlet vector ([proof of Theorem 1.5](../paper/main.tex#L1282)) is proved with the representation of this vector by independent Gamma random variables ([`lintegral_dirichlet_div_rpow`](../RWRETrees/Distributions/Dirichlet.lean)).
-* **[Lemma 7.2](../paper/main.tex#L1390)**, Theorem 3 of Chen and Zeng. For a given sequence of positions, the joint density of the holding times of $\widetilde{\mathbf Z}$ is computed by a change of variables. For given values of the $\Lambda_v$ the density of the holding times of $\mathbf\Upsilon$ is a product over the edges, and the integrals over the $\Lambda_v$ are explicit. The two densities agree.
+* **The max-flow min-cut theorem** ([Proposition 2.5](../paper/main.tex#L624), [Proposition 3.2(b)](../paper/main.tex#L721) and the end of [Section 4.4](../paper/main.tex#L1045)). For an edge $e$ and $k\ge0$ let $F_k(e)$ be the smallest weight of a set of edges that separates $e$ from the vertices $k$ levels below $e$, where the set may contain $e$ itself. Then $F_{k+1}(e)$ is the minimum of the weight of $e$ and the sum of the numbers $F_k(\sigma)$ over the children $\sigma$ of $e$. The limits as $k\to\infty$ satisfy the same recursion, and a flow whose strength is the infimum of the weights of the cutsets is obtained by splitting at each vertex in proportion to these limits.
+* **[Lemma 3.1](../paper/main.tex#L700)**, Theorem 5.19 of Lyons and Peres. Let $\theta$ be a unit flow with a bounded Lyapunov function for the adapted conductances. The second moments of $\sum_{\lvert x\rvert=N}\theta(x)\mathbf 1_{\lbrace\rho\leftrightarrow x\rbrace}/\mathbf Q(\rho\leftrightarrow x)$ are bounded in $N$, and the Cauchy–Schwarz inequality gives a lower bound for the probability that the cluster reaches the level $N$.
+* **[Proposition 2.6](../paper/main.tex#L660)**, for which the manuscript refers to Lemma 4.1 of Lo, Menshikov and Wade. The probability of a given path that reaches $W$ for the first time at time $n$ is a telescoping product.
+* **Proposition 9-131 of Kemeny, Snell and Knapp** ([Proposition 2.7](../paper/main.tex#L667) and [Section 5.4](../paper/main.tex#L1353)) follows from the identity $\sum_v\pi(v)P_{\omega,v}(\tau_a\lt\infty)=\pi(a)E_{\omega,a}[\tau_a^+]$ for the reversing measure $\pi(v)=\sum_{u\sim v}c(v,u)$, where $\tau_a$ and $\tau_a^+$ are the times of the first visit and of the first return to $a$ ([`Env.HasConductance.tsum_mass_mul_hit`](../RWRETrees/Walk/ReturnTime.lean)).
+* **Theorem 2.4.2 of Renlund** ([Lemma 6.1](../paper/main.tex#L1393)), the representation of a Pólya urn as a mixture of independent draws. If $(\omega_i)$ has the Dirichlet distribution with the parameters $(a_i)$, then $\mathbb E[\omega_j\prod_i\omega_i^{k_i}]=\frac{a_j+k_j}{\sum_i(a_i+k_i)}\mathbb E[\prod_i\omega_i^{k_i}]$ for all integers $k_i\ge0$ ([`lintegral_dirichlet_mul`](../RWRETrees/Distributions/Dirichlet.lean)). Hence, if the draws are independent given $(\omega_i)$ with the probabilities $\omega_i$, then the conditional probabilities of the next draw, given the previous ones, are those of the urn ([`IsDirichletEnv.isPolyaUrn`](../RWRETrees/Reinforced/PolyaUrn.lean)). The formula for the moments of the ratio of two components of a Dirichlet vector ([proof of Theorem 1.5](../paper/main.tex#L1413)) is proved with the representation of this vector by independent Gamma random variables ([`lintegral_dirichlet_div_rpow`](../RWRETrees/Distributions/Dirichlet.lean)).
+* **[Lemma 7.2](../paper/main.tex#L1521)**, Theorem 3 of Chen and Zeng. For a given sequence of positions, the joint density of the holding times of $\widetilde{\mathbf Z}$ is computed by a change of variables. For given values of the $\Lambda_v$ the density of the holding times of $\mathbf\Upsilon$ is a product over the edges, and the integrals over the $\Lambda_v$ are explicit. The two densities agree.
 * **Formulas 6.1.41, 9.6.24 and 9.7.2 of Abramowitz and Stegun.** The function $K_\nu(z)=\int_0^\infty e^{-z\cosh t}\cosh(\nu t)\mathrm dt$ is defined by the formula 9.6.24. The expansion 9.7.2 is deduced from this definition with a bound for the error, and Stirling's approximation is proved with the bound $3/z^3$ for the error if $z\ge2$.
-* **[Lemma A.1](../paper/main.tex#L1468)**, Theorem 7 of Hardy and Riesz, is proved by summation by parts.
+* **[Lemma A.1](../paper/main.tex#L1599)**, Theorem 7 of Hardy and Riesz, is proved by summation by parts.
 
 ### Details
 
-* **The measure $\mu_\theta$** in [Section 2.2](../paper/main.tex#L438) is constructed as the law of a Markov chain on the vertices that moves from $v$ to its child $w$ with probability $\theta(w)/\theta(v)$.
-* **[Lemma 3.1](../paper/main.tex#L569)** is proved for adapted conductances $\widehat c(e)$ with values in $[0,\infty]$. An edge can be open almost surely, and then $\widehat c(e)$ can be infinite; this is the case for the edges at the root in the proof of transience in Theorem 1.1. The transience of the random walk with these conductances is expressed by the criterion in Proposition 2.2. In the [proof of Proposition 3.2(b)](../paper/main.tex#L590) the lemma is applied with $1/\widehat c(e)=\mathbf Q(\rho\leftrightarrow u)^{-1}-\mathbf Q(\rho\leftrightarrow u^{-1})^{-1}$ for $e=\lbrace u^{-1},u\rbrace$ ([`Percolation.inv_adaptedCond`](../RWRETrees/Percolation/SecondMoment.lean), [`Percolation.measure_infinite_cluster_pos_of_flow`](../RWRETrees/Percolation/SecondMoment.lean)).
-* **The second percolation** in the [proof of Proposition 3.2(b)](../paper/main.tex#L590). The set $\mathcal K_\rho^{(p,p')}$ is the cluster of the root for the edges that are open in both percolations. The percolation with these open edges satisfies the assumptions of the first part of (b) with $pp'$ in place of $p$. That the cluster has the same distribution as $\mathcal K_\rho^{(pp')}$ is not needed.
-* **[Proof of transience](../paper/main.tex#L914) in Theorem 1.1.** The environment and the random variables $U_u$ are defined on a product space, and the conditional probabilities given $\omega$ are the integrals over the second factor for a fixed $\omega$.
-* **[Proposition 5.1](../paper/main.tex#L982).** Only the random variables $B_\sigma$ with $\lvert\sigma\rvert\gt m$ are centred. The sum of the others is bounded for each environment, so that their expectations are not used.
+* **The measure $\mu_\theta$** in [Section 2.2](../paper/main.tex#L569) is constructed as the law of a Markov chain on the vertices that moves from $v$ to its child $w$ with probability $\theta(w)/\theta(v)$.
+* **[Lemma 3.1](../paper/main.tex#L700)** is proved for adapted conductances $\widehat c(e)$ with values in $[0,\infty]$. An edge can be open almost surely, and then $\widehat c(e)$ can be infinite; this is the case for the edges at the root in the proof of transience in Theorem 1.1. The transience of the random walk with these conductances is expressed by the criterion in Proposition 2.2. In the [proof of Proposition 3.2(b)](../paper/main.tex#L721) the lemma is applied with $1/\widehat c(e)=\mathbf Q(\rho\leftrightarrow u)^{-1}-\mathbf Q(\rho\leftrightarrow u^{-1})^{-1}$ for $e=\lbrace u^{-1},u\rbrace$ ([`Percolation.inv_adaptedCond`](../RWRETrees/Percolation/SecondMoment.lean), [`Percolation.measure_infinite_cluster_pos_of_flow`](../RWRETrees/Percolation/SecondMoment.lean)).
+* **The second percolation** in the [proof of Proposition 3.2(b)](../paper/main.tex#L721). The set $\mathcal K_\rho^{(p,p')}$ is the cluster of the root for the edges that are open in both percolations. The percolation with these open edges satisfies the assumptions of the first part of (b) with $pp'$ in place of $p$. That the cluster has the same distribution as $\mathcal K_\rho^{(pp')}$ is not needed.
+* **[Proof of transience](../paper/main.tex#L1045) in Theorem 1.1.** The environment and the random variables $U_u$ are defined on a product space, and the conditional probabilities given $\omega$ are the integrals over the second factor for a fixed $\omega$.
+* **[Proposition 5.1](../paper/main.tex#L1113).** Only the random variables $B_\sigma$ with $\lvert\sigma\rvert\gt m$ are centred. The sum of the others is bounded for each environment, so that their expectations are not used.
 * **Null sets of environments.** The numbers $\omega_{v,u}$ are positive only almost surely. In the proofs the environment is changed on a null set, so that it is positive everywhere.
 * **The strong Markov property** is used in (52) for hitting probabilities. If the walk that starts at $v$ has to visit $u$ before it can reach the set $W$, then $P_{\omega,v}(\tau_W\lt\infty)=P_{\omega,v}(\tau_u\lt\infty)P_{\omega,u}(\tau_W\lt\infty)$. This identity, also for the walk that is stopped at the level $N$, is proved by conditioning on the first step and induction on the number of steps ([`Env.hit_eq_mul`](../RWRETrees/Walk/Lyapunov.lean)).
-* **[Theorem 1.6](../paper/main.tex#L1393).** The process $\mathbf Z$ is defined by its positions and its holding times; see [STATEMENT.md](STATEMENT.md#readings). If this process does not explode and the random variables $Z_t$ are measurable, then it has the transition law in the manuscript. The proof of the theorem does not use this fact.
+* **[Theorem 1.6](../paper/main.tex#L1524).** The process $\mathbf Z$ is defined by its positions and its holding times; see [STATEMENT.md](STATEMENT.md#readings). If this process does not explode and the random variables $Z_t$ are measurable, then it has the transition law in the manuscript. The proof of the theorem does not use this fact.

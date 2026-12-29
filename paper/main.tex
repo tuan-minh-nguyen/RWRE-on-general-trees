@@ -57,6 +57,7 @@
 \def\diam{{\rm diam}}
 \newcommand{\ssup}[1] {{{\scriptscriptstyle{({#1}})}}}
 \usepackage{tikz}
+\usetikzlibrary{arrows.meta}
 
 \title{Non-homogeneous random processes on trees with polynomial growth}
 
@@ -133,8 +134,8 @@ We define a new parameter for trees with polynomial growth, the so-called  \text
 Note that $\text{br}_r(\Tcal)\le \gr_p(\Tcal)$ (see Lemma \ref{br.ineq} in the appendix). It is also worth mentioning that $\gr_p(\Tcal)+1$ is the \textit{abscissa of convergence} of the Dirichlet series $$\mathcal{M}(s)=\sum_{n=1}^{\infty}\frac{M_n}{n^s}.$$ 
 See Lemma \ref{abscissa} in the appendix for further details.
 
-Let $\partial \Tcal$ stand for the boundary of $\Tcal$, which is the set of all infinite self-avoiding paths connecting the root and $\infty$. We define the metric between any two infinite paths $\xi, \eta \in  \partial \Tcal$ with the last common edge $e$ to be equal to $d(\xi, \eta) = 1/|e|$, and $d(\xi, \eta) = 1$ if they have no common edge. 
-We notice that ${\rm br}_r(\Tcal)$ and, if $\Tcal$ has no leaves, $\gr_p(\Tcal)$ are respectively equal to the Hausdorff dimension and the upper Minkowski dimension of $\partial \Tcal$ corresponding to the above-mentioned metric $d$. We explain these geometrical parameters in more detail in Section \ref{geo.sec}.
+Let $\partial \Tcal$ stand for the \textbf{boundary} of $\Tcal$, which is the set of all infinite self-avoiding paths connecting the root and $\infty$. We define the metric between any two infinite paths $\xi, \eta \in  \partial \Tcal$ with the last common edge $e$ to be equal to $d(\xi, \eta) = 1/|e|$, and $d(\xi, \eta) = 1$ if they have no common edge. 
+We notice that ${\rm br}_r(\Tcal)$ and, if $\Tcal$ has no leaves, $\gr_p(\Tcal)$ are respectively equal to the \textbf{Hausdorff dimension} and the \textbf{upper Minkowski dimension} of $\partial \Tcal$ corresponding to the above-mentioned metric $d$. We explain these geometrical parameters in more detail in Section \ref{geo.sec}.
 
 We say that the process $\X$ is \textit{a.s. recurrent}, \textit{a.s. transient}, \textit{a.s. positive recurrent}, or \textit{a.s. null recurrent} if, for $\P$-almost every environment $\omega$, the process $\X$ under $P_{\omega,v_0}$ is recurrent, transient, positive recurrent, or null recurrent, respectively.
 
@@ -292,7 +293,7 @@ The above theorem can be compared with the result for vertex-reinforced jump pro
 The concept of the branching number was initially introduced by Lyons \cite{Lyons1990} as a geometric parameter for general trees with exponential growth. This number can be interpreted as the exponential of the Hausdorff dimension of the tree's boundary, which was previously studied by Furstenberg \cite{F1970}. It was shown in \cite{Lyons1990} that the branching number is the critical threshold for the phase transition between recurrence and transience of biased random walks on general trees with exponential growth. Subsequently, Lyons, Pemantle and Peres \cite{LP1992, P1992, PP1995} extended this result to random walks in i.i.d. random environment on trees. See also \cite{BC2017} for a generalisation for random walks in Markovian environment. For a broader perspective on the branching number and random processes on trees and networks, we refer the reader to \cite{LP2016}.
 
 Building upon the insights from the seminal works of \cite{F1970} and \cite{Lyons1990}, Collevecchio, Kious and Sidoravicius \cite{CKS2020} introduced the branching-ruin number as  a geometric parameter to measure trees with polynomial growth. The authors showed that the branching-ruin number is a critical parameter for asymptotic behaviours of once-reinforced random walks on trees with polynomial growth. 
-See also \cite{CHK2019} for phase transitions of random walks with heavy-tailed random conductances and digging random walks on trees, \cite{LN2026, MN2026} for results on excited random walks, and \cite{N2026} for ``true" self-avoiding walks.
+See also \cite{CHK2019} for phase transitions of random walks among heavy-tailed random conductances and digging random walks on trees, \cite{LN2026, MN2026} for results on excited random walks, and \cite{N2026} for ``true" self-avoiding walks.
 
 Lamperti's random processes are a class of Markov chains with asymptotically zero drift which was originally introduced by Lamperti \cite{L1960, L1962, L1963}.  For a comprehensive overview of general theory and applications of Markov chains with asymptotically zero drift, we refer the reader to \cite{MPW2017} and \cite{DKW2023}. More recent research has yielded several results regarding the quantification of transience for one-dimensional Lamperti's random walks. Notably, a renewal theory for transient Lamperti's random walks on $\R$ has been studied in \cite{DKW2013, DKW2020}. Additionally, the phase transition between strong transience and weak transience of Lamperti's random walks with possible non-nearest neighbour steps on $\Z_+$ has been demonstrated in \cite{LMW2022}. Our model in the present paper is inspired by the random walks in random environment with asymptotically zero perturbation on $\Z_+$ which was studied by Menshikov and Wade \cite{MW2006}. It  is noteworthy that the model introduced in \cite{MW2006} could be interpreted as a composition of Lamperti's random walks and  random walks in random environment, the latter was first studied by Solomon \cite{S1975}. 
 \subsection{Organisation of the paper and strategies of proof}\label{sec:sketch}
@@ -305,6 +306,136 @@ Section \ref{sec:prof_mainthm} is devoted to the proofs of Theorem \ref{thm:main
 In Section \ref{sec:main}, we prove Theorem \ref{thm.1} using a concentration inequality for the random conductances (see Proposition \ref{lem.conduct}). Using this concentration inequality, we compare the sum of all conductances with the Dirichlet series $\mathcal{M}(s)=\sum_{n\ge 1} M_n n^{-s}$ and derive the phase transition between positive recurrence and null recurrence. Using Doob's $h$-transformation, we characterise strong transience in terms of the random conductances and the hitting probabilities of the root (see Proposition \ref{strong.trans}). By estimating the order of these hitting probabilities uniformly over all vertices at level $n$ as $n\to\infty$ (see Lemma \ref{hitting.lem}), we derive the phase transition between strong transience and weak transience under the additional assumptions in Theorem \ref{thm.1}(b). 
 
 In Sections \ref{sec:ERRW} and \ref{sec:VRJP}, we prove Theorems \ref{thm.ERRW} and \ref{thm.VJRP}, respectively, using Corollary \ref{cor:main}. For the linearly edge-reinforced random walk, we use its representation as a random walk in a Dirichlet environment. For the linearly vertex-reinforced jump process, after a suitable time change, we represent its skeleton chain as a random walk in an inverse Gaussian environment. We then compare the conductances of this walk with those of two random walks in non-homogeneous random environments satisfying \eqref{assump.1}.
+
+\begin{figure}[h]
+\centering
+\begin{tikzpicture}[
+    scale=0.7,
+    transform shape,
+    result/.style={
+        draw,
+        rounded corners=2pt,
+        align=center,
+        text width=3.6cm,
+        minimum height=1cm,
+        inner sep=4pt,
+        font=\normalsize
+    },
+    main/.style={
+        result,
+        fill=green!10,
+        line width=1pt
+    },
+    dependency/.style={
+        -{Stealth[length=2mm]},
+        line width=0.6pt,
+        rounded corners=2pt
+    }
+]
+% First row.
+\node[result] (LDL) at (0,6.3)
+    {Proposition~\ref{thm:Wn.lower}\\Large deviation\\lower bound};
+\node[result] (PL) at (4.5,6.3)
+    {Theorem~\ref{thm:path.laplace}\\Lower bound for\\path probabilities};
+\node[result] (BL) at (9,6.3)
+    {Lemma~\ref{lem:block.lower}\\Conductances\\along a path};
+\node[result] (BN) at (13.5,6.3)
+    {Lemma~\ref{eq:branch}\\Branching number\\of $\Tcal^{n_0}$};
+\node[result] (DE) at (18,6.3)
+    {Lemma~\ref{ERRW.lem}\\Dirichlet\\environment};
+% Second row.
+\node[result] (LDU) at (0,3.7)
+    {Proposition~\ref{thm:Wn}\\Large deviation\\upper bound};
+\node[result] (SR) at (4.5,3.7)
+    {Proposition~\ref{kappa.lem}\\Sum of random\\resistances};
+\node[main] (T1) at (9,3.7)
+    {Theorem~\ref{thm:main}\\Recurrence\\and transience};
+\node[main] (C2) at (13.5,3.7)
+    {Corollary~\ref{cor:main}\\Sharp phase\\transition};
+\node[main] (T5) at (18,3.7)
+    {Theorem~\ref{thm.ERRW}\\Edge-reinforced\\random walk};
+% Third row.
+\node[result] (PC) at (0,1.4)
+    {Lemma~\ref{lem:qp}\\Percolation criterion};
+\node[result] (QI) at (4.5,1.4)
+    {Proposition~\ref{quasi.subtree}\\Quasi-independent\\percolation};
+\node[result] (EN) at (9,1.4)
+    {Proposition~\ref{energy.bound}\\Lower bound for\\Dirichlet energy};
+\node[result] (NE) at (13.5,1.4)
+    {Lemma~\ref{VRJP.nonexplosion}\\Non-explosion};
+\node[main] (T6) at (18,1.4)
+    {Theorem~\ref{thm.VJRP}\\Vertex-reinforced\\jump process};
+% Fourth row.
+\node[result] (FL) at (0,-0.9)
+    {Proposition~\ref{brr.def2}\\Flows and $\br_r(\Tcal)$};
+\node[result] (LY) at (4.5,-0.9)
+    {Proposition~\ref{lem.Lyapunov}\\Criterion for\\transience};
+\node[result] (LB) at (9,-0.9)
+    {Proposition~\ref{ener.mtd}\\Lower bound\\for $\br_r(\Tcal)$};
+\node[result] (HP) at (13.5,-0.9)
+    {Lemma~\ref{hitting.lem}\\Hitting probabilities};
+\node[result] (IG) at (18,-0.9)
+    {Lemma~\ref{lem.IG}\\Inverse Gaussian\\environment};
+% Fifth row.
+\node[result] (CC) at (0,-3.5)
+    {Proposition~\ref{lem.conduct}\\Concentration\\of conductances};
+\node[main] (T4a) at (4.5,-3.5)
+    {Theorem~\ref{thm.1}(a)\\Transience, null and\\positive recurrence};
+\node[main] (T4b) at (13.5,-3.5)
+    {Theorem~\ref{thm.1}(b)\\Strong and\\weak transience};
+% Sixth row.
+\node[result] (RC) at (0,-5.8)
+    {Proposition~\ref{rwc}\\Random walk\\ among conductances};
+\node[result] (CW) at (9,-5.8)
+    {Proposition~\ref{h.trans}\\Conditioned\\random walks};
+\node[result] (ST) at (13.5,-5.8)
+    {Proposition~\ref{strong.trans}\\Criterion for\\strong transience};
+% Transience in Theorem 1.1.
+\draw[dependency] (LDL.east) -- (PL.west);
+\draw[dependency] (PL.east) -- (BL.west);
+\draw[dependency] (BL.south) -- (T1.north);
+\draw[dependency] (BN.south)
+    -- ++(0,-0.35)
+    -| ([xshift=9mm]T1.north);
+\draw[dependency] (PC.east) -- (QI.west);
+\draw[dependency] (LY.north) -- (QI.south);
+\draw[dependency] (QI.east)
+    -- ++(0.3,0)
+    |- ([yshift=-4mm]T1.west);
+% Recurrence in Theorem 1.1.
+\draw[dependency] (LDU.east) -- (SR.west);
+\draw[dependency] (SR.east) -- (T1.west);
+\draw[dependency] (EN.north) -- (T1.south);
+% Reinforced processes.
+\draw[dependency] (T1.east) -- (C2.west);
+\draw[dependency] (C2.east) -- (T5.west);
+\draw[dependency] ([yshift=-4mm]C2.east)
+    -- ++(0.3,0)
+    |- ([yshift=4mm]T6.west);
+\draw[dependency] (DE.south) -- (T5.north);
+\draw[dependency] (NE.east) -- (T6.west);
+\draw[dependency] (IG.north) -- (T6.south);
+% Theorem 1.4(a).
+\draw[dependency] (EN.south) -- (LB.north);
+\draw[dependency] (LB.south)
+    -- ++(0,-0.35)
+    -| ([xshift=9mm]T4a.north);
+\draw[dependency] (LY.south) -- (T4a.north);
+\draw[dependency] (FL.east)
+    -- ++(0.3,0)
+    |- ([yshift=4mm]T4a.west);
+\draw[dependency] (CC.east) -- (T4a.west);
+\draw[dependency] (RC.east)
+    -- ++(0.3,0)
+    |- ([yshift=-4mm]T4a.west);
+% Theorem 1.4(b).
+\draw[dependency] (T4a.east) -- (T4b.west);
+\draw[dependency] (HP.south) -- (T4b.north);
+\draw[dependency] (CW.east) -- (ST.west);
+\draw[dependency] (ST.north) -- (T4b.south);
+\end{tikzpicture}
+\caption{Dependencies of the results used in the proofs of Theorems~\ref{thm:main}, \ref{thm.1}, \ref{thm.ERRW} and~\ref{thm.VJRP}.}\label{fig:dependencies}
+\end{figure}
 
 \subsection*{Use of AI and Lean formalisation}
 This paper was prepared without any substantial assistance by AI tools.
@@ -335,7 +466,7 @@ The following result immediately follows from \eqref{conductance}.
 
  
 \begin{proposition}\label{rwc}
-    In an environment $\omega\in \Omega$, the process $\X$ is the random walk with conductances $(c_{\omega}(e))_{e\in E}$, i.e. for each $\{u,v\}\in E$ we have
+    In an environment $\omega\in \Omega$, the process $\X$ is the random walk among conductances $(c_{\omega}(e))_{e\in E}$, i.e. for each $\{u,v\}\in E$ we have
     $$\omega_{v,u}=\frac{c_{\omega}(v,u)}{\sum_{w\in \mathcal{N}_v} c_{\omega}(v,w)}.$$
 \end{proposition}
  
@@ -1401,7 +1532,7 @@ By the assumption of Theorem \ref{thm.VJRP}, we have
 \begin{align}\label{VRJP.ell}
     \lim_{n\to\infty}\max_{|v|=n}\left|\frac{\ell_v\ell_{v^{-1}}}{n}-\gamma^2\right|=0.
 \end{align}
-Consider the two random walks with conductances
+Consider the two random walks among conductances
 $$c_1(e)=|e|\prod_{\rho<u\le e}\min\{\Lambda_u,2\}^2\quad\text{and}\quad
 c_2(e)=|e|\prod_{\rho<u\le e}\max\{\Lambda_u,1/2\}^2.$$
 Since $\min\{y,2\}^2\le 2y$ and $y\le 2\max\{y,1/2\}^2$ for $y>0$, using \eqref{VRJP.conductance} and \eqref{VRJP.ell}, we obtain, for some $C>0$,
@@ -1489,7 +1620,7 @@ $$
 where \(N_\epsilon(\partial \mathcal{T})\) is the minimal number of sets of diameter at most \(\epsilon\) needed to cover \(\partial \mathcal{T}\).
 For $\frac{1}{n+1}\le \eps<  \frac{1}{n}$, we have $N_{\eps}(\partial\Tcal)=N_{\frac{1}{n+1}}(\partial\Tcal)$ and thus 
 $$\frac{\log N_{\frac{1}{n+1}}(\partial\Tcal)}{\log(n+1)}\le  \frac{\log N_{\eps}(\partial\Tcal)}{\log(1/\eps)}\le \frac{\log N_{\frac{1}{n+1}}(\partial\Tcal)}{\log(n)}.$$
-For $v\in V$, recall that $U_v$ the set of all infinite rays that contain $v$. For each vertex $v$ with $|v|=n$, we note that $\diam(U_v)\le 1/n$, and the collection
+For $v\in V$, recall that $U_v$ is the set of all infinite rays that contain $v$. For each vertex $v$ with $|v|=n$, we note that $\diam(U_v)\le 1/n$, and the collection
 $\{U_v:|v|=n\}$ covers $\partial\Tcal$. Hence $$N_{\frac{1}{n}}(\partial\Tcal)\le M_n.$$ 
 
 Conversely, for $n\ge2$, a set of diameter at most $1/n$ cannot intersect both $U_v$ and $U_w$ for two distinct vertices $v,w$ with $|v|=|w|=n$. Indeed, if $\xi\in U_v$ and $\eta\in U_w$, then the last common edge of $\xi$ and $\eta$ has distance at most $n-1$ from the root, and hence $d(\xi,\eta)>\frac{1}{n}$.

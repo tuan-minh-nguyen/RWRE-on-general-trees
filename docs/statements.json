@@ -22,8 +22,8 @@
       "name": "The tree, the parent and the distance to the root",
       "paper": {
         "file": "paper/main.tex",
-        "first_line": 99,
-        "last_line": 100,
+        "first_line": 100,
+        "last_line": 101,
         "text": "Let $\\Tcal=(V,E)$ be an infinite locally finite undirected tree with root $\\rho$. For each vertex $v\\in V\\setminus\\{\\rho\\}$ denote by $v^{-1}$ the parent of $v$, and let $|v|$ be the distance of $v$ from $\\rho$, i.e. the number of edges on the unique shortest path connecting $v$ to $\\rho$. For each edge $e=\\{v^{-1},v\\}\\in E$, also let $|e|=|v|$ be the distance of edge $e$ to the root. \nLet $\\Ncal_v$ be the set of neighbours of $v$ and let $\\deg(v)$ stand for the degree of $v$. "
       },
       "lean": [
@@ -61,8 +61,8 @@
       "name": "Environments and random environments",
       "paper": {
         "file": "paper/main.tex",
-        "first_line": 102,
-        "last_line": 104,
+        "first_line": 103,
+        "last_line": 105,
         "text": "For $n\\in\\N$, let $\\Delta_n=\\{ x=(x_1,x_2,\\cdots, x_n)\\in \\R^n :\\sum_{j=1}^n x_j=1 \\text{ and }  x_j\\ge0 \\text{ for all } 1\\le j\\le n \\}$ be the standard unit simplex in $\\R^n$. A collection $\\omega=(\\omega_v)_{v\\in V}$ with $\\omega_v=(\\omega_{v,u})_{u\\in \\mathcal{N}_v}\\in \\Delta_{\\deg(v)}$ is called an environment on $\\Tcal$. Let $\\Omega$ be the space of all environments on $\\Tcal$. \n \nA random environment is specified by choosing a probability measure $\\P$ together with a $\\sigma$-field $\\mathcal{F}$ on $\\Omega$. For each $v\\in V$ and $u\\in \\mathcal{N}_v$, $\\omega_{v,u}$ can be interpreted as the random variable defined on the probability space $(\\Omega, \\mathcal{F}, \\P)$ that maps each $\\omega\\in \\Omega$ to $\\omega_{v,u}\\in [0,1]$ and $\\omega_v$ is thus a random vector taking values in the simplex $\\Delta_{\\deg(v)} $. We assume throughout this paper that $(\\omega_v)_{v\\in V}$ are independent random vectors on $(\\Omega,\\mathcal{F},\\P)$ and $\\omega_{v,u}$ is positive $\\P$-almost surely for any $(u, v)\\in E$. "
       },
       "lean": [
@@ -86,8 +86,8 @@
       "name": "The quenched law and the annealed law",
       "paper": {
         "file": "paper/main.tex",
-        "first_line": 106,
-        "last_line": 110,
+        "first_line": 107,
+        "last_line": 111,
         "text": "For each fixed environment $\\omega$ and fixed vertex $v_0\\in V$, the random walk in environment $\\omega$ starting from $v_0$ is the nearest-neighbour Markov chain $\\mathbf X= (X_n)_{n\\ge0}$ taking values in $V$ with transition law $P_{\\omega,v_0}$ given by $P_{\\omega,v_0}(X_0=v_0)=1$ and\n$$P_{\\omega,v_0}(X_{n+1}=v\\mid X_n=u)=\\mathbf{1}_{v\\in\\mathcal{N}_u}\\omega_{u,v}.$$\nWe call $P_{\\omega,v_0}$ the \\textbf{quenched law} of $\\mathbf X$. Let\n$$\\mathsf{P}_{v_0}(\\cdot)=\\int_{\\Omega}P_{\\omega,v_0}(\\cdot) \\text{d}\\P(\\omega)$$\nwhich defines a probability measure on the space of nearest neighbour trajectories on $\\Tcal$. We call $\\mathsf P_{v_0}$ the \\textbf{annealed law} of $\\mathbf X$. We denote by $\\E$, $E_{\\omega,v_0}$"
       },
       "lean": [
@@ -118,8 +118,8 @@
       "name": "Cutsets",
       "paper": {
         "file": "paper/main.tex",
-        "first_line": 113,
-        "last_line": 113,
+        "first_line": 114,
+        "last_line": 114,
         "text": "In order to characterise the growth of trees, it will be useful to introduce the notion of cutsets. A cutset in $\\Tcal$ is a minimal set $\\pi$ of edges that separates the root from infinity. In particular, for any infinite self avoiding path $(v_i)_{i\\ge 0}$ with $v_0=\\rho$, there exists a unique $i$ such that $\\{v_i, v_{i+1}\\} \\in \\pi$. Denote $|\\pi| := \\min\\{|e|: e\\in\\pi \\}$. We say that $\\pi\\to\\infty$ when $|\\pi|\\to\\infty$. Let $\\Pi$ be the set of all cutsets in $\\Tcal$."
       },
       "lean": [
@@ -157,8 +157,8 @@
       "name": "The branching-ruin number (1)",
       "paper": {
         "file": "paper/main.tex",
-        "first_line": 114,
-        "last_line": 118,
+        "first_line": 115,
+        "last_line": 119,
         "text": "A parameter we will use is a quantity to measure the polynomial growth of trees introduced in \\cite{CKS2020} as the \\textbf{branching-ruin number} of a tree.\n\\begin{equation}\\label{brr2}\n\\text{br}_r(\\Tcal):= \\sup\\left\\{\\lambda > 0: \\inf_{\\pi\\in \\Pi}\\sum_{e\\in\\pi}|e|^{-\\lambda} > 0\\right\\}.\n\\end{equation}\nWhere the infimum is taken over all cutsets that separate the root from infinity, i.e. leave the root as a vertex in a finite subtree."
       },
       "lean": [
@@ -175,8 +175,8 @@
       "name": "The branching number (2)",
       "paper": {
         "file": "paper/main.tex",
-        "first_line": 119,
-        "last_line": 122,
+        "first_line": 120,
+        "last_line": 123,
         "text": "The branching-ruin number can be viewed as a polynomial analogue of the \\textbf{branching number} introduced by Lyons \\cite{Lyons1989, Lyons1990} to measure the exponential growth of trees, which is defined by\n\\begin{equation}\\label{def:br}\n\\operatorname{br}(\\mathcal{T}) = \\sup\\Big\\{\\gamma \\ge 1: \\inf_{\\pi\\in \\Pi}\\sum_{e\\in\\pi}{\\gamma}^{-|e|} > 0\\Big\\}.\n\\end{equation}"
       },
       "lean": [
@@ -200,8 +200,8 @@
       "name": "The polynomial growth exponent (3)",
       "paper": {
         "file": "paper/main.tex",
-        "first_line": 126,
-        "last_line": 132,
+        "first_line": 127,
+        "last_line": 133,
         "text": "Let $M_n$ be the number of vertices of distance $n$ from the root. \n% We define $$\\overline{{\\rm gr}}(\\Tcal)= \\limsup_{n\\to\\infty}\\frac{\\log(M_n)}{\\log(n)}\\quad \\text{and} \\quad\\underline{{\\rm gr}}(\\Tcal)= \\liminf_{n\\to\\infty}\\frac{\\log(M_n)}{\\log(n)},$$\n%which stand for the (polynomial) \\textit{upper growing rate} and \\textit{lower growing rate}  of $\\Tcal$ respectively.\nWe define a new parameter for trees with polynomial growth, the so-called  \\textbf{polynomial growth exponent} of $\\Tcal$\n\\begin{equation}\\label{grr.def}\n    \\gr_p(\\Tcal):=\\limsup_{n\\to\\infty}\\frac{\\log(\\frac{1}{n}\\sum_{k=1}^n M_k)}{\\log(n)}=\\limsup_{n\\to\\infty}\\frac{\\log(\\sum_{k=1}^n M_k)}{\\log(n)}-1.\n\\end{equation}"
       },
       "lean": [
@@ -232,8 +232,8 @@
       "name": "The abscissa of convergence",
       "paper": {
         "file": "paper/main.tex",
-        "first_line": 133,
-        "last_line": 133,
+        "first_line": 134,
+        "last_line": 134,
         "text": "Note that $\\text{br}_r(\\Tcal)\\le \\gr_p(\\Tcal)$ (see Lemma \\ref{br.ineq} in the appendix). It is also worth mentioning that $\\gr_p(\\Tcal)+1$ is the \\textit{abscissa of convergence} of the Dirichlet series $$\\mathcal{M}(s)=\\sum_{n=1}^{\\infty}\\frac{M_n}{n^s}.$$ "
       },
       "lean": [
@@ -250,9 +250,9 @@
       "name": "The boundary and its dimensions",
       "paper": {
         "file": "paper/main.tex",
-        "first_line": 136,
-        "last_line": 137,
-        "text": "Let $\\partial \\Tcal$ stand for the boundary of $\\Tcal$, which is the set of all infinite self-avoiding paths connecting the root and $\\infty$. We define the metric between any two infinite paths $\\xi, \\eta \\in  \\partial \\Tcal$ with the last common edge $e$ to be equal to $d(\\xi, \\eta) = 1/|e|$, and $d(\\xi, \\eta) = 1$ if they have no common edge. \nWe notice that ${\\rm br}_r(\\Tcal)$ and, if $\\Tcal$ has no leaves, $\\gr_p(\\Tcal)$ are respectively equal to the Hausdorff dimension and the upper Minkowski dimension of $\\partial \\Tcal$ corresponding to the above-mentioned metric $d$. We explain these geometrical parameters in more detail in Section \\ref{geo.sec}."
+        "first_line": 137,
+        "last_line": 138,
+        "text": "Let $\\partial \\Tcal$ stand for the \\textbf{boundary} of $\\Tcal$, which is the set of all infinite self-avoiding paths connecting the root and $\\infty$. We define the metric between any two infinite paths $\\xi, \\eta \\in  \\partial \\Tcal$ with the last common edge $e$ to be equal to $d(\\xi, \\eta) = 1/|e|$, and $d(\\xi, \\eta) = 1$ if they have no common edge. \nWe notice that ${\\rm br}_r(\\Tcal)$ and, if $\\Tcal$ has no leaves, $\\gr_p(\\Tcal)$ are respectively equal to the \\textbf{Hausdorff dimension} and the \\textbf{upper Minkowski dimension} of $\\partial \\Tcal$ corresponding to the above-mentioned metric $d$. We explain these geometrical parameters in more detail in Section \\ref{geo.sec}."
       },
       "lean": []
     },
@@ -260,8 +260,8 @@
       "name": "Recurrence and transience",
       "paper": {
         "file": "paper/main.tex",
-        "first_line": 139,
-        "last_line": 149,
+        "first_line": 140,
+        "last_line": 150,
         "text": "We say that the process $\\X$ is \\textit{a.s. recurrent}, \\textit{a.s. transient}, \\textit{a.s. positive recurrent}, or \\textit{a.s. null recurrent} if, for $\\P$-almost every environment $\\omega$, the process $\\X$ under $P_{\\omega,v_0}$ is recurrent, transient, positive recurrent, or null recurrent, respectively.\n\nLet $\\tau^+=\\inf\\{n\\ge1:X_n=\\rho\\}$. We say that the process $\\X$ is \\textbf{strongly transient} in environment $\\omega$ if it is transient in environment $\\omega$ and\n\\[\nE_{\\omega,\\rho}\\big[\\tau^+\\mid\\tau^+<\\infty\\big]<\\infty.\n\\]\nWe say that it is \\textbf{weakly transient} in environment $\\omega$ if\nit is transient but not strongly transient. We say that $\\X$ is\n\\textit{a.s. strongly transient} or \\textit{a.s. weakly transient} if\nthe corresponding property holds for $\\P$-almost every environment\n$\\omega$. The concept of strong transience was first introduced by"
       },
       "lean": [
@@ -320,8 +320,8 @@
       "name": "The random variables A_e (4)",
       "paper": {
         "file": "paper/main.tex",
-        "first_line": 154,
-        "last_line": 157,
+        "first_line": 155,
+        "last_line": 158,
         "text": "For each edge $e=\\{v^{-1}, v\\}\\in E,$ let $A_{e}$ be a random variable in $(\\Omega, \\mathcal{F},\\P)$ defined such that for each $\\omega\\in \\Omega$,\n\\begin{align}\\label{def.A}\n    A_{e}(\\omega)=\\frac{\\omega_{v^{-1},v}}{\\omega_{v^{-1},v^{-2}}} \\text{ for } |v|\\ge 2 \\text{ and } A_e(\\omega)=\\omega_{\\rho,v} \\text{ for } v\\sim \\rho.\n    \\end{align}"
       },
       "lean": [
@@ -338,8 +338,8 @@
       "name": "The independence on a ray",
       "paper": {
         "file": "paper/main.tex",
-        "first_line": 158,
-        "last_line": 158,
+        "first_line": 159,
+        "last_line": 159,
         "text": "Notice that on any infinite ray $\\eta\\in \\partial\\mathcal{T}$, the random variables $(A_e)_{e\\in \\eta}$ are independent. "
       },
       "lean": [
@@ -356,8 +356,8 @@
       "name": "The exponents of the moments",
       "paper": {
         "file": "paper/main.tex",
-        "first_line": 160,
-        "last_line": 167,
+        "first_line": 161,
+        "last_line": 168,
         "text": "For each $x\\in\\mathbb R$, we set\n$$\n\\overline\\varphi(x):=\\limsup_{n\\to\\infty}\\max_{|e|=n}|e|\\log\\E[A_e^{x}]\\quad\\text{and}\\quad\n\\underline\\varphi(x):=\\liminf_{n\\to\\infty}\\min_{|e|=n}|e|\\log\\E[A_e^{x}],\n$$\nwhich take values in $\\R\\cup \\{\\pm\\infty\\}$.\nLet \n$$\\overline{q} := \\sup_{x\\in [0,1]}\\bigl(x-\\overline{\\varphi}(x)\\bigr)\\quad\\text{and} \\quad\\underline{q} := \\sup_{x\\in [0,1]}\\bigl(x-\\underline{\\varphi}(x)\\bigr).$$"
       },
       "lean": [
@@ -402,8 +402,8 @@
       "name": "Theorem 1.1",
       "paper": {
         "file": "paper/main.tex",
-        "first_line": 173,
-        "last_line": 179,
+        "first_line": 174,
+        "last_line": 180,
         "text": "\\begin{theorem}[Criteria for recurrence and transience]\\label{thm:main}\nThe process $\\X$ is\n\\begin{itemize}\n\\item a.s. recurrent if $\\br_r(\\Tcal)<\\overline{q}$,\n\\item a.s. transient if $\\br_r(\\Tcal)>\\underline{q}$ and $\\overline\\varphi(x)<\\infty$ for every $x\\in[0,1)$. %, or that $\\overline\\varphi(-s)\\le-s$ for some $s>0$.\n\\end{itemize}\n\\end{theorem}"
       },
       "lean": [
@@ -420,8 +420,8 @@
       "name": "Corollary 1.2",
       "paper": {
         "file": "paper/main.tex",
-        "first_line": 181,
-        "last_line": 191,
+        "first_line": 182,
+        "last_line": 192,
         "text": "\\begin{corollary}[Sharp phase transition]\\label{cor:main}\nAssume that there exists a proper,\nlower semicontinuous, convex function $\\varphi:\\mathbb R\\to(-\\infty,+\\infty]$ with\n$\\varphi(0)=0$, finite on $[0,1]$, such that, for every $x\\in\\mathbb R$\nwith $\\varphi(x)<\\infty$, we have\n\\begin{align} \\label{assump.1}\n\\underline\\varphi(x)=\\overline\\varphi(x)=\\varphi(x).\n\\end{align}\nLet $q := \\sup_{x\\in [0,1]}\\bigl(x-\\varphi(x)\\bigr).$ Then, the process $\\X$ is \na.s. transient if $\\br_r(\\Tcal)>q$, and a.s. recurrent if $ \\br_r(\\Tcal)<q$.\n\\end{corollary}"
       },
       "lean": [
@@ -445,8 +445,8 @@
       "name": "The remark after Corollary 1.2",
       "paper": {
         "file": "paper/main.tex",
-        "first_line": 196,
-        "last_line": 196,
+        "first_line": 197,
+        "last_line": 197,
         "text": "Under \\eqref{assump.1}, the cumulant generating function of $\\log(A_e)$ converges to $0$ as $|e|\\to\\infty$ for every $x\\in\\R$ with $\\varphi(x)<\\infty$."
       },
       "lean": [
@@ -463,8 +463,8 @@
       "name": "The random variables B_e and the tree without leaves",
       "paper": {
         "file": "paper/main.tex",
-        "first_line": 203,
-        "last_line": 206,
+        "first_line": 204,
+        "last_line": 207,
         "text": "To study further phase transitions in the transient and recurrent regimes, we make the following assumption on the random environment. For each $e\\in E$, set $B_e=\\log(A_e)$ and let $\\mathcal{P}_e$ be the set of edges on the shortest path connecting the root $\\rho$ to $e$, including $e$ itself.\nLet $\\Tcal_\\infty=(V_\\infty,E_\\infty)$ be the subtree obtained from $\\Tcal$ by recursively removing all leaves other than $\\rho$.\nFor each $v\\in V$, let $v_*=v$ if $v\\in V_\\infty$, and otherwise let $v_*$ be the closest ancestor of $v$ belonging to $V_\\infty$.\nIn $\\Tcal_\\infty$, for each $k\\ge1$, let $d_k^-$ and $d_k^+$ be the minimum and maximum numbers of children among the vertices at level $k-1$, respectively."
       },
       "lean": [
@@ -523,8 +523,8 @@
       "name": "Assumption 1.3",
       "paper": {
         "file": "paper/main.tex",
-        "first_line": 208,
-        "last_line": 221,
+        "first_line": 209,
+        "last_line": 222,
         "text": "\\begin{assumption}\\label{assum}\n    Suppose that\n    \\begin{itemize}\n        \\item[(a)] there exists $\\alpha\\in\\R$ such that\n$$\\lim_{n\\to\\infty}\\max_{|e|=n}\\big|n\\E[B_e]+\\alpha\\big|=0.$$\n        \\item[(b)] for each $\\delta>0$ there exist $m\\in\\N$ and $K>0$ such that\n$$\\big|\\E\\big[(B_e-\\E[B_e])^j\\big]\\big|\\le K\\cdot\\Var(B_e)j!\\delta^{-j}$$\n        for any edge $e$ with $|e|\\ge m$ and for any integer $j\\ge3$.\n        \\item[(c)] as $n\\to\\infty$,\n$$\\max_{|e|=n}\\sum_{\\sigma\\in\\mathcal{P}_e}\\Var(B_\\sigma)=o(\\log n).$$\n        \\item[(d)] as $n\\to\\infty$,\n$$\\sum_{k=1}^n\\max_{\\substack{e\\in E_\\infty\\\\ |e|=k}}\\Var(B_e)=o(\\log n).$$\n    \\end{itemize}\n\\end{assumption}"
       },
       "lean": [
@@ -562,8 +562,8 @@
       "name": "Theorem 1.4",
       "paper": {
         "file": "paper/main.tex",
-        "first_line": 225,
-        "last_line": 243,
+        "first_line": 226,
+        "last_line": 244,
         "text": " \\begin{theorem}\\label{thm.1}\nAssume that $\\gr_p(\\Tcal)<\\infty$ and that Assumption~\\ref{assum}(a)--(c) is fulfilled.\n\\begin{itemize}\n    \\item[(a)] The process $\\X$ is a.s. transient if $\\alpha<\\br_r(\\Tcal)-1$ and a.s. recurrent if $\\alpha>\\br_r(\\Tcal)-1$.\n    In the recurrent phase, the process is a.s. null recurrent if $\\br_r(\\Tcal)-1<\\alpha<\\gr_p(\\Tcal)+1$ and a.s. positive recurrent if $\\alpha>\\gr_p(\\Tcal)+1$.\n    \\item[(b)] Assume in addition that Assumption~\\ref{assum}(d) is fulfilled and that\n    \\begin{align}\n    \\label{growth.infinite}\n    &\\lim_{n\\to\\infty}\\frac{\\sum_{k=1}^n\\log d_k^-}{\\log n}\n    =\\lim_{n\\to\\infty}\\frac{\\sum_{k=1}^n\\log d_k^+}{\\log n}<\\infty\\quad\\text{and,}\\\\\n    \\label{depth.infinite}\n&\\lim_{n\\to\\infty}\\min_{|v|=n}\\frac{\\log(1+|v_*|)}{\\log(1+n)}=1.\n    \\end{align}\nThen, in the transient phase, the process is a.s. strongly transient if\n    $\\alpha<2\\br_r(\\Tcal)-\\gr_p(\\Tcal)-3$\n    and a.s. weakly transient if\n    $2\\br_r(\\Tcal)-\\gr_p(\\Tcal)-3<\\alpha<\\br_r(\\Tcal)-1.$\n\\end{itemize}\n\\end{theorem}"
       },
       "lean": [
@@ -608,8 +608,8 @@
       "name": "The example after Theorem 1.4",
       "paper": {
         "file": "paper/main.tex",
-        "first_line": 245,
-        "last_line": 248,
+        "first_line": 246,
+        "last_line": 249,
         "text": "We stress that the phase transition between recurrence and transience in Theorem \\ref{thm.1}(a) is not a consequence of Theorem \\ref{thm:main}. For a counter-example, consider the case when\n$$B_e=\\log A_e \\sim {\\rm Normal}\\left(-\\frac{\\alpha}{|e|}, \\frac{1}{|e|^2}+\\frac{\\1_{\\{\\log_2|e|\\in\\N\\}}}{\\sqrt{|e|}} \\right)\\quad \\text{for } |e|\\ge2.$$\nThen $$\\log\\mathbb E[A_e^x]=-\\frac{\\alpha x}{|e|}+\\frac{x^2}{2}\\left(\\frac{1}{|e|^2}+\\frac{\\1_{\\{\\log_2|e|\\in\\N\\}}}{\\sqrt{|e|}}\\right) \\quad\\text{for } x\\in [-1,1],$$\nwhich satisfies Assumption \\ref{assum} but neither of the two criteria in Theorem \\ref{thm:main}."
       },
       "lean": [
@@ -633,8 +633,8 @@
       "name": "The edge-reinforced random walk (8)",
       "paper": {
         "file": "paper/main.tex",
-        "first_line": 253,
-        "last_line": 257,
+        "first_line": 254,
+        "last_line": 258,
         "text": "Let $(\\delta(v))_{v\\in V}$ be a collection of positive real numbers. Let $\\Y=(Y_{n})_{n\\ge0}$ be an \\textbf{edge-reinforced random walk} on $\\Tcal=(V,E)$. It is a discrete time nearest-neighbour process on $\\Tcal$ starting at $Y_0=\\rho$, whose transition law is defined as follows: \n\\begin{align}\\label{ERRW.law}\n     \\P(Y_{n+1}=x\\ |\\ \\mathcal{G}_n) =\\1_{\\{x\\sim Y_n\\}} \\frac{1 + \\delta(Y_n)\\Xi_n(Y_n, x)}{\\sum_{v\\in \\mathcal{N}_{Y_n}}\\big(1+ \\delta(Y_n)\\Xi_n(Y_n, v)\\big)},\n     \\end{align}\nwhere $\\mathcal{G}_n=\\sigma(Y_1,\\dots, Y_n)$ and $\\Xi_n(e)=\\sum_{k=0}^{n-1}\\1_{\\{Y_k,Y_{k+1}\\}=e}$ is the number of traversals along edge $e$ up to time $n$. The linearly edge-reinforced random walk originally introduced by Coppersmith and Diaconis in their unpublished manuscript \\cite{CD1986}."
       },
       "lean": [
@@ -665,8 +665,8 @@
       "name": "Theorem 1.5",
       "paper": {
         "file": "paper/main.tex",
-        "first_line": 261,
-        "last_line": 272,
+        "first_line": 262,
+        "last_line": 273,
         "text": "\\begin{theorem}\\label{thm.ERRW}\nAssume that for some $\\beta>0$,\n$$\\lim_{n\\to\\infty}\\max_{|v|=n}\\big|n\\delta(v)-\\beta\\big|=0.$$\nLet\n$$q_{\\beta}=\n\\begin{cases}\n1-\\beta, & 0<\\beta\\le \\frac13,\\\\[2mm]\n\\dfrac{(1+\\beta)^2}{8\\beta}, & \\beta>\\frac13.\n\\end{cases}$$\nThen the process $\\Y$ is a.s. recurrent if $\\br_r(\\Tcal)<q_{\\beta}$\nand is a.s. transient if $\\br_r(\\Tcal)>q_{\\beta}$.\n\\end{theorem}"
       },
       "lean": [
@@ -690,8 +690,8 @@
       "name": "The vertex-reinforced jump process",
       "paper": {
         "file": "paper/main.tex",
-        "first_line": 275,
-        "last_line": 278,
+        "first_line": 276,
+        "last_line": 279,
         "text": "Let $(\\ell_v)_{v\\in V}$ be a collection of positive real numbers. Let $\\mathbf{Z}=(Z_t)_{t\\ge0}$ be a \\textbf{vertex-reinforced jump process} on $\\Tcal$. It is a continuous-time jump process on $\\Tcal$ starting at $Z_0=\\rho$, whose transition law is defined as follows. Conditional on the event $\\{Z_t\\sim v\\}$,\n$$\\P\\Big(Z_{t+h}=v\\ | \\ \\mathcal{H}_t\\Big)=L(v,t) h + o(h)$$\nalmost surely as $h\\to 0$, where $\\mathcal{H}_t=\\sigma(Z_s: s\\in [0,t])$, and $$L(v,t)=\\ell_v+\\int_{0}^t\\1_{\\{Z_s=v\\}}\\rmd s$$ is initial value $\\ell_v$ plus the total time spent by the process at $v$ up to time $t$. More precisely, given $\\mathcal{H}_t$, the process jumps from $Z_t$ to each neighbour $v$ of $Z_t$ with rate $L(v,t)$, and it has no other jumps. The vertex-reinforced jump process was originally proposed by Wendelin Werner and first studied by Davis and Volkov \\cite{DV2002, DV2004}.\nWe assume that $\\br(\\Tcal)<\\infty$. Notice that, the process is non-explosive, i.e. it undergoes only finitely many jumps in any finite time interval (see Lemma~\\ref{VRJP.nonexplosion})."
       },
       "lean": [
@@ -743,8 +743,8 @@
       "name": "Theorem 1.6",
       "paper": {
         "file": "paper/main.tex",
-        "first_line": 280,
-        "last_line": 285,
+        "first_line": 281,
+        "last_line": 286,
         "text": "\\begin{theorem}\\label{thm.VJRP}\nAssume that for some $\\gamma>0$,\n$$\\lim_{n\\to\\infty}\\max_{|v|=n}\\left|\\frac{\\ell_v}{\\sqrt n}-\\gamma\\right|=0.$$\nThen the process $\\mathbf{Z}$ is a.s. recurrent if $\\br_r(\\Tcal)<\\frac{1}{8\\gamma^2}$\nand is a.s. transient if $\\br_r(\\Tcal)>\\frac{1}{8\\gamma^2}$.\n\\end{theorem}"
       },
       "lean": [
@@ -768,8 +768,8 @@
       "name": "The paths from the root and the order of the edges",
       "paper": {
         "file": "paper/main.tex",
-        "first_line": 327,
-        "last_line": 327,
+        "first_line": 458,
+        "last_line": 458,
         "text": "For each edge $e=\\{v^{-1},v\\}\\in E$, we denote by either $\\Pcal_e$ or $\\mathcal{P}_v$ to be the set of unoriented edges in the unique shortest path connecting $\\rho$ and $v$. For two edges $e_1=\\{v_1^{-1},v_1\\}$ and $e_2=\\{v_2^{-1},v_2\\}$, we write $e_1 \\le e_2$ or $v_1\\le e_2$ if $e_1\\in \\mathcal{P}_{e_2}$. We also write $e_1 < e_2$ or $v_1< e_2$ if $e_1\\in \\mathcal{P}_{e_2}\\setminus\\{e_2\\}$."
       },
       "lean": [
@@ -786,8 +786,8 @@
       "name": "The conductances (9)",
       "paper": {
         "file": "paper/main.tex",
-        "first_line": 329,
-        "last_line": 333,
+        "first_line": 460,
+        "last_line": 464,
         "text": "For each unoriented edge $e\\in E$,  we assign a \\textbf{conductance} $c_{\\omega}(e)$ defined by\n\\begin{equation}\n    \\label{conductance}\n    c_{\\omega}(e)=\\prod_{\\sigma\\le e} A_{\\sigma},\\end{equation}\n    where we recall that $(A_e)_{e\\in E}$ is given by \\eqref{def.A}."
       },
       "lean": [
@@ -811,9 +811,9 @@
       "name": "Proposition 2.1",
       "paper": {
         "file": "paper/main.tex",
-        "first_line": 337,
-        "last_line": 340,
-        "text": "\\begin{proposition}\\label{rwc}\n    In an environment $\\omega\\in \\Omega$, the process $\\X$ is the random walk with conductances $(c_{\\omega}(e))_{e\\in E}$, i.e. for each $\\{u,v\\}\\in E$ we have\n    $$\\omega_{v,u}=\\frac{c_{\\omega}(v,u)}{\\sum_{w\\in \\mathcal{N}_v} c_{\\omega}(v,w)}.$$\n\\end{proposition}"
+        "first_line": 468,
+        "last_line": 471,
+        "text": "\\begin{proposition}\\label{rwc}\n    In an environment $\\omega\\in \\Omega$, the process $\\X$ is the random walk among conductances $(c_{\\omega}(e))_{e\\in E}$, i.e. for each $\\{u,v\\}\\in E$ we have\n    $$\\omega_{v,u}=\\frac{c_{\\omega}(v,u)}{\\sum_{w\\in \\mathcal{N}_v} c_{\\omega}(v,w)}.$$\n\\end{proposition}"
       },
       "lean": [
         {
@@ -829,8 +829,8 @@
       "name": "Definition 1",
       "paper": {
         "file": "paper/main.tex",
-        "first_line": 343,
-        "last_line": 351,
+        "first_line": 474,
+        "last_line": 482,
         "text": "\\begin{definition}\\label{def:1}\nLet $\\Vec{E}=\\{(u,v)\\in V\\times V:\\{u,v\\}\\in E\\}$ be the set of directed edges. We call a function $\\theta: \\Vec{E}\\to\\R$ a \\textbf{flow} from the root $\\rho$ to $\\infty$ if \n \\begin{itemize}\n     \\item $\\theta$ is \\textit{antisymmetric} on  $\\Vec{E}$, i.e.\n$\\theta(v,v^{-1}) = - \\theta(v^{-1},v)$ for all $v\\in V\\setminus\\{\\rho\\}$,\n\\item  it satisfies the \\textit{node law} in the sense that $\\sum_{u\\in\\Ncal_{v}}\\theta(v,u)=0$ for all $v\\in V\\setminus\\{\\rho\\}$, and\n\\item $\\theta(v^{-1},v) \\ge 0 \\text{ for all } v\\in V\\setminus\\{\\rho\\}$.\n \\end{itemize}\n\\end{definition}"
       },
       "lean": [
@@ -847,8 +847,8 @@
       "name": "The strength of a flow and the Lyapunov function (10)",
       "paper": {
         "file": "paper/main.tex",
-        "first_line": 353,
-        "last_line": 361,
+        "first_line": 484,
+        "last_line": 492,
         "text": " For an undirected edge $e=\\{v^{-1},v\\}\\in E$, we write $\\theta(e)=\\theta(v^{-1}, v)$, which is always non-negative. \nLet $\\|\\theta\\|=\\sum_{u\\in\\Ncal_{\\rho}}\\theta(\\rho,u)$\nstand for the strength of the flow $\\theta$. We call $\\theta$ a unit flow if $\\|\\theta\\|=1$.\nWe denote by $\\Theta$ the set of all unit flows from $\\rho$ to $\\infty$.\n\nFor each flow $\\theta\\in\\Theta$, we consider the \\textbf{Lyapunov function} $f_{\\omega,\\theta}:V\\to [0,\\infty)$ given by \n\\begin{equation}\\label{f.def}\nf_{\\omega,\\theta}(\\rho)=0\\quad\\text{and}\\quad\nf_{\\omega,\\theta}(v) =  \\sum_{e\\in \\Pcal_v}\\frac{\\theta(e)}{c_{\\omega}(e)}\\quad\\text{for $v\\in V\\setminus\\{\\rho\\}$}.\\end{equation}"
       },
       "lean": [
@@ -879,8 +879,8 @@
       "name": "Proposition 2.2",
       "paper": {
         "file": "paper/main.tex",
-        "first_line": 367,
-        "last_line": 369,
+        "first_line": 498,
+        "last_line": 500,
         "text": "\\begin{proposition}\\label{lem.Lyapunov}\n    The process $\\X$ is $P_{\\omega,v_0}$-almost surely transient if and only if there exists a flow $\\theta\\in\\Theta$ such that $\\sup_{u\\in V}f_{\\omega,\\theta}(u)<\\infty.$\n\\end{proposition}"
       },
       "lean": [
@@ -897,8 +897,8 @@
       "name": "The metric on the boundary and the Hausdorff dimension",
       "paper": {
         "file": "paper/main.tex",
-        "first_line": 402,
-        "last_line": 419,
+        "first_line": 533,
+        "last_line": 550,
         "text": "Recall that the boundary $\\partial\\Tcal$ is the set of all infinite rays of $\\Tcal$. The metric between two rays $\\xi, \\eta\\in \\partial\\Tcal$ with the last common edge $e$ is defined by\n$$d(\\xi,\\eta)=\\frac{1}{|e|},$$\nand $d(\\xi,\\eta)=1$ if they have no common edge. \n%Note that the metric space $(\\partial\\Tcal,d)$ is Cantor space in the sense that it is compact and completely disconnected set without isolated points.\nFor a subset $U\\subset \\partial\\Tcal$, we define its diameter by ${\\rm diam}(U)=\\sup_{\\xi,\\eta\\in U}d(\\xi,\\eta)$. We say a collection of subsets $(C_k)_{k\\in\\N}$ of $\\partial\\Tcal$ is a cover of $U$ if   $U\\subset \\bigcup_{k\\in \\N} C_k$. \n\nFor $\\lambda>0$, the $\\lambda$-Hausdorff measure of a subset $U\\subset\\partial \\Tcal$ is given by\n$\\mathcal{H}_{\\lambda}(U)=\\lim_{\\delta\\downarrow 0}\\mathcal{H}_{\\lambda}^{\\delta}(U)$ where $$\\mathcal{H}_{\\lambda}^{\\delta}(U)=\\inf\\Big\\{\\sum_{k=1}^{\\infty}({\\rm diam} C_k )^{\\lambda}: (C_k)_{k\\in \\N} \\text{ is a cover of }U \\text{ and }{\\rm diam}(C_k)\\le \\delta \\text{ for all } k\\in \\N\\Big\\}.$$\nThe \\textit{Hausdorff dimension} of $\\partial\\Tcal$ is given by\n\\begin{align*}\\dim_{\\mathcal H}(\\partial\\Tcal) & = \\sup\\Big\\{\\lambda>0: \\mathcal{H}_{\\lambda}(\\partial \\Tcal)>0 \\Big\\}.\\end{align*}\nFor each $e\\in E$, let $U_e=\\{\\xi\\in \\partial\\Tcal: \\xi_{|e|}=e\\}$. We have that ${\\rm diam}(U_e)\\le1/|e|$. Furthermore, one can easily show that a subset $\\pi\\subset E$ is a cutset if and only if $\\{U_e : e\\in \\pi\\}$ is a cover of $\\partial \\Tcal$ and no proper subset of $\\pi$ has this property.  \nHence, for $0<\\delta<1$, \\begin{align} \\nonumber\n\\mathcal{H}_{\\lambda}^{\\delta}(\\partial \\Tcal)\n&=\\inf\\Big\\{ \\sum_{e\\in \\pi}({\\rm diam}(U_e))^{\\lambda} : \\pi \\text{ a cutset }, {\\rm diam}(U_e)\\le \\delta \\text{ for all } e\\in \\pi\\Big\\} \\\\\n& = \\inf\\Big\\{ \\sum_{e\\in \\pi}|e|^{-\\lambda} : \\pi \\text{ a cutset}, \\min_{e\\in \\pi}|e|\\ge 1/{\\delta} \\Big\\}. \\label{H.delta}\n\\end{align}\nAs a consequence we have\n$$\\dim_{\\mathcal H}(\\partial\\Tcal)={\\rm br}_r(\\Tcal).$$"
       },
       "lean": [
@@ -922,8 +922,8 @@
       "name": "The upper Minkowski dimension",
       "paper": {
         "file": "paper/main.tex",
-        "first_line": 421,
-        "last_line": 425,
+        "first_line": 552,
+        "last_line": 556,
         "text": "The upper \\textit{Minkowski dimension} (which is also called the upper box dimension, entropy dimension or Kolmogorov capacity) is given by\n\\begin{align*}\n\\overline{\\dim}(\\partial\\Tcal) = \\limsup_{\\eps\\downarrow 0} \\frac{\\log N_{\\eps}(\\partial\\Tcal)}{\\log (1/\\eps)}, \n\\end{align*}\nwhere $$N_{\\eps}(\\partial\\Tcal)=\\inf\\Big\\{n\\in \\N: \\text{ there exists a finite covering } \\partial\\Tcal\\subset \\bigcup_{k=1}^n C_k \\text{ with } {\\rm diam} C_k\\le \\eps  \\Big\\}.$$ "
       },
       "lean": [
@@ -947,8 +947,8 @@
       "name": "Proposition 2.3",
       "paper": {
         "file": "paper/main.tex",
-        "first_line": 433,
-        "last_line": 437,
+        "first_line": 564,
+        "last_line": 568,
         "text": "\\begin{proposition}\\label{energy.bound}\n    Let $\\theta$ be a unit flow and $(c(e))_{e\\in E}$ be conductances on $\\Tcal$ such that  $$\\sum_{e\\in E} \\frac{\\theta^2(e)}{c(e)}<\\infty.$$\n    Then for any cut set $\\pi$ such that $\\min_{e\\in\\pi}|e|\\ge n$, we have\n    $$\\sum_{e\\in E} \\frac{\\theta^2(e)}{c(e)} \\ge  \\left( \\sum_{e\\in \\pi} \\Big(\\sum_{\\sigma\\le e}c(\\sigma)^{-1}\\Big)^{-1}\\right)^{-1}.$$\n\\end{proposition} "
       },
       "lean": [
@@ -965,8 +965,8 @@
       "name": "Proposition 2.4",
       "paper": {
         "file": "paper/main.tex",
-        "first_line": 465,
-        "last_line": 471,
+        "first_line": 596,
+        "last_line": 602,
         "text": "\\begin{proposition} \\label{ener.mtd}\nAssume that there exists a real number $\\lambda$ and a unit flow $\\theta$ on $\\Tcal$ such that \n\\begin{align}\n    \\sup_{v\\in V} \\sum_{e\\in \\mathcal{P}_v} \\theta(e) |e|^{\\lambda-1}<\\infty.\n\\end{align}\nThen ${\\rm br}_r(\\Tcal)\\ge \\lambda$.\n\\end{proposition}"
       },
       "lean": [
@@ -983,8 +983,8 @@
       "name": "Proposition 2.5",
       "paper": {
         "file": "paper/main.tex",
-        "first_line": 493,
-        "last_line": 498,
+        "first_line": 624,
+        "last_line": 629,
         "text": "\\begin{proposition}\n    \\label{brr.def2} We have that\n\\begin{equation*}\n    {\\rm br}_r(\\Tcal) = \\sup\\left\\{\\lambda > 0 :\\exists\\text{  a non-zero flow } \\theta \\text{ such that } \\forall e \\in E, \\theta(e) \\leq |e|^{-\\lambda} \\right\\}.\n\\end{equation*}   \n\\end{proposition} "
       },
       "lean": [
@@ -1001,8 +1001,8 @@
       "name": "Hitting probabilities and the Doob transform (18)",
       "paper": {
         "file": "paper/main.tex",
-        "first_line": 514,
-        "last_line": 526,
+        "first_line": 645,
+        "last_line": 657,
         "text": "Let $W$ be a subset of $V$ and let $\\tau_W=\\inf\\{n\\ge0 :X_n\\in W\\}$ and $h_{\\omega}^W(v)=P_{\\omega,v}(\\tau_W<\\infty)$ be respectively the first hitting time to $W$ and the probability that the walk starting from $v$ eventually hits $W$ in a finite time. Note that $h^W_{\\omega}$  defines a harmonic function on $V\\setminus W$ in the sense that $h^W_{\\omega}(v)=\\sum_{u\\in \\mathcal{N}_v} \\omega_{v,u}h^W_{\\omega}(u)$ for all vertices $v\\in V\\setminus W$. Assume that $h^W_{\\omega}(v)>0$ for all $v\\in V\\setminus W$.\n\nLet $\\widetilde{\\omega}=(\\widetilde{\\omega}_{v,u})_{{v\\in V}, u\\in\\mathcal{N}_v}$ with \n\\begin{align}\n\\label{omega.trans}\n\\widetilde{\\omega}_{v,u}=\n\\left\\{\\begin{matrix}\n{\\omega}_{v,u} & \\text{for $v\\in W$ and $u\\in V\\setminus W$,}\\\\\n\\displaystyle \\frac{h^W_{\\omega}(u)}{h^W_{\\omega}(v)} {\\omega}_{v,u} & \\text{otherwise}.\n\\end{matrix}\\right.\n\\end{align}\nNote that $\\widetilde{\\omega}\\in \\Omega$. \nThe corresponding probability measure $P_{\\widetilde\\omega, v}$ is called the Doob $h$-transformation of $P_{\\omega, v}$. Let $\\mathcal F_n=\\sigma(X_0,\\ldots,X_n)$ and $\\mathcal F_\\infty=\\sigma(\\bigcup_{n\\ge0}\\mathcal F_n)$. Let $$\\mathcal F_{\\tau_W} := \\left\\{ B\\in\\mathcal F_\\infty: B\\cap\\{\\tau_W\\le n\\}\\in\\mathcal F_n \\text{ for every }n\\ge0 \\right\\}.$$"
       },
       "lean": [
@@ -1033,8 +1033,8 @@
       "name": "Proposition 2.6",
       "paper": {
         "file": "paper/main.tex",
-        "first_line": 529,
-        "last_line": 532,
+        "first_line": 660,
+        "last_line": 663,
         "text": "\\begin{proposition}\\label{h.trans}\nThe law of $\\X$ in environment $\\omega$, conditioned on the event $\\{\\tau_W<\\infty\\}$, is equal, up to time $\\tau_W$, to the probability law of $\\X$ in environment $\\widetilde{\\omega}$, i.e., for any $B\\in\\mathcal F_{\\tau_W}$, we have\n\\begin{equation*}P_{\\omega,v}(B\\mid\\tau_W<\\infty) =P_{\\widetilde{\\omega},v}(B).\\end{equation*}\n\\end{proposition}"
       },
       "lean": [
@@ -1051,8 +1051,8 @@
       "name": "Proposition 2.7",
       "paper": {
         "file": "paper/main.tex",
-        "first_line": 536,
-        "last_line": 540,
+        "first_line": 667,
+        "last_line": 671,
         "text": "\\begin{proposition}\\label{strong.trans}\n    The process $\\X$ is $P_{\\omega,v}$-almost surely strongly transient if and only if $\\X$ is $P_{\\omega,v}$-almost surely transient and\n    $$\\sum_{\\{v^{-1},v\\}\\in E}c_{\\omega}(v^{-1},v) h_{\\omega}(v)h_{\\omega}(v^{-1})\n<\\infty.$$\n\\end{proposition}"
       },
       "lean": [
@@ -1069,8 +1069,8 @@
       "name": "Percolations and clusters",
       "paper": {
         "file": "paper/main.tex",
-        "first_line": 553,
-        "last_line": 556,
+        "first_line": 684,
+        "last_line": 687,
         "text": "For each edge $e\\in E$, we assign a Bernoulli random variable $\\xi_e$ with parameter $p_e$. The collection $(\\xi_e)_{e\\in E}$ is not necessarily independent or identically distributed. We say that $e$ is \\textit{open} if $\\xi_e=1$, and \\textit{closed} otherwise.\nLet $\\mathbf{Q}$ stand for the probability measure associated with $(\\xi_e)_{e\\in E}$. We call $\\mathbf Q$ a \\textit{percolation} on $\\Tcal$. By removing all closed edges from $E$, we obtain connected components consisting of open edges, which we call \\textit{clusters}. If two vertices $x$ and $y$ are in the same cluster, we write $x\\leftrightarrow y$. The cluster containing $x$ is denoted by\n$$\\mathcal{K}_{x}=\\{y\\in V:x\\leftrightarrow y\\}.$$\nFor $x,y\\in V$, we write $x\\le y$ if $x$ lies on the shortest path from $\\rho$ to $y$, and denote by $x\\wedge y$ the last common vertex of the shortest paths from $\\rho$ to $x$ and $y$."
       },
       "lean": [
@@ -1094,8 +1094,8 @@
       "name": "Definition 2",
       "paper": {
         "file": "paper/main.tex",
-        "first_line": 558,
-        "last_line": 567,
+        "first_line": 689,
+        "last_line": 698,
         "text": "\\begin{definition}\n    A percolation $\\mathbf Q$ is called quasi-independent if there exists a constant $K\\in (0,\\infty)$ such that\n\\begin{align}\\label{eq:quasi}\n\\mathbf Q_p(\\rho\\leftrightarrow x,\\rho\\leftrightarrow y)\\mathbf Q_p(\\rho\\leftrightarrow x\\wedge y)\\le K\\mathbf Q_p(\\rho\\leftrightarrow x)\\mathbf Q_p(\\rho\\leftrightarrow y),\n\\end{align}\nor equivalently,\n\\begin{align*}\n\\mathbf{Q}(\\rho\\leftrightarrow x,\\rho\\leftrightarrow y \\ | \\ \\rho\\leftrightarrow x\\wedge y)\\le K  \\mathbf{Q}(\\rho\\leftrightarrow x \\ | \\ \\rho\\leftrightarrow  x\\wedge y)\\mathbf{Q}(\\rho\\leftrightarrow y \\ | \\ \\rho\\leftrightarrow x\\wedge y),\\end{align*}\n    for all $x, y \\in V\\setminus\\{\\rho\\}$.\n\\end{definition}"
       },
       "lean": [
@@ -1119,8 +1119,8 @@
       "name": "Adapted conductances",
       "paper": {
         "file": "paper/main.tex",
-        "first_line": 568,
-        "last_line": 568,
+        "first_line": 699,
+        "last_line": 699,
         "text": "For each $e=\\{u^{-1},u\\}\\in E$, let $$\\widehat{c}(e):=\\frac{\\mathbf{Q}(u\\in \\mathcal{K}_{\\rho})}{\\mathbf{Q}(e \\text{ is closed}\\mid u^{-1}\\in \\mathcal{K}_{\\rho})}.$$ We call $(\\widehat c(e))_{e\\in E}$ \\textit{adapted conductances} to $\\mathbf{Q}$. We will use the following result:"
       },
       "lean": [
@@ -1137,8 +1137,8 @@
       "name": "Lemma 3.1",
       "paper": {
         "file": "paper/main.tex",
-        "first_line": 569,
-        "last_line": 571,
+        "first_line": 700,
+        "last_line": 702,
         "text": "\\begin{lemma}[Theorem 5.19 in \\cite{LP2016}]\\label{lem:qp} Let $\\mathbf{Q}$ be a quasi-independent percolation on tree $\\Tcal=(V,E)$.  \nAssume that the random walk among adapted conductances $(\\widehat{c}(e))_{e\\in E}$ is transient. Then   $\\mathbf{Q}(|\\mathcal{K}_{\\rho}|=\\infty)>0$.\n\\end{lemma}"
       },
       "lean": [
@@ -1169,8 +1169,8 @@
       "name": "Proposition 3.2",
       "paper": {
         "file": "paper/main.tex",
-        "first_line": 577,
-        "last_line": 589,
+        "first_line": 708,
+        "last_line": 720,
         "text": "\\begin{proposition}\\label{quasi.subtree}\nLet $p\\in(0,1]$. Consider a percolation $\\mathbf Q_p$ on tree $\\Tcal=(V,E)$ such that the two following conditions are fulfilled:\n\\begin{itemize}\n\\item For each $\\eps>0$, there exists $n_0$ such that $$\\mathbf Q_p(e\\text{ is open})\\ge p-\\eps$$ for each edge $e\\in E$ with $|e|\\ge n_0$.\n\\item Assume that $(u_n)_{n\\in\\N}$ is a sequence of vertices in $V\\setminus\\{\\rho\\}$ such that $u_i^{-1}\\neq u_j^{-1}$ for $i\\neq j$. Then the events $\\big\\{\\text{edge }\\{u_n^{-1},u_n\\}\\text{ is open}\\big\\}$ with $n\\in\\N$ are mutually independent.\n\\end{itemize}\nThen $\\mathbf Q_p$ is quasi-independent. Furthermore,\n\\begin{itemize}\n\\item[a.] Assume that for each $\\eps>0$, there exists $n_0$ such that $$\\mathbf Q_p(e\\text{ is open})\\le p+\\eps$$ for each edge $e\\in E$ with $|e|\\ge n_0$.\nIf $p<1/{\\rm br}(\\Tcal)$ then the cluster $\\mathcal K_\\rho$ is finite almost surely;\n\\item[b.] If $p>1/{\\rm br}(\\Tcal)$ and $\\mathbf Q_p(e\\text{ is open})>0$ for every $e\\in E$, then, for every finite $b$ such that $1<b<p\\,{\\rm br}(\\Tcal)$, with positive probability, the cluster $\\mathcal K_\\rho$ is infinite and there exists an infinite subtree $\\Tcal^*$ of $\\mathcal K_\\rho$ such that ${\\rm br}(\\Tcal^*)>b$.\n\\end{itemize}\n\\end{proposition}"
       },
       "lean": [
@@ -1187,8 +1187,8 @@
       "name": "The sums (21) and (22)",
       "paper": {
         "file": "paper/main.tex",
-        "first_line": 636,
-        "last_line": 644,
+        "first_line": 767,
+        "last_line": 775,
         "text": "Let $(Y_j)_{j\\ge1}$ be independent real-valued random variables. For each $j\\ge1$ and $x\\in\\R$, let\n\\begin{equation}\\label{eq:mgf}\n\\psi_j(x):=j\\log\\E[e^{xY_j}].\n\\end{equation}\nDefine $S_k:=\\sum_{j=1}^kY_j$ and, for integers $N\\ge1$ and $n\\ge2$, define the process\n\\begin{equation}\\label{eq:Wn}\nW_{N,n}(t):=\\frac{S_{\\lfloor Nn^t\\rfloor}-S_N}{\\log n},\\quad t\\in[0,1].\n\\end{equation}\nLet $D[0,1]$ be the space of c\\`adl\\`ag functions on $[0,1]$ equipped with the topology of uniform convergence."
       },
       "lean": [
@@ -1219,8 +1219,8 @@
       "name": "Proposition 4.1",
       "paper": {
         "file": "paper/main.tex",
-        "first_line": 646,
-        "last_line": 652,
+        "first_line": 777,
+        "last_line": 783,
         "text": "\\begin{proposition}\\label{thm:Wn}\nLet $\\lambda>0$ and assume that $\\E[e^{\\lambda(S_{Nn}-S_N)}]<\\infty$. Then, for every $\\gamma\\in D[0,1]$, we have\n\\begin{equation}\\label{func.LDP_upper}\n\\P\\left(\\sup_{t\\in[0,1]}(W_{N,n}(t)-\\gamma(t))\\ge0\\right)\n\\le\\sup_{t\\in[0,1]}n^{-\\lambda\\gamma(t)}\\E\\left[e^{\\lambda(S_{\\lfloor Nn^t\\rfloor}-S_N)}\\right].\n\\end{equation}\n\\end{proposition}"
       },
       "lean": [
@@ -1237,8 +1237,8 @@
       "name": "Proposition 4.2",
       "paper": {
         "file": "paper/main.tex",
-        "first_line": 665,
-        "last_line": 675,
+        "first_line": 796,
+        "last_line": 806,
         "text": "\\begin{proposition}\\label{thm:Wn.lower}\nFor $N<j\\le Nn$, let $\\lambda_j\\in\\R$ be such that $\\psi_j$ is finite in a neighbourhood of $\\lambda_j$. Assume that for some $C<\\infty$,\n$$\\sum_{j=N+1}^{Nn}\\frac{(1+\\lambda_j^2)\\psi_j''(\\lambda_j)}j\\le C\\log n.$$\nDefine\n$$\\gamma(t):=\\frac1{\\log n}\\sum_{j=N+1}^{\\lfloor Nn^t\\rfloor}\\frac{\\psi_j'(\\lambda_j)}j\\quad\\text{for }t\\in[0,1].$$\nThen, for every $\\eta,\\varepsilon>0$ and all sufficiently large $n$, depending only on $C,\\eta,\\varepsilon$, we have\n\\begin{align}\\label{func.LDP_rate}\n\\P\\left(\\sup_{t\\in[0,1]}|W_{N,n}(t)-\\gamma(t)|<\\eta\\right)\n\\ge n^{-\\varepsilon}\\exp\\left(-\\sum_{j=N+1}^{Nn}\\frac{\\lambda_j\\psi_j'(\\lambda_j)-\\psi_j(\\lambda_j)}j\\right).\n\\end{align}\n\\end{proposition}"
       },
       "lean": [
@@ -1255,8 +1255,8 @@
       "name": "The function I (25)",
       "paper": {
         "file": "paper/main.tex",
-        "first_line": 697,
-        "last_line": 700,
+        "first_line": 828,
+        "last_line": 831,
         "text": "For $y\\in\\R$, let\n\\begin{equation}\\label{eq:psi.dual}\nI(y):=\\sup_{0<x<1}\\left(xy-\\liminf_{j\\to\\infty}\\psi_j(x)\\right).\n\\end{equation}"
       },
       "lean": [
@@ -1273,8 +1273,8 @@
       "name": "Theorem 4.3",
       "paper": {
         "file": "paper/main.tex",
-        "first_line": 702,
-        "last_line": 712,
+        "first_line": 833,
+        "last_line": 843,
         "text": "\\begin{theorem}\\label{thm:path.laplace}\nAssume that for every $x\\in(0,1)$,\n\\begin{equation}\\label{eq:path.moments}\n\\limsup_{j\\to\\infty}|\\psi_j(x)|<\\infty.\n\\end{equation}\nLet $U$ be uniformly distributed on $(0,1)$ and independent of $(Y_j)_{j\\ge1}$. Then, for every absolutely continuous function $\\gamma:[0,1]\\to\\R$ with $\\gamma(0)=0$ and every $\\varepsilon>0$, for all sufficiently large $n$ and every $N\\ge1$, we have\n\\begin{equation}\\label{eq:path.laplace}\n\\P\\left(W_{N,n}(t)\\ge\\gamma(t)+\\frac{\\log U}{\\log n}\\quad\\text{for all }t\\in[0,1]\\right)\n\\ge n^{-\\int_0^1 I(\\gamma'(t))\\rmd t-\\varepsilon}.\n\\end{equation}\n\\end{theorem}"
       },
       "lean": [
@@ -1291,8 +1291,8 @@
       "name": "Proposition 4.4",
       "paper": {
         "file": "paper/main.tex",
-        "first_line": 786,
-        "last_line": 797,
+        "first_line": 917,
+        "last_line": 928,
         "text": "\\begin{proposition}\\label{kappa.lem}\nFor $n\\ge2$, let\n\\begin{equation}\\label{eq:kappa}\n\\kappa_n:=\\left(\\sum_{k=1}^{n-1}e^{-S_k}\\right)^{-1}.\n\\end{equation}\nAssume that $\\E[e^{Y_1}]<\\infty$ and that for some $\\lambda\\in(0,1)$, $b<\\lambda$ and $C<\\infty$,\n$$\\E[e^{\\lambda(S_k-Y_1)}]\\le Ck^b\\quad\\text{for }1\\le k\\le n.$$\nThen, for some $C_{\\lambda,b}<\\infty$ depending only on $\\lambda$ and $b$, we have\n\\begin{align}\\label{kappa.order}\n\\E[\\kappa_n]\\le C_{\\lambda,b}C\\,\\E[e^{Y_1}]\\,n^{b-\\lambda}.\n\\end{align}\n\\end{proposition}"
       },
       "lean": [
@@ -1309,8 +1309,8 @@
       "name": "The tree with the vertices at the levels of a geometric sequence",
       "paper": {
         "file": "paper/main.tex",
-        "first_line": 822,
-        "last_line": 828,
+        "first_line": 953,
+        "last_line": 959,
         "text": "Let $n_0\\ge 2$ be a fixed integer. Let $\\Tcal^{n_0}=(V^{n_0}, E^{n_0})$ be the tree whose vertex set and edge set are respectively\n$$V^{n_0}=\\{\\rho\\}\\cup\\{v\\in V: |v|=n_0^k \\text{ for some integer }k\\ge0\\}$$\nand\n$$E^{n_0}=\\{\\{\\rho,v\\}: |v|=1\\}\\cup\\{\\{u,v\\}: u,v\\in V^{n_0}\\setminus\\{\\rho\\},\\ u\\le v \\text{ and } |v|/|u|=n_0\\}.$$\nFor an edge $\\sigma=\\{u,v\\}\\in E^{n_0}$ with $u\\le v$, define\n$$|\\sigma|_2=|v|_2:=1+\\log|v|/\\log(n_0)$$\nwhich is the distance from $\\sigma$ to the root in $\\Tcal^{n_0}$."
       },
       "lean": [
@@ -1334,8 +1334,8 @@
       "name": "Lemma 4.5",
       "paper": {
         "file": "paper/main.tex",
-        "first_line": 830,
-        "last_line": 833,
+        "first_line": 961,
+        "last_line": 964,
         "text": "\\begin{lemma}\\label{eq:branch}\nWe have\n\\begin{equation*}\\br(\\Tcal^{n_0})=n_0^{\\br_r(\\Tcal)}.\\end{equation*}\n\\end{lemma}"
       },
       "lean": [
@@ -1352,8 +1352,8 @@
       "name": "The hypotheses and the uniform random variables of Lemma 4.6",
       "paper": {
         "file": "paper/main.tex",
-        "first_line": 882,
-        "last_line": 887,
+        "first_line": 1013,
+        "last_line": 1018,
         "text": "Assume that $\\br_r(\\Tcal)>\\underline q$ and $\\overline\\varphi(x)<\\infty$ for every $x\\in[0,1)$. Recall that\n\\begin{equation}\\label{eq:q.def.trans}\n\\underline q=\\sup_{0\\le\\lambda\\le1}\\bigl(\\lambda-\\underline\\varphi(\\lambda)\\bigr).\n\\end{equation}\n\nLet $(U_u)_{u\\in V\\setminus\\{\\rho\\}}$ be independent random variables uniformly distributed on $(0,1)$ and independent of the environment. For edges $\\sigma=\\{u,v\\}\\in E^{n_0}$ with the same parent $u\\ne\\rho$, we use the same random variable $U_u$."
       },
       "lean": []
@@ -1362,8 +1362,8 @@
       "name": "Lemma 4.6",
       "paper": {
         "file": "paper/main.tex",
-        "first_line": 889,
-        "last_line": 894,
+        "first_line": 1020,
+        "last_line": 1025,
         "text": "\\begin{lemma}\\label{lem:block.lower}\nFor every $\\varepsilon>0$, for all sufficiently large $n_0$ and every $\\sigma=\\{u,v\\}\\in E^{n_0}$ with $n_0\\le|u|<|v|$, we have\n\\begin{align}\\label{eq:block.lowerbound}\n\\P\\Big(\\log\\frac{c_\\omega(e)}{c_\\omega(u^{-1},u)}\\ge\\sum_{j=|u|+1}^{|e|}\\frac1j+\\log U_u\\quad\\text{for all }e\\in\\mathcal P_v\\setminus\\mathcal P_u\\Big)\\ge n_0^{-\\underline q-\\varepsilon}.\n\\end{align}\n\\end{lemma}"
       },
       "lean": [
@@ -1380,8 +1380,8 @@
       "name": "Proposition 5.1",
       "paper": {
         "file": "paper/main.tex",
-        "first_line": 982,
-        "last_line": 986,
+        "first_line": 1113,
+        "last_line": 1117,
         "text": "\\begin{proposition}\\label{lem.conduct}\nSuppose that $\\gr_p(\\Tcal)<\\infty$ and Assumption~\\ref{assum}(a)--(c) is fulfilled.\nThen for each $\\eps>0$ and for $\\P$-almost every $\\omega\\in\\Omega$, there exists $n=n(\\omega)$ such that for all $|e|\\ge n$, we have\n$$|e|^{-\\alpha-\\eps}\\le c_\\omega(e)\\le |e|^{-\\alpha+\\eps}.$$\n\\end{proposition}"
       },
       "lean": [
@@ -1398,8 +1398,8 @@
       "name": "Lemma 5.2",
       "paper": {
         "file": "paper/main.tex",
-        "first_line": 1032,
-        "last_line": 1037,
+        "first_line": 1163,
+        "last_line": 1168,
         "text": "\\begin{lemma}\\label{hitting.lem}\nUnder the assumptions of Theorem~\\ref{thm.1}(b), if $\\alpha<\\br_r(\\Tcal)-1$, then for $\\P$-almost every $\\omega\\in\\Omega$,\n\\begin{align}\\label{hit.prob}\n    \\lim_{n\\to\\infty}\\max_{|v|=n}\\left|\\frac{\\log h_\\omega(v)}{\\log n}-\\big(\\alpha-\\br_r(\\Tcal)+1\\big)\\right|=0.\n\\end{align}\n\\end{lemma}"
       },
       "lean": [
@@ -1416,8 +1416,8 @@
       "name": "Lemma 6.1",
       "paper": {
         "file": "paper/main.tex",
-        "first_line": 1262,
-        "last_line": 1268,
+        "first_line": 1393,
+        "last_line": 1399,
         "text": "\\begin{lemma}\\label{ERRW.lem}\nThe process $\\Y$ is a random walk in the Dirichlet random environment $(\\omega_{x,y})_{x\\in V, y\\in\\mathcal{N}_x}$ defined as follows. For each vertex $x\\in V\\setminus\\{\\rho\\}$ which has children $y_1, y_2, \\cdots, y_k$, we have\n\\begin{equation}\\label{en.Dir}\n\\big(\\omega_{x,x^{-1}},\\omega_{x,y_1},\\omega_{x,y_2}, \\cdots, \\omega_{x,y_k}\\big) \\stackrel{d}{=} {\\rm Dirichlet}\\left( \\frac{1+\\delta(x)}{2\\delta(x)}, \\frac{1}{2\\delta(x)},\\cdots, \\frac{1}{2\\delta(x)} \\right).\n\\end{equation}\nAt the root $\\rho$, all the parameters of the Dirichlet distribution are equal to $1/(2\\delta(\\rho))$.\n\\end{lemma}"
       },
       "lean": [
@@ -1448,8 +1448,8 @@
       "name": "Lemma 7.1",
       "paper": {
         "file": "paper/main.tex",
-        "first_line": 1353,
-        "last_line": 1357,
+        "first_line": 1484,
+        "last_line": 1488,
         "text": "\\begin{lemma}\\label{VRJP.nonexplosion}\nAssume that $\\br(\\Tcal)<\\infty$ and that\n$$\\lim_{n\\to\\infty}\\frac{1}{n}\\max_{|v|=n}\\ell_v=0.$$\nThen the process $\\mathbf{Z}$ is a.s. non-explosive.\n\\end{lemma}"
       },
       "lean": [
@@ -1466,8 +1466,8 @@
       "name": "The time change of the vertex-reinforced jump process",
       "paper": {
         "file": "paper/main.tex",
-        "first_line": 1379,
-        "last_line": 1380,
+        "first_line": 1510,
+        "last_line": 1511,
         "text": "Let $$D(t)=\\sum_{v\\in V} \\left(  L(v,t)^2-\\ell_v^2\\right)=2\\int_0^{t} L({Z_s},s) \\rmd s.$$ \nDefine $$\\widetilde{Z}_t:=Z_{D^{-1}(t)}.$$ "
       },
       "lean": [
@@ -1498,8 +1498,8 @@
       "name": "The inverse Gaussian distribution",
       "paper": {
         "file": "paper/main.tex",
-        "first_line": 1382,
-        "last_line": 1383,
+        "first_line": 1513,
+        "last_line": 1514,
         "text": "We say a random variable $\\xi$ is inverse Gaussian distributed with mean $\\mu>0$ and shape parameter $\\lambda>0$, denoted by $\\xi\\sim {\\rm IG}(\\mu,\\lambda)$, if its probability density function is given by\n$${\\displaystyle f_{\\xi}(x)=\\1_{\\R_+}(x){\\sqrt {\\frac {\\lambda }{2\\pi x^{3}}}}\\exp {\\biggl (}-{\\frac {\\lambda (x-\\mu )^{2}}{2\\mu ^{2}x}}{\\biggr )}}.$$"
       },
       "lean": [
@@ -1516,8 +1516,8 @@
       "name": "Lemma 7.2",
       "paper": {
         "file": "paper/main.tex",
-        "first_line": 1390,
-        "last_line": 1392,
+        "first_line": 1521,
+        "last_line": 1523,
         "text": "\\begin{lemma}[Theorem 3 in \\cite{CZ2018}]\\label{lem.IG} Assume that $Z_0=\\rho$. Let $(\\Lambda_v)_{v\\in V\\setminus\\{\\rho\\}}$ be independent inverse Gaussian distributed random variables such that $\\Lambda_v\\sim {\\rm IG}\\big(1, \\ell_v\\ell_{v^{-1}}\\big)$. Let $(\\Upsilon_t)$ be a mixture of Markov jump processes on $\\Tcal$ starting from $\\rho$ such that, conditional on $(\\Lambda_v)_{v\\in V\\setminus\\{\\rho\\}}$, it is a Markov jump process that jumps from $v$ to $v^{-1}$ with rate $\\frac{1}{2}\\frac{\\ell_{v^{-1}}}{\\ell_v\\Lambda_v}$ and from $v^{-1}$ to $v$ with rate $\\frac{1}{2}\\frac{\\ell_v\\Lambda_v}{\\ell_{v^{-1}}}$.\nThen $(\\widetilde{Z}_t)$ has the same law as $(\\Upsilon_t)$. \n\\end{lemma}"
       },
       "lean": [
@@ -1555,8 +1555,8 @@
       "name": "The abscissa of convergence of a Dirichlet series",
       "paper": {
         "file": "paper/main.tex",
-        "first_line": 1462,
-        "last_line": 1467,
+        "first_line": 1593,
+        "last_line": 1598,
         "text": "For each  $s\\in \\mathbb C$ and a sequence $(a_n)_{n\\in\\N}\\subset \\mathbb C$, the formal function \n$\\zeta(s)=\\sum_{n=1}^{\\infty}\\frac{a_n}{n^s}$\nis called a Dirichlet series. Let $L=\\sum_{k=1}^{\\infty}a_{k}$ if it is finite, otherwise set $L=0$.\nThe limit $$\\sigma =\\limsup_{n\\to \\infty }\\frac {\\log |\\sum_{k=1}^{n}a_{k}-L|}{\\log n}.\n$$ is called\nthe abscissa of convergence of $\\zeta(s)$."
       },
       "lean": []
@@ -1565,8 +1565,8 @@
       "name": "Lemma A.1",
       "paper": {
         "file": "paper/main.tex",
-        "first_line": 1468,
-        "last_line": 1471,
+        "first_line": 1599,
+        "last_line": 1602,
         "text": "\\begin{lemma}[Hardy and Riesz, Theorem 7 in \\cite{HR1914}]\n    \\label{abscissa}\n    The Dirichlet series $\\zeta(s)$ converges for ${\\rm Re}(s)>\\sigma$ and diverges for ${\\rm Re}(s)<\\sigma$.\n\\end{lemma}"
       },
       "lean": [
@@ -1583,8 +1583,8 @@
       "name": "Proposition B.1",
       "paper": {
         "file": "paper/main.tex",
-        "first_line": 1478,
-        "last_line": 1483,
+        "first_line": 1609,
+        "last_line": 1614,
         "text": "\\begin{proposition}[Theorem 2 in \\cite{PB2009}] \\label{Mink.dim}  \nAssume that $\\Tcal$ has no leaves. \n%Let $a_n=\\max\\{\\deg(v)-1 : |v|\\le n\\}.$ Assume that $\\Tcal$ has no leaves, each vertex eventually has a descendant with two children and $\\log a_n=o(\\log(n))$.\nThen\n$$\\overline{\\dim}(\\partial\\Tcal)=\\gr_p(\\Tcal).$$\n\\end{proposition}"
       },
       "lean": [
@@ -1601,8 +1601,8 @@
       "name": "Lemma B.2",
       "paper": {
         "file": "paper/main.tex",
-        "first_line": 1527,
-        "last_line": 1529,
+        "first_line": 1658,
+        "last_line": 1660,
         "text": "\\begin{lemma}\\label{br.ineq} We have that\n    $${\\rm br}_r(\\Tcal)\\le\\liminf_{n \\to\\infty}\\frac{\\log(M_n)}{\\log(n)}\\le \\gr_p(\\Tcal)\\le\\limsup_{n \\to\\infty}\\frac{\\log(M_n)}{\\log(n)}.$$\n\\end{lemma}"
       },
       "lean": [
@@ -1619,8 +1619,8 @@
       "name": "Lemma C.1",
       "paper": {
         "file": "paper/main.tex",
-        "first_line": 1549,
-        "last_line": 1552,
+        "first_line": 1680,
+        "last_line": 1683,
         "text": "\\begin{lemma} \\label{zetasum}\nFor $s>1$, we have\n$$\\sum_{n=1}^{\\infty}\\left( x+n\\right)^{-s}\\sim (s-1)^{-1}x^{-s+1}$$ as $x\\to\\infty$.\n\\end{lemma}"
       },
       "lean": [

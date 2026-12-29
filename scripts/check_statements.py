@@ -63,7 +63,7 @@ PASSAGES: list[tuple[str, str, str, list[str]]] = [
      r"\\end\{equation\}", ["levelCard", "growthExponent", "growthExponent_eq_sub_one"]),
     ("The abscissa of convergence", r"^Note that \$\\text\{br\}_r\(\\Tcal\)\\le",
      r"\\mathcal\{M\}\(s\)", ["abscissa_of_convergence"]),
-    ("The boundary and its dimensions", r"^Let \$\\partial \\Tcal\$ stand for the boundary of",
+    ("The boundary and its dimensions", r"^Let \$\\partial \\Tcal\$ stand for the",
      r"^We notice that \$\{\\rm br\}_r\(\\Tcal\)\$ and", []),
     ("Recurrence and transience", r"^We say that the process \$\\X\$ is \\textit\{a\.s\. recurrent\}",
      r"^\$\\omega\$\. The concept of strong transience",

@@ -10,35 +10,35 @@ This file is generated from `paper/main.tex` by `scripts/build_proof_graph.py`. 
 
 | Result | Proof | Uses |
 | --- | --- | --- |
-| [Theorem 1.1](../paper/main.tex#L173) | [lines 856–879](../paper/main.tex#L856), [lines 914–956](../paper/main.tex#L914) | Proposition 2.2, Proposition 2.3, Proposition 3.2, Proposition 4.4, Lemma 4.5, Lemma 4.6 |
-| [Corollary 1.2](../paper/main.tex#L181) | [lines 958–960](../paper/main.tex#L958) | Theorem 1.1 |
-| [Theorem 1.4](../paper/main.tex#L225) | [lines 1197–1220](../paper/main.tex#L1197), [lines 1222–1233](../paper/main.tex#L1222), [lines 1235–1258](../paper/main.tex#L1235) | Proposition 2.1, Proposition 2.2, Proposition 2.4, Proposition 2.5, Proposition 2.7, Proposition 5.1, Lemma 5.2, Lemma A.1 |
-| [Theorem 1.5](../paper/main.tex#L261) | [lines 1282–1346](../paper/main.tex#L1282) | Corollary 1.2, Lemma 6.1 |
-| [Theorem 1.6](../paper/main.tex#L280) | [lines 1393–1456](../paper/main.tex#L1393) | Corollary 1.2, Proposition 2.2, Lemma 7.2 |
-| [Proposition 2.1](../paper/main.tex#L337) | no proof in the manuscript | — |
-| [Proposition 2.2](../paper/main.tex#L367) | [lines 371–394](../paper/main.tex#L371) | — |
-| [Proposition 2.3](../paper/main.tex#L433) | [lines 438–462](../paper/main.tex#L438) | — |
-| [Proposition 2.4](../paper/main.tex#L465) | [lines 473–488](../paper/main.tex#L473) | Proposition 2.3 |
-| [Proposition 2.5](../paper/main.tex#L493) | [lines 500–506](../paper/main.tex#L500) | — |
-| [Proposition 2.6](../paper/main.tex#L529) | no proof in the manuscript | — |
-| [Proposition 2.7](../paper/main.tex#L536) | [lines 542–550](../paper/main.tex#L542) | Proposition 2.6 |
-| [Lemma 3.1](../paper/main.tex#L569) | no proof in the manuscript | — |
-| [Proposition 3.2](../paper/main.tex#L577) | [lines 590–628](../paper/main.tex#L590) | Proposition 2.2, Lemma 3.1 |
-| [Proposition 4.1](../paper/main.tex#L646) | [lines 654–663](../paper/main.tex#L654) | — |
-| [Proposition 4.2](../paper/main.tex#L665) | [lines 677–695](../paper/main.tex#L677) | — |
-| [Theorem 4.3](../paper/main.tex#L702) | [lines 714–784](../paper/main.tex#L714) | Proposition 4.2 |
-| [Proposition 4.4](../paper/main.tex#L786) | [lines 799–818](../paper/main.tex#L799) | Proposition 4.1 |
-| [Lemma 4.5](../paper/main.tex#L830) | [lines 834–848](../paper/main.tex#L834) | — |
-| [Lemma 4.6](../paper/main.tex#L889) | [lines 896–912](../paper/main.tex#L896) | Theorem 4.3 |
-| [Proposition 5.1](../paper/main.tex#L982) | [lines 988–1026](../paper/main.tex#L988) | Lemma A.1 |
-| [Lemma 5.2](../paper/main.tex#L1032) | [lines 1039–1195](../paper/main.tex#L1039) | Lemma A.1, Lemma C.1 |
-| [Lemma 6.1](../paper/main.tex#L1262) | [lines 1269–1279](../paper/main.tex#L1269) | — |
-| [Lemma 7.1](../paper/main.tex#L1353) | [lines 1359–1375](../paper/main.tex#L1359) | — |
-| [Lemma 7.2](../paper/main.tex#L1390) | no proof in the manuscript | — |
-| [Lemma A.1](../paper/main.tex#L1468) | no proof in the manuscript | — |
-| [Proposition B.1](../paper/main.tex#L1478) | [lines 1485–1525](../paper/main.tex#L1485) | — |
-| [Lemma B.2](../paper/main.tex#L1527) | [lines 1532–1544](../paper/main.tex#L1532) | — |
-| [Lemma C.1](../paper/main.tex#L1549) | [lines 1554–1561](../paper/main.tex#L1554) | — |
+| [Theorem 1.1](../paper/main.tex#L174) | [lines 987–1010](../paper/main.tex#L987), [lines 1045–1087](../paper/main.tex#L1045) | Proposition 2.2, Proposition 2.3, Proposition 3.2, Proposition 4.4, Lemma 4.5, Lemma 4.6 |
+| [Corollary 1.2](../paper/main.tex#L182) | [lines 1089–1091](../paper/main.tex#L1089) | Theorem 1.1 |
+| [Theorem 1.4](../paper/main.tex#L226) | [lines 1328–1351](../paper/main.tex#L1328), [lines 1353–1364](../paper/main.tex#L1353), [lines 1366–1389](../paper/main.tex#L1366) | Proposition 2.1, Proposition 2.2, Proposition 2.4, Proposition 2.5, Proposition 2.7, Proposition 5.1, Lemma 5.2, Lemma A.1 |
+| [Theorem 1.5](../paper/main.tex#L262) | [lines 1413–1477](../paper/main.tex#L1413) | Corollary 1.2, Lemma 6.1 |
+| [Theorem 1.6](../paper/main.tex#L281) | [lines 1524–1587](../paper/main.tex#L1524) | Corollary 1.2, Proposition 2.2, Lemma 7.2 |
+| [Proposition 2.1](../paper/main.tex#L468) | no proof in the manuscript | — |
+| [Proposition 2.2](../paper/main.tex#L498) | [lines 502–525](../paper/main.tex#L502) | — |
+| [Proposition 2.3](../paper/main.tex#L564) | [lines 569–593](../paper/main.tex#L569) | — |
+| [Proposition 2.4](../paper/main.tex#L596) | [lines 604–619](../paper/main.tex#L604) | Proposition 2.3 |
+| [Proposition 2.5](../paper/main.tex#L624) | [lines 631–637](../paper/main.tex#L631) | — |
+| [Proposition 2.6](../paper/main.tex#L660) | no proof in the manuscript | — |
+| [Proposition 2.7](../paper/main.tex#L667) | [lines 673–681](../paper/main.tex#L673) | Proposition 2.6 |
+| [Lemma 3.1](../paper/main.tex#L700) | no proof in the manuscript | — |
+| [Proposition 3.2](../paper/main.tex#L708) | [lines 721–759](../paper/main.tex#L721) | Proposition 2.2, Lemma 3.1 |
+| [Proposition 4.1](../paper/main.tex#L777) | [lines 785–794](../paper/main.tex#L785) | — |
+| [Proposition 4.2](../paper/main.tex#L796) | [lines 808–826](../paper/main.tex#L808) | — |
+| [Theorem 4.3](../paper/main.tex#L833) | [lines 845–915](../paper/main.tex#L845) | Proposition 4.2 |
+| [Proposition 4.4](../paper/main.tex#L917) | [lines 930–949](../paper/main.tex#L930) | Proposition 4.1 |
+| [Lemma 4.5](../paper/main.tex#L961) | [lines 965–979](../paper/main.tex#L965) | — |
+| [Lemma 4.6](../paper/main.tex#L1020) | [lines 1027–1043](../paper/main.tex#L1027) | Theorem 4.3 |
+| [Proposition 5.1](../paper/main.tex#L1113) | [lines 1119–1157](../paper/main.tex#L1119) | Lemma A.1 |
+| [Lemma 5.2](../paper/main.tex#L1163) | [lines 1170–1326](../paper/main.tex#L1170) | Lemma A.1, Lemma C.1 |
+| [Lemma 6.1](../paper/main.tex#L1393) | [lines 1400–1410](../paper/main.tex#L1400) | — |
+| [Lemma 7.1](../paper/main.tex#L1484) | [lines 1490–1506](../paper/main.tex#L1490) | — |
+| [Lemma 7.2](../paper/main.tex#L1521) | no proof in the manuscript | — |
+| [Lemma A.1](../paper/main.tex#L1599) | no proof in the manuscript | — |
+| [Proposition B.1](../paper/main.tex#L1609) | [lines 1616–1656](../paper/main.tex#L1616) | — |
+| [Lemma B.2](../paper/main.tex#L1658) | [lines 1663–1675](../paper/main.tex#L1663) | — |
+| [Lemma C.1](../paper/main.tex#L1680) | [lines 1685–1692](../paper/main.tex#L1685) | — |
 
 The use of a numbered equation counts as a use of the result in which it is stated or proved. The conditions (6) and (7) are excepted, since they are hypotheses of Theorem 1.4. The text outside of the proofs is not taken into account. In particular, the constructions in Sections 4.3 and 4.4 before the proofs of Theorem 1.1 and of Lemma 4.6 are not included.
 
