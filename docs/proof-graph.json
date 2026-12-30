@@ -10,12 +10,12 @@
       ],
       "proofs": [
         [
-          986,
-          1009
+          1000,
+          1023
         ],
         [
-          1044,
-          1086
+          1058,
+          1100
         ]
       ],
       "refs": [
@@ -47,8 +47,8 @@
       ],
       "proofs": [
         [
-          1088,
-          1090
+          1102,
+          1104
         ]
       ],
       "refs": [
@@ -75,16 +75,16 @@
       ],
       "proofs": [
         [
-          1327,
-          1350
+          1341,
+          1364
         ],
         [
-          1352,
-          1363
+          1366,
+          1377
         ],
         [
-          1365,
-          1388
+          1379,
+          1402
         ]
       ],
       "refs": [
@@ -111,8 +111,8 @@
       ],
       "proofs": [
         [
-          1412,
-          1476
+          1426,
+          1490
         ]
       ],
       "refs": [
@@ -128,13 +128,13 @@
       "section": "1",
       "name": "Theorem 1.6",
       "lines": [
-        281,
-        286
+        293,
+        298
       ],
       "proofs": [
         [
-          1523,
-          1586
+          1537,
+          1600
         ]
       ],
       "refs": [
@@ -158,8 +158,8 @@
       "section": "2",
       "name": "Proposition 2.1",
       "lines": [
-        468,
-        471
+        482,
+        485
       ],
       "proofs": [],
       "refs": []
@@ -169,13 +169,13 @@
       "section": "2",
       "name": "Proposition 2.2",
       "lines": [
-        498,
-        500
+        512,
+        514
       ],
       "proofs": [
         [
-          502,
-          525
+          516,
+          539
         ]
       ],
       "refs": [
@@ -188,13 +188,13 @@
       "section": "2",
       "name": "Proposition 2.3",
       "lines": [
-        564,
-        568
+        578,
+        582
       ],
       "proofs": [
         [
-          569,
-          592
+          583,
+          606
         ]
       ],
       "refs": [
@@ -207,13 +207,13 @@
       "section": "2",
       "name": "Proposition 2.4",
       "lines": [
-        595,
-        601
+        609,
+        615
       ],
       "proofs": [
         [
-          603,
-          618
+          617,
+          632
         ]
       ],
       "refs": [
@@ -227,13 +227,13 @@
       "section": "2",
       "name": "Proposition 2.5",
       "lines": [
-        623,
-        628
+        637,
+        642
       ],
       "proofs": [
         [
-          630,
-          636
+          644,
+          650
         ]
       ],
       "refs": [
@@ -245,8 +245,8 @@
       "section": "2",
       "name": "Proposition 2.6",
       "lines": [
-        659,
-        662
+        673,
+        676
       ],
       "proofs": [],
       "refs": []
@@ -256,13 +256,13 @@
       "section": "2",
       "name": "Proposition 2.7",
       "lines": [
-        666,
-        670
+        680,
+        684
       ],
       "proofs": [
         [
-          672,
-          680
+          686,
+          694
         ]
       ],
       "refs": [
@@ -274,8 +274,8 @@
       "section": "3",
       "name": "Lemma 3.1",
       "lines": [
-        699,
-        701
+        713,
+        715
       ],
       "proofs": [],
       "refs": []
@@ -285,13 +285,13 @@
       "section": "3",
       "name": "Proposition 3.2",
       "lines": [
-        707,
-        719
+        721,
+        733
       ],
       "proofs": [
         [
-          720,
-          758
+          734,
+          772
         ]
       ],
       "refs": [
@@ -306,13 +306,13 @@
       "section": "4",
       "name": "Proposition 4.1",
       "lines": [
-        776,
-        782
+        790,
+        796
       ],
       "proofs": [
         [
-          784,
-          793
+          798,
+          807
         ]
       ],
       "refs": [
@@ -324,13 +324,13 @@
       "section": "4",
       "name": "Proposition 4.2",
       "lines": [
-        795,
-        805
+        809,
+        819
       ],
       "proofs": [
         [
-          807,
-          825
+          821,
+          839
         ]
       ],
       "refs": [
@@ -343,13 +343,13 @@
       "section": "4",
       "name": "Theorem 4.3",
       "lines": [
-        832,
-        842
+        846,
+        856
       ],
       "proofs": [
         [
-          844,
-          914
+          858,
+          928
         ]
       ],
       "refs": [
@@ -369,13 +369,13 @@
       "section": "4",
       "name": "Proposition 4.4",
       "lines": [
-        916,
-        927
+        930,
+        941
       ],
       "proofs": [
         [
-          929,
-          948
+          943,
+          962
         ]
       ],
       "refs": [
@@ -391,13 +391,13 @@
       "section": "4",
       "name": "Lemma 4.5",
       "lines": [
-        960,
-        963
+        974,
+        977
       ],
       "proofs": [
         [
-          964,
-          978
+          978,
+          992
         ]
       ],
       "refs": []
@@ -407,13 +407,13 @@
       "section": "4",
       "name": "Lemma 4.6",
       "lines": [
-        1019,
-        1024
+        1033,
+        1038
       ],
       "proofs": [
         [
-          1026,
-          1042
+          1040,
+          1056
         ]
       ],
       "refs": [
@@ -435,13 +435,13 @@
       "section": "5",
       "name": "Proposition 5.1",
       "lines": [
-        1112,
-        1116
+        1126,
+        1130
       ],
       "proofs": [
         [
-          1118,
-          1156
+          1132,
+          1170
         ]
       ],
       "refs": [
@@ -462,13 +462,13 @@
       "section": "5",
       "name": "Lemma 5.2",
       "lines": [
-        1162,
-        1167
+        1176,
+        1181
       ],
       "proofs": [
         [
-          1169,
-          1325
+          1183,
+          1339
         ]
       ],
       "refs": [
@@ -500,13 +500,13 @@
       "section": "6",
       "name": "Lemma 6.1",
       "lines": [
-        1392,
-        1398
+        1406,
+        1412
       ],
       "proofs": [
         [
-          1399,
-          1409
+          1413,
+          1423
         ]
       ],
       "refs": [
@@ -519,13 +519,13 @@
       "section": "7",
       "name": "Lemma 7.1",
       "lines": [
-        1483,
-        1487
+        1497,
+        1501
       ],
       "proofs": [
         [
-          1489,
-          1505
+          1503,
+          1519
         ]
       ],
       "refs": [
@@ -537,8 +537,8 @@
       "section": "7",
       "name": "Lemma 7.2",
       "lines": [
-        1520,
-        1522
+        1534,
+        1536
       ],
       "proofs": [],
       "refs": []
@@ -548,8 +548,8 @@
       "section": "A",
       "name": "Lemma A.1",
       "lines": [
-        1598,
-        1601
+        1611,
+        1614
       ],
       "proofs": [],
       "refs": []
@@ -559,13 +559,13 @@
       "section": "B",
       "name": "Proposition B.1",
       "lines": [
-        1608,
-        1613
+        1621,
+        1626
       ],
       "proofs": [
         [
-          1615,
-          1655
+          1628,
+          1668
         ]
       ],
       "refs": []
@@ -575,13 +575,13 @@
       "section": "B",
       "name": "Lemma B.2",
       "lines": [
-        1657,
-        1659
+        1670,
+        1672
       ],
       "proofs": [
         [
-          1662,
-          1674
+          1675,
+          1687
         ]
       ],
       "refs": []
@@ -591,13 +591,13 @@
       "section": "C",
       "name": "Lemma C.1",
       "lines": [
-        1679,
-        1682
+        1692,
+        1695
       ],
       "proofs": [
         [
-          1684,
-          1691
+          1697,
+          1704
         ]
       ],
       "refs": []
@@ -607,8 +607,8 @@
       "section": "2",
       "name": "Definition 1",
       "lines": [
-        474,
-        482
+        488,
+        496
       ]
     },
     "eq:quasi": {
@@ -616,8 +616,8 @@
       "section": "3",
       "name": "(19)",
       "lines": [
-        690,
-        690
+        704,
+        704
       ],
       "stated_in": null,
       "proved_in": null
@@ -715,8 +715,8 @@
       "section": "2",
       "name": "(9)",
       "lines": [
-        462,
-        462
+        476,
+        476
       ],
       "stated_in": null,
       "proved_in": null
@@ -726,8 +726,8 @@
       "section": "2",
       "name": "(10)",
       "lines": [
-        490,
-        490
+        504,
+        504
       ],
       "stated_in": null,
       "proved_in": null
@@ -737,8 +737,8 @@
       "section": "2",
       "name": "(11)",
       "lines": [
-        505,
-        505
+        519,
+        519
       ],
       "stated_in": null,
       "proved_in": "lem.Lyapunov"
@@ -748,8 +748,8 @@
       "section": "2",
       "name": "(12)",
       "lines": [
-        547,
-        547
+        561,
+        561
       ],
       "stated_in": null,
       "proved_in": null
@@ -759,8 +759,8 @@
       "section": "2",
       "name": "(13)",
       "lines": [
-        577,
-        577
+        591,
+        591
       ],
       "stated_in": null,
       "proved_in": "energy.bound"
@@ -770,8 +770,8 @@
       "section": "2",
       "name": "(14)",
       "lines": [
-        588,
-        588
+        602,
+        602
       ],
       "stated_in": null,
       "proved_in": "energy.bound"
@@ -781,8 +781,8 @@
       "section": "2",
       "name": "(16)",
       "lines": [
-        610,
-        610
+        624,
+        624
       ],
       "stated_in": null,
       "proved_in": "ener.mtd"
@@ -792,8 +792,8 @@
       "section": "2",
       "name": "(17)",
       "lines": [
-        613,
-        613
+        627,
+        627
       ],
       "stated_in": null,
       "proved_in": "ener.mtd"
@@ -803,8 +803,8 @@
       "section": "2",
       "name": "(18)",
       "lines": [
-        648,
-        648
+        662,
+        662
       ],
       "stated_in": null,
       "proved_in": null
@@ -814,8 +814,8 @@
       "section": "3",
       "name": "(20)",
       "lines": [
-        753,
-        753
+        767,
+        767
       ],
       "stated_in": null,
       "proved_in": "quasi.subtree"
@@ -825,8 +825,8 @@
       "section": "4",
       "name": "(21)",
       "lines": [
-        767,
-        767
+        781,
+        781
       ],
       "stated_in": null,
       "proved_in": null
@@ -836,8 +836,8 @@
       "section": "4",
       "name": "(22)",
       "lines": [
-        771,
-        771
+        785,
+        785
       ],
       "stated_in": null,
       "proved_in": null
@@ -847,8 +847,8 @@
       "section": "4",
       "name": "(23)",
       "lines": [
-        778,
-        778
+        792,
+        792
       ],
       "stated_in": "thm:Wn",
       "proved_in": null
@@ -858,8 +858,8 @@
       "section": "4",
       "name": "(24)",
       "lines": [
-        801,
-        801
+        815,
+        815
       ],
       "stated_in": "thm:Wn.lower",
       "proved_in": null
@@ -869,8 +869,8 @@
       "section": "4",
       "name": "(25)",
       "lines": [
-        828,
-        828
+        842,
+        842
       ],
       "stated_in": null,
       "proved_in": null
@@ -880,8 +880,8 @@
       "section": "4",
       "name": "(26)",
       "lines": [
-        834,
-        834
+        848,
+        848
       ],
       "stated_in": "thm:path.laplace",
       "proved_in": null
@@ -891,8 +891,8 @@
       "section": "4",
       "name": "(27)",
       "lines": [
-        838,
-        838
+        852,
+        852
       ],
       "stated_in": "thm:path.laplace",
       "proved_in": null
@@ -902,8 +902,8 @@
       "section": "4",
       "name": "(28)",
       "lines": [
-        850,
-        850
+        864,
+        864
       ],
       "stated_in": null,
       "proved_in": "thm:path.laplace"
@@ -913,8 +913,8 @@
       "section": "4",
       "name": "(29)",
       "lines": [
-        864,
-        864
+        878,
+        878
       ],
       "stated_in": null,
       "proved_in": "thm:path.laplace"
@@ -924,8 +924,8 @@
       "section": "4",
       "name": "(30)",
       "lines": [
-        877,
-        877
+        891,
+        891
       ],
       "stated_in": null,
       "proved_in": "thm:path.laplace"
@@ -935,8 +935,8 @@
       "section": "4",
       "name": "(31)",
       "lines": [
-        918,
-        918
+        932,
+        932
       ],
       "stated_in": "kappa.lem",
       "proved_in": null
@@ -946,8 +946,8 @@
       "section": "4",
       "name": "(32)",
       "lines": [
-        924,
-        924
+        938,
+        938
       ],
       "stated_in": "kappa.lem",
       "proved_in": null
@@ -957,8 +957,8 @@
       "section": "4",
       "name": "(33)",
       "lines": [
-        982,
-        982
+        996,
+        996
       ],
       "stated_in": null,
       "proved_in": null
@@ -968,8 +968,8 @@
       "section": "4",
       "name": "(34)",
       "lines": [
-        1001,
-        1001
+        1015,
+        1015
       ],
       "stated_in": null,
       "proved_in": "thm:main"
@@ -979,8 +979,8 @@
       "section": "4",
       "name": "(35)",
       "lines": [
-        1013,
-        1013
+        1027,
+        1027
       ],
       "stated_in": null,
       "proved_in": null
@@ -990,8 +990,8 @@
       "section": "4",
       "name": "(36)",
       "lines": [
-        1021,
-        1021
+        1035,
+        1035
       ],
       "stated_in": "lem:block.lower",
       "proved_in": null
@@ -1001,8 +1001,8 @@
       "section": "4",
       "name": "(37)",
       "lines": [
-        1035,
-        1035
+        1049,
+        1049
       ],
       "stated_in": null,
       "proved_in": "lem:block.lower"
@@ -1012,8 +1012,8 @@
       "section": "4",
       "name": "(38)",
       "lines": [
-        1046,
-        1046
+        1060,
+        1060
       ],
       "stated_in": null,
       "proved_in": "thm:main"
@@ -1023,8 +1023,8 @@
       "section": "4",
       "name": "(39)",
       "lines": [
-        1064,
-        1064
+        1078,
+        1078
       ],
       "stated_in": null,
       "proved_in": "thm:main"
@@ -1034,8 +1034,8 @@
       "section": "5",
       "name": "(40)",
       "lines": [
-        1096,
-        1096
+        1110,
+        1110
       ],
       "stated_in": null,
       "proved_in": null
@@ -1045,8 +1045,8 @@
       "section": "5",
       "name": "(41)",
       "lines": [
-        1107,
-        1107
+        1121,
+        1121
       ],
       "stated_in": null,
       "proved_in": null
@@ -1056,8 +1056,8 @@
       "section": "5",
       "name": "(42)",
       "lines": [
-        1124,
-        1124
+        1138,
+        1138
       ],
       "stated_in": null,
       "proved_in": "lem.conduct"
@@ -1067,8 +1067,8 @@
       "section": "5",
       "name": "(43)",
       "lines": [
-        1141,
-        1141
+        1155,
+        1155
       ],
       "stated_in": null,
       "proved_in": "lem.conduct"
@@ -1078,8 +1078,8 @@
       "section": "5",
       "name": "(44)",
       "lines": [
-        1145,
-        1145
+        1159,
+        1159
       ],
       "stated_in": null,
       "proved_in": "lem.conduct"
@@ -1089,8 +1089,8 @@
       "section": "5",
       "name": "(45)",
       "lines": [
-        1150,
-        1150
+        1164,
+        1164
       ],
       "stated_in": null,
       "proved_in": "lem.conduct"
@@ -1100,8 +1100,8 @@
       "section": "5",
       "name": "(46)",
       "lines": [
-        1164,
-        1164
+        1178,
+        1178
       ],
       "stated_in": "hitting.lem",
       "proved_in": null
@@ -1111,8 +1111,8 @@
       "section": "5",
       "name": "(47)",
       "lines": [
-        1184,
-        1184
+        1198,
+        1198
       ],
       "stated_in": null,
       "proved_in": "hitting.lem"
@@ -1122,8 +1122,8 @@
       "section": "5",
       "name": "(48)",
       "lines": [
-        1197,
-        1197
+        1211,
+        1211
       ],
       "stated_in": null,
       "proved_in": "hitting.lem"
@@ -1133,8 +1133,8 @@
       "section": "5",
       "name": "(49)",
       "lines": [
-        1204,
-        1204
+        1218,
+        1218
       ],
       "stated_in": null,
       "proved_in": "hitting.lem"
@@ -1144,8 +1144,8 @@
       "section": "5",
       "name": "(50)",
       "lines": [
-        1211,
-        1211
+        1225,
+        1225
       ],
       "stated_in": null,
       "proved_in": "hitting.lem"
@@ -1155,8 +1155,8 @@
       "section": "5",
       "name": "(51)",
       "lines": [
-        1221,
-        1221
+        1235,
+        1235
       ],
       "stated_in": null,
       "proved_in": "hitting.lem"
@@ -1166,8 +1166,8 @@
       "section": "5",
       "name": "(52)",
       "lines": [
-        1226,
-        1226
+        1240,
+        1240
       ],
       "stated_in": null,
       "proved_in": "hitting.lem"
@@ -1177,8 +1177,8 @@
       "section": "5",
       "name": "(53)",
       "lines": [
-        1236,
-        1236
+        1250,
+        1250
       ],
       "stated_in": null,
       "proved_in": "hitting.lem"
@@ -1188,8 +1188,8 @@
       "section": "5",
       "name": "(54)",
       "lines": [
-        1242,
-        1242
+        1256,
+        1256
       ],
       "stated_in": null,
       "proved_in": "hitting.lem"
@@ -1199,8 +1199,8 @@
       "section": "5",
       "name": "(55)",
       "lines": [
-        1249,
-        1249
+        1263,
+        1263
       ],
       "stated_in": null,
       "proved_in": "hitting.lem"
@@ -1210,8 +1210,8 @@
       "section": "5",
       "name": "(56)",
       "lines": [
-        1267,
-        1267
+        1281,
+        1281
       ],
       "stated_in": null,
       "proved_in": "hitting.lem"
@@ -1221,8 +1221,8 @@
       "section": "5",
       "name": "(57)",
       "lines": [
-        1299,
-        1299
+        1313,
+        1313
       ],
       "stated_in": null,
       "proved_in": "hitting.lem"
@@ -1232,8 +1232,8 @@
       "section": "5",
       "name": "(58)",
       "lines": [
-        1377,
-        1377
+        1391,
+        1391
       ],
       "stated_in": null,
       "proved_in": "thm.1"
@@ -1243,8 +1243,8 @@
       "section": "6",
       "name": "(59)",
       "lines": [
-        1394,
-        1394
+        1408,
+        1408
       ],
       "stated_in": "ERRW.lem",
       "proved_in": null
@@ -1254,8 +1254,8 @@
       "section": "7",
       "name": "(60)",
       "lines": [
-        1515,
-        1515
+        1529,
+        1529
       ],
       "stated_in": null,
       "proved_in": null
@@ -1265,8 +1265,8 @@
       "section": "7",
       "name": "(61)",
       "lines": [
-        1527,
-        1527
+        1541,
+        1541
       ],
       "stated_in": null,
       "proved_in": "thm.VJRP"
@@ -1276,8 +1276,8 @@
       "section": "7",
       "name": "(62)",
       "lines": [
-        1531,
-        1531
+        1545,
+        1545
       ],
       "stated_in": null,
       "proved_in": "thm.VJRP"
@@ -1287,8 +1287,8 @@
       "section": "7",
       "name": "(63)",
       "lines": [
-        1538,
-        1538
+        1552,
+        1552
       ],
       "stated_in": null,
       "proved_in": "thm.VJRP"
@@ -1298,8 +1298,8 @@
       "section": "7",
       "name": "(64)",
       "lines": [
-        1542,
-        1542
+        1556,
+        1556
       ],
       "stated_in": null,
       "proved_in": "thm.VJRP"
@@ -1309,8 +1309,8 @@
       "section": "7",
       "name": "(65)",
       "lines": [
-        1554,
-        1554
+        1568,
+        1568
       ],
       "stated_in": null,
       "proved_in": "thm.VJRP"

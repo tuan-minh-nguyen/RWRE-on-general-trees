@@ -109,7 +109,7 @@ PASSAGES: list[tuple[str, str, str, list[str]]] = [
     ("Hitting probabilities and the Doob transform (18)",
      r"^Let \$W\$ be a subset of \$V\$ and let \$\\tau_W", r"^The corresponding probability measure",
      ["hitProb", "hitProb_eq_sum", "doobTransform"]),
-    ("Percolations and clusters", r"^For each edge \$e\\in E\$, we assign a Bernoulli",
+    ("Percolations and clusters", r"^To each edge \$e\\in E\$, we assign a Bernoulli",
      r"^For \$x,y\\in V\$, we write \$x\\le y\$", ["cluster", "IsMeet"]),
     ("Adapted conductances", r"^For each \$e=\\\{u\^\{-1\},u\\\}\\in E\$, let \$\$\\widehat",
      r"adapted conductances", ["adaptedConductance"]),
@@ -127,7 +127,7 @@ PASSAGES: list[tuple[str, str, str, list[str]]] = [
     ("The inverse Gaussian distribution", r"^We say a random variable \$\\xi\$ is inverse Gaussian",
      r"f_\{\\xi\}\(x\)", ["inverseGaussianLaw"]),
     ("The abscissa of convergence of a Dirichlet series", r"^For each  \$s\\in \\mathbb C\$ and a sequence",
-     r"^the (\\textbf\{)?abscissa of convergence", []),
+     r"called the (\\textbf\{)?abscissa of convergence", []),
 ]
 
 # The assumption, Definitions 1 and 2, and the results: name, the kind of the environment, a text

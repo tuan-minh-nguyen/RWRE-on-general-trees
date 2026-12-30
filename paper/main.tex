@@ -62,16 +62,16 @@
 \title{Non-homogeneous random processes on trees with polynomial growth}
 
 \author{Andrea Collevecchio}
-\address[AC]{School of Mathematical Sciences, Monash University, 9 Rainforest Walk, Clayton 3800, Victoria, Australia}
+\address[AC]{School of Mathematics, Monash University, 9 Rainforest Walk, Clayton 3800, Victoria, Australia}
 \email{andrea.collevecchio@monash.edu} 
 
 \author{Tuan-Minh Nguyen}
-\address[T.-M. N.]{School of Mathematical Sciences, Monash University, 9 Rainforest Walk, Clayton 3800, Victoria, Australia}
+\address[T.-M. N.]{School of Mathematics, Monash University, 9 Rainforest Walk, Clayton 3800, Victoria, Australia}
 \email{tuanminh.nguyen@monash.edu}
 
 
 \author{Jack Thatcher}
-\address[J. T.]{School of Mathematical Sciences, Monash University, 9 Rainforest Walk, Clayton 3800, Victoria, Australia}
+\address[J. T.]{School of Mathematics, Monash University, 9 Rainforest Walk, Clayton 3800, Victoria, Australia}
 \email{jack.thatcher@monash.edu}
 
 %\date{August 2023}
@@ -83,7 +83,7 @@
 \subjclass{60K35, 60K37, 82D30}
 
 \begin{abstract}
-    We study the asymptotic behaviour of a random walk in an asymptotically symmetric random environment defined on a general tree with  polynomial growth. We establish phase transitions for transience/recurrence, null recurrence/positive recurrence and weak transience/strong transience. The critical thresholds of these phase transitions correspond to the geometrical parameters of the tree's so-called branching-ruin number and polynomial growth exponent, which are connected to the Hausdorff dimension and the Minkowski dimension of its boundary under a certain metric. Furthermore, we apply our results to show phase transitions between the recurrent and transient regimes of linearly edge-reinforced random walks and  linearly vertex-reinforced jump processes with non-homogeneous reinforcement parameters.  
+    We study the asymptotic behaviour of a random walk in an asymptotically symmetric random environment defined on a general tree with  polynomial growth. We establish phase transitions between transience/recurrence, null recurrence/positive recurrence and weak transience/strong transience. The critical thresholds of these phase transitions are expressed in terms of two geometric parameters of the tree, the branching-ruin number and the polynomial growth exponent, which are related to the Hausdorff dimension and the Minkowski dimension of its boundary under a certain metric. Furthermore, we apply our results to show phase transitions between the recurrent and transient regimes of linearly edge-reinforced random walks and  linearly vertex-reinforced jump processes with non-homogeneous reinforcement parameters.  
 \end{abstract}
 
 \maketitle
@@ -97,7 +97,7 @@
 Inspired by the work of Lamperti~\cite{L1960,L1962,L1963} on stochastic processes with asymptotically zero drift, we study random walks in asymptotically symmetric random environments on trees. These walks can be viewed as random perturbations of simple random walks. On trees with polynomial growth, simple random walks exhibit a phase transition between recurrence and transience~\cite{CKS2020}. It is therefore natural to ask whether this phase transition persists under such perturbations and, if so, how the critical threshold changes. We investigate how the geometry of the tree and the drift parameters of the environment influence this threshold. We also study two further phase transitions, one between positive and null recurrence and the other between weak and strong transience. As an application, we establish criteria for recurrence and transience of linearly edge-reinforced random walks and linearly vertex-reinforced jump processes with non-homogeneous reinforcement parameters.
 
 \subsection{Description of the model and main results}
-Let $\Tcal=(V,E)$ be an infinite locally finite undirected tree with root $\rho$. For each vertex $v\in V\setminus\{\rho\}$ denote by $v^{-1}$ the parent of $v$, and let $v^{-k}$ be the $k$-ancestor of $v$. Let $|v|$ be the distance of $v$ from $\rho$, i.e. the number of edges on the unique shortest path connecting $v$ to $\rho$. For each edge $e=\{v^{-1},v\}\in E$, also let $|e|=|v|$ be the distance of edge $e$ to the root. 
+Let $\Tcal=(V,E)$ be an infinite locally finite undirected tree with root $\rho$. For each vertex $v\in V\setminus\{\rho\}$, denote by $v^{-1}$ the parent of $v$, and let $v^{-k}$ be the $k$-th ancestor of $v$. Let $|v|$ be the distance of $v$ from $\rho$, i.e. the number of edges on the unique shortest path connecting $v$ to $\rho$. For each edge $e=\{v^{-1},v\}\in E$, also let $|e|=|v|$ be the distance of edge $e$ to the root. 
 Let $\Ncal_v$ be the set of neighbours of $v$ and let $\deg(v)$ stand for the degree of $v$. 
 
 For $n\in\N$, let $\Delta_n=\{ x=(x_1,x_2,\cdots, x_n)\in \R^n :\sum_{j=1}^n x_j=1 \text{ and }  x_j\ge0 \text{ for all } 1\le j\le n \}$ be the standard unit simplex in $\R^n$. A collection $\omega=(\omega_v)_{v\in V}$ with $\omega_v=(\omega_{v,u})_{u\in \mathcal{N}_v}\in \Delta_{\deg(v)}$ is called an environment on $\Tcal$. Let $\Omega$ be the space of all environments on $\Tcal$. 
@@ -107,11 +107,11 @@ A random environment is specified by choosing a probability measure $\P$ togethe
 For each fixed environment $\omega$ and fixed vertex $v_0\in V$, the random walk in environment $\omega$ starting from $v_0$ is the nearest-neighbour Markov chain $\mathbf X= (X_n)_{n\ge0}$ taking values in $V$ with transition law $P_{\omega,v_0}$ given by $P_{\omega,v_0}(X_0=v_0)=1$ and
 $$P_{\omega,v_0}(X_{n+1}=v\mid X_n=u)=\mathbf{1}_{v\in\mathcal{N}_u}\omega_{u,v}.$$
 We call $P_{\omega,v_0}$ the \textbf{quenched law} of $\mathbf X$. Let
-$$\mathsf{P}_{v_0}(\cdot)=\int_{\Omega}P_{\omega,v_0}(\cdot) \text{d}\P(\omega)$$
-which defines a probability measure on the space of nearest neighbour trajectories on $\Tcal$. We call $\mathsf P_{v_0}$ the \textbf{annealed law} of $\mathbf X$. We denote by $\E$, $E_{\omega,v_0}$
+$$\mathsf{P}_{v_0}(\cdot)=\int_{\Omega}P_{\omega,v_0}(\cdot) \text{d}\P(\omega),$$
+which defines a probability measure on the space of nearest-neighbour trajectories on $\Tcal$. We call $\mathsf P_{v_0}$ the \textbf{annealed law} of $\mathbf X$. We denote by $\E$, $E_{\omega,v_0}$
   and $\mathsf E_{v_0}$ the expectations corresponding to the probability measures $\P$, $P_{\omega,v_0}$ and $\mathsf P_{v_0}$ respectively.
 
-In order to characterise the growth of trees, it will be useful to introduce the notion of cutsets. A cutset in $\Tcal$ is a minimal set $\pi$ of edges that separates the root from infinity. In particular, for any infinite self avoiding path $(v_i)_{i\ge 0}$ with $v_0=\rho$, there exists a unique $i$ such that $\{v_i, v_{i+1}\} \in \pi$. Denote $|\pi| := \min\{|e|: e\in\pi \}$. We say that $\pi\to\infty$ when $|\pi|\to\infty$. Let $\Pi$ be the set of all cutsets in $\Tcal$.
+In order to characterise the growth of trees, it will be useful to introduce the notion of cutsets. A cutset in $\Tcal$ is a minimal set $\pi$ of edges that separates the root from infinity. In particular, for any infinite self-avoiding path $(v_i)_{i\ge 0}$ with $v_0=\rho$, there exists a unique $i$ such that $\{v_i, v_{i+1}\} \in \pi$. Denote $|\pi| := \min\{|e|: e\in\pi \}$. We say that $\pi\to\infty$ when $|\pi|\to\infty$. Let $\Pi$ be the set of all cutsets in $\Tcal$.
 A parameter we will use is a quantity to measure the polynomial growth of trees introduced in \cite{CKS2020} as the \textbf{branching-ruin number} of a tree, and is defined as follows
 \begin{equation}\label{brr2}
 \text{br}_r(\Tcal):= \sup\left\{\lambda > 0: \inf_{\pi\in \Pi}\sum_{e\in\pi}|e|^{-\lambda} > 0\right\}.
@@ -147,7 +147,7 @@ We say that it is \textbf{weakly transient} in environment $\omega$ if
 it is transient but not strongly transient. We say that $\X$ is
 \textit{a.s. strongly transient} or \textit{a.s. weakly transient} if
 the corresponding property holds for $\P$-almost every environment
-$\omega$. The concept of strong transience was first introduced by
+$\omega$. The concept of strong transience was introduced by
 Port \cite{Port1967} to characterise transience and the geometry of
 transient trajectories.
 
@@ -192,7 +192,7 @@ a.s. transient if $\br_r(\Tcal)>q$, and a.s. recurrent if $ \br_r(\Tcal)<q$.
 \end{corollary}
 
 Theorem \ref{thm:main} can be compared with the result for random walks in i.i.d. random environment on trees with exponential growth obtained by Lyons and Pemantle \cite{LP1992}. In  \cite{LP1992}, the authors established a phase transition between transience and recurrence with the critical threshold depending on the branching number of the tree and $\inf_{0\le x\le 1} 
-\log \E[A_e^{x}]$. 
+\log \E[A_e^{x}]$. Our approach to Theorem~\ref{thm:main} and Corollary~\ref{cor:main} is based on functional large deviation bounds, which control the conductances along whole paths and not only at their endpoints, and on a percolation whose open edges correspond to paths with sufficiently large conductances. Both the bounds and the percolation are adapted to the non-identically distributed random environment. This approach is substantially different from the one in~\cite{LP1992} (see the strategy of proof in Section~\ref{sec:sketch}).
 
 Under \eqref{assump.1}, the cumulant generating function of $\log(A_e)$ converges to $0$ as $|e|\to\infty$ for every $x\in\R$ with $\varphi(x)<\infty$.
 Roughly speaking, the random environment generated by $(A_e)_{e\in E}$ is asymptotically symmetric. It is worth mentioning that the asymptotic symmetry of the environment is required only in expectation, not necessarily with probability $1$.
@@ -271,9 +271,21 @@ $$q_{\beta}=
 Then the process $\Y$ is a.s. recurrent if $\br_r(\Tcal)<q_{\beta}$
 and is a.s. transient if $\br_r(\Tcal)>q_{\beta}$.
 \end{theorem}
- 
 
-Let $(\ell_v)_{v\in V}$ be a collection of positive real numbers. Let $\mathbf{Z}=(Z_t)_{t\ge0}$ be a \textbf{vertex-reinforced jump process} on $\Tcal$. It is a continuous-time jump process on $\Tcal$ starting at $Z_0=\rho$, whose transition law is defined as follows. Conditional on the event $\{Z_t\sim v\}$,
+ Theorem \ref{thm.ERRW} shows that the effect of the reinforcement is not
+monotone in $\beta$. As $\beta\downarrow0$, the threshold $q_\beta$ converges
+to $1$, which is the critical threshold for the simple random walk. The function
+$\beta\mapsto q_\beta$ is decreasing on $(0,1]$, attains its minimum $1/2$ at
+$\beta=1$, and increases to infinity on $[1,\infty)$. In particular,
+$q_\beta<1$ if and only if $0<\beta<3+2\sqrt2$. Hence, if
+$\frac12<\br_r(\Tcal)<1$, then the simple random walk on $\Tcal$ is recurrent,
+whereas $\Y$ is a.s. transient for all $\beta$ in an open interval containing
+$1$, and a.s. recurrent if $\beta$ is sufficiently small or sufficiently large.
+
+
+
+
+Let $(\ell_v)_{v\in V}$ be a collection of positive real numbers. Let $\mathbf{Z}=(Z_t)_{t\ge0}$ be a \textbf{vertex-reinforced jump process} on $\Tcal$. It is a continuous-time jump process on $\Tcal$ starting at $Z_0=\rho$, whose transition law is defined as follows. Conditionally on the event $\{Z_t\sim v\}$,
 $$\P\Big(Z_{t+h}=v\ | \ \mathcal{H}_t\Big)=L(v,t) h + o(h)$$
 almost surely as $h\to 0$, where $\mathcal{H}_t=\sigma(Z_s: s\in [0,t])$, and $$L(v,t)=\ell_v+\int_{0}^t\1_{\{Z_s=v\}}\rmd s$$ is the initial value $\ell_v$ plus the total time spent by the process at $v$ up to time $t$. More precisely, given $\mathcal{H}_t$, the process jumps from $Z_t$ to each neighbour $v$ of $Z_t$ with rate $L(v,t)$, and it has no other jumps. The vertex-reinforced jump process was originally proposed by Wendelin Werner and was first studied by Davis and Volkov \cite{DV2002, DV2004}.
 We assume that $\br(\Tcal)<\infty$. Notice that the process is non-explosive, i.e. it undergoes only finitely many jumps in any finite time interval (see Lemma~\ref{VRJP.nonexplosion}).
@@ -304,8 +316,6 @@ In Section \ref{sec:percolation}, we present fundamental results on quasi-indepe
 Section \ref{sec:prof_mainthm} is devoted to the proofs of Theorem \ref{thm:main} and Corollary \ref{cor:main}. We first establish two functional large deviation bounds for sums of independent random variables (see Propositions \ref{thm:Wn} and \ref{thm:Wn.lower}). For the recurrent regime, we employ an approach based on a lower bound for the Dirichlet energy (see Proposition \ref{energy.bound}) and an estimate for the reciprocal of the sum of random resistances along a ray (see Proposition \ref{kappa.lem}). For the transient regime, using the large deviation lower bound, we estimate the probability that the random conductances along a path exceed certain prescribed values (see Lemma \ref{lem:block.lower}). Using this estimate, we construct a quasi-independent percolation on a ``power'' tree $\Tcal^{n_0}$ with exponential growth. Using this percolation and the max-flow min-cut theorem, we construct a unit flow on $\Tcal$ with a uniformly bounded Lyapunov function, thereby proving transience. 
 
 In Section \ref{sec:main}, we prove Theorem \ref{thm.1} using a concentration inequality for the random conductances (see Proposition \ref{lem.conduct}). Using this concentration inequality, we compare the sum of all conductances with the Dirichlet series $\mathcal{M}(s)=\sum_{n\ge 1} M_n n^{-s}$ and derive the phase transition between positive recurrence and null recurrence. Using Doob's $h$-transformation, we characterise strong transience in terms of the random conductances and the hitting probabilities of the root (see Proposition \ref{strong.trans}). By estimating the order of these hitting probabilities uniformly over all vertices at level $n$ as $n\to\infty$ (see Lemma \ref{hitting.lem}), we derive the phase transition between strong transience and weak transience under the additional assumptions in Theorem \ref{thm.1}(b). 
-
-In Sections \ref{sec:ERRW} and \ref{sec:VRJP}, we prove Theorems \ref{thm.ERRW} and \ref{thm.VJRP}, respectively, using Corollary \ref{cor:main}. For the linearly edge-reinforced random walk, we use its representation as a random walk in a Dirichlet environment. For the linearly vertex-reinforced jump process, after a suitable time change, we represent its skeleton chain as a random walk in an inverse Gaussian environment. We then compare the conductances of this walk with those of two random walks in non-homogeneous random environments satisfying \eqref{assump.1}.
 
 \begin{figure}[h]
 \centering
@@ -437,8 +447,12 @@ In Sections \ref{sec:ERRW} and \ref{sec:VRJP}, we prove Theorems \ref{thm.ERRW} 
 \caption{Dependencies of the results used in the proofs of Theorems~\ref{thm:main}, \ref{thm.1}, \ref{thm.ERRW} and~\ref{thm.VJRP}.}\label{fig:dependencies}
 \end{figure}
 
+
+In Sections \ref{sec:ERRW} and \ref{sec:VRJP}, we prove Theorems \ref{thm.ERRW} and \ref{thm.VJRP}, respectively, using Corollary \ref{cor:main}. For the linearly edge-reinforced random walk, we use its representation as a random walk in a Dirichlet environment. For the linearly vertex-reinforced jump process, after a suitable time change, we represent its skeleton chain as a random walk in an inverse Gaussian environment. We then compare the conductances of this walk with those of two random walks in non-homogeneous random environments satisfying \eqref{assump.1}.
+
+
 \subsection*{Use of AI and Lean formalisation}
-This paper was prepared without any substantial assistance by AI tools.
+This paper was prepared without any substantial assistance from AI tools. It is part of J.T. PhD thesis, submitted and defended in 2025.
 We used ChatGPT Edu (GPT-6.1) and Microsoft 365 Copilot (GPT-5.6) to polish and proofread the paper.
 The proofs of the main results were formalised in Lean~4.33.1 with assistance from Claude.
 The Lean formalisation is available at
@@ -520,7 +534,7 @@ Conversely, suppose that $\X$ is $P_{\omega,v_0}$-almost surely transient. Set $
     For each
     $\{u,v\}\in E$,
     let $$\widetilde{\theta}(u,v)=\frac{(\phi(u)-\phi(v))c_{\omega}(u,v)}{1-\sum_{w\in \mathcal{N}_{\rho}}\omega_{\rho,w}\phi(w)},$$ where $(c_{\omega}(e))_{e\in E}$ is defined by \eqref{conductance}.  It is clear that $\widetilde{\theta}\in \Theta$. 
-    We also have that $$f_{\omega,\widetilde{\theta}}(v) = \sum_{\{u^{-1},u\} \in \Pcal_v}\frac{\widetilde{\theta}(u^{-1},u)}{c_{\omega}(u^{-1},u)} = \frac{\sum_{\{u,u^{-1}\} \in \Pcal_v}(\phi(u^{-1})-\phi(u))}{1-\sum_{w\in \mathcal{N}_{\rho}}\omega_{\rho,w}\phi(w)} = \frac{\phi(\rho)-\phi(v)}{1-\sum_{w\in \mathcal{N}_{\rho}}\omega_{\rho,w}\phi(w)}.$$ 
+    We also have that $$f_{\omega,\widetilde{\theta}}(v) = \sum_{\{u^{-1},u\} \in \Pcal_v}\frac{\widetilde{\theta}(u^{-1},u)}{c_{\omega}(u^{-1},u)} = \frac{\sum_{\{u,u^{-1}\} \in \Pcal_v}(\phi(u^{-1})-\phi(u))}{1-\sum_{w\in \mathcal{N}_{\rho}}\omega_{\rho,w}\phi(w)} = \frac{\phi(\rho)-\phi(v)}{1-\sum_{w\in \mathcal{N}_{\rho}}\omega_{\rho,w}\phi(w)},$$ 
     and thus $\sup_{v\in V} f_{\omega,\widetilde{\theta}}(v)\le \big(1-\sum_{w\in \mathcal{N}_{\rho}}\omega_{\rho,w}\phi(w)\big)^{-1}<\infty$. 
 \end{proof}
 
@@ -579,7 +593,7 @@ Notice that $\mu_{\theta}$ can be extended to a probability measure on $\partial
 \nonumber & \ge  \sum_{e\in \pi}\int_{U_e\times U_e}\sum_{\sigma\in \eta\cap \xi}c(\sigma)^{-1} \text{d}\mu_{ \theta}(\xi)\text{d}\mu_{ \theta}(\eta)\\
 &\ge \sum_{e\in \pi} \sum_{\sigma\le e}c(\sigma)^{-1}{\mu_{\theta}(U_e)^2}= \sum_{e\in \pi} \sum_{\sigma\le e}c(\sigma)^{-1}\theta(e)^2,
 \end{align}
-where in first identity we use Fubini's theorem and the fact that $\int_{\partial \mathcal T}\1_{e\in \xi} \rmd \mu_{\theta}(\xi)=\mu_{\theta}(U_e)=\theta(e)$; in first inequality we use the fact that $U_e\times U_e$, for $e\in\pi$, are pairwise disjoint and that
+where in the first identity we use Fubini's theorem and the fact that $\int_{\partial \mathcal T}\1_{e\in \xi} \rmd \mu_{\theta}(\xi)=\mu_{\theta}(U_e)=\theta(e)$; in the first inequality we use the fact that $U_e\times U_e$, for $e\in\pi$, are pairwise disjoint and that
 $\bigcup_{e\in\pi}(U_e\times U_e)\subset\partial\Tcal\times\partial\Tcal$; and in the last inequality we use the fact that $\{\sigma\in E: \sigma\le e\}\subset \eta\cap \xi$ for $\eta,\xi\in U_e$ and thus
 $$\sum_{\sigma\in \eta\cap \xi}c(\sigma)^{-1}\ge \sum_{\sigma\le e}c(\sigma)^{-1}.$$
 On the other hand, we have
@@ -593,7 +607,7 @@ Combining \eqref{Ener.tail} and \eqref{WN.bound}, we obtain the result of the pr
 
 
 \begin{proposition} \label{ener.mtd}
-Assume that there exists a real number $\lambda$ and a unit flow $\theta$ on $\Tcal$ such that 
+Assume that there exist a real number $\lambda$ and a unit flow $\theta$ on $\Tcal$ such that 
 \begin{align}
     \sup_{v\in V} \sum_{e\in \mathcal{P}_v} \theta(e) |e|^{\lambda-1}<\infty.
 \end{align}
@@ -603,7 +617,7 @@ Then ${\rm br}_r(\Tcal)\ge \lambda$.
 \begin{proof}
 Let $\lambda\in \R$ and $\theta$ be a unit flow such that
 \begin{align*}
-    \sup_{v\in V} \sum_{e\in \mathcal{P}_v} \theta(e) |e|^{\lambda-1}<\infty\end{align*}
+    \sup_{v\in V} \sum_{e\in \mathcal{P}_v} \theta(e) |e|^{\lambda-1}<\infty.\end{align*}
 For each $e\in E$, set $c(e)=|e|^{-\lambda+1}$.
 Using Fubini's theorem, we have
 \begin{align}
@@ -641,7 +655,7 @@ In virtue of the max-flow min-cut theorem (see e.g. Theorem 3.1 in \cite{LP2016}
 \subsection{Conditioned random walks}\label{cond.Markov}
 
 %Let $\omega=({\omega}_{v,u})_{{v\in V}, u\in\mathcal{N}_v}\in \Omega$ be a fixed environment on $\Tcal$. 
-Let $W$ be a subset of $V$ and let $\tau_W=\inf\{n\ge0 :X_n\in W\}$ and $h_{\omega}^W(v)=P_{\omega,v}(\tau_W<\infty)$ be respectively the first hitting time to $W$ and the probability that the walk starting from $v$ eventually hits $W$ in a finite time. Note that $h^W_{\omega}$  defines a harmonic function on $V\setminus W$ in the sense that $h^W_{\omega}(v)=\sum_{u\in \mathcal{N}_v} \omega_{v,u}h^W_{\omega}(u)$ for all vertices $v\in V\setminus W$. Assume that $h^W_{\omega}(v)>0$ for all $v\in V\setminus W$.
+Let $W$ be a subset of $V$ and let $\tau_W=\inf\{n\ge0 :X_n\in W\}$ and $h_{\omega}^W(v)=P_{\omega,v}(\tau_W<\infty)$ be respectively the first hitting time of $W$ and the probability that the walk starting from $v$ eventually hits $W$ in a finite time. Note that $h^W_{\omega}$  defines a harmonic function on $V\setminus W$ in the sense that $h^W_{\omega}(v)=\sum_{u\in \mathcal{N}_v} \omega_{v,u}h^W_{\omega}(u)$ for all vertices $v\in V\setminus W$. Assume that $h^W_{\omega}(v)>0$ for all $v\in V\setminus W$.
 
 Let $\widetilde{\omega}=(\widetilde{\omega}_{v,u})_{{v\in V}, u\in\mathcal{N}_v}$ with 
 \begin{align}
@@ -661,7 +675,7 @@ The law of $\X$ in environment $\omega$, conditioned on the event $\{\tau_W<\inf
 \begin{equation*}P_{\omega,v}(B\mid\tau_W<\infty) =P_{\widetilde{\omega},v}(B).\end{equation*}
 \end{proposition}
 
-Let $h_{\omega}(v)=P_{\omega,v}(\tau<\infty)$, where we recall that $\tau$ is the first hitting time to $\rho$. Using the above result, we prove the following criteria for strong transience.
+Let $h_{\omega}(v)=P_{\omega,v}(\tau<\infty)$, where we recall that $\tau$ is the first hitting time to $\rho$. Using the above result, we prove the following criterion for strong transience.
 
 \begin{proposition}\label{strong.trans}
     The process $\X$ is $P_{\omega,v}$-almost surely strongly transient if and only if $\X$ is $P_{\omega,v}$-almost surely transient and
@@ -680,7 +694,7 @@ This implies the result of the proposition.
 \end{proof}
 
 \section{Quasi-independent percolation}\label{sec:percolation}
-For each edge $e\in E$, we assign a Bernoulli random variable $\xi_e$ with parameter $p_e$. The collection $(\xi_e)_{e\in E}$ is not necessarily independent or identically distributed. We say that $e$ is \textbf{open} if $\xi_e=1$, and \textbf{closed} otherwise.
+To each edge $e\in E$, we assign a Bernoulli random variable $\xi_e$ with parameter $p_e$. The collection $(\xi_e)_{e\in E}$ is not necessarily independent or identically distributed. We say that $e$ is \textbf{open} if $\xi_e=1$, and \textbf{closed} otherwise.
 Let $\mathbf{Q}$ stand for the probability measure associated with $(\xi_e)_{e\in E}$. We call $\mathbf Q$ a \textbf{percolation} on $\Tcal$. By removing all closed edges from $E$, we obtain connected components consisting of open edges, which we call \textbf{clusters}. If two vertices $x$ and $y$ are in the same cluster, we write $x\leftrightarrow y$. The cluster containing $x$ is denoted by
 $$\mathcal{K}_{x}=\{y\in V:x\leftrightarrow y\}.$$
 For $x,y\in V$, we write $x\le y$ if $x$ lies on the shortest path from $\rho$ to $y$, and denote by $x\wedge y$ the last common vertex of the shortest paths from $\rho$ to $x$ and $y$.
@@ -1003,7 +1017,7 @@ Taking a sequence of cutsets along which the expectations tend to zero and using
 \end{align}
 By \eqref{kappa.bound2}, a.s. there exists a sequence of cutsets $(\pi_n)_{n\ge1}\subset\Pi$ such that
 $$\lim_{n\to\infty}\sum_{e\in\pi_n}\kappa(e)=0.$$
-By Proposition \ref{energy.bound} with $n=1$, there is no unit flow of finite energy. On the other hand, by \eqref{f.def} and the node law, for every $\theta\in\Theta$ and every $n\ge1$, we have
+By Proposition \ref{energy.bound}, there is no unit flow of finite energy. On the other hand, by \eqref{f.def} and the node law, for every $\theta\in\Theta$ and every $n\ge1$, we have
 $$\sum_{|e|\le n}\frac{\theta(e)^2}{c_\omega(e)}=\sum_{|v|=n}\theta(v^{-1},v)f_{\omega,\theta}(v)\le\sup_{v\in V}f_{\omega,\theta}(v).$$
 Using Proposition \ref{lem.Lyapunov}, we infer that the process is a.s. recurrent.
 \end{proof}
@@ -1078,7 +1092,7 @@ Since $\Tcal$ is locally finite, the cutsets are finite and $\Pi$ is countable. 
 \end{align*}
 Hence, by the max-flow min-cut theorem (see Theorem 3.1 in \cite{LP2016}), there exists a non-zero flow $\theta^*$ on $\Tcal$ such that
 $$\theta^*(e)\le\frac{c_\omega(e)}{|e|^{1+\eps}}\quad\text{for each }e\in E.$$
-Normalizing $\theta^*$, we obtain a unit flow on $\Tcal$ with a uniformly bounded Lyapunov function, since for each $v\in V$,
+Normalising $\theta^*$, we obtain a unit flow on $\Tcal$ with a uniformly bounded Lyapunov function, since for each $v\in V$,
 $$\sum_{e\in\mathcal P_v}\frac{\theta^*(e)}{c_\omega(e)}\le\sum_{j=1}^\infty j^{-1-\eps}<\infty.$$
 Hence, by Proposition \ref{lem.Lyapunov}, the process is transient with positive probability.
 
@@ -1399,7 +1413,7 @@ At the root $\rho$, all the parameters of the Dirichlet distribution are equal t
 \begin{proof}
     Assign to each vertex $x\in V$ a P\'{o}lya urn $\mathcal{U}_x=(U_n(x,y))_{y\in \mathcal{N}_x, n\ge0}$ with $\deg(x)$ colours, whose distribution is defined as follows. Set $U_0(x,x^{-1})=1+\delta(x)$ for $x\ne\rho$ and $U_0(x,y)=1$ for each child $y$ of $x$. The conditional distribution of the urn is given by
 $$\P\Big(U_{n+1}(x,y)=U_{n}(x,y)+2\delta(x) \ |\  \sigma\big(U_k(x,y): {y\in \mathcal{N}_x, 0\le k\le n} \big) \Big)=\frac{U_n(x,y)}{\sum_{v\in\mathcal{N}_x}U_n(x,v)}$$
-for each $y\in \mathcal{N}_x$. Assume that $(\mathcal{U}_x)_{x\in V}$ are independent. By Theorem 2.4.2 in \cite{RRW_Renlund}, for each $x\in V$, we can construct the P\'{o}lya urn $\mathcal{U}_x$ as follows. We first sample a random vector $(\omega_{x,y})_{y\in \mathcal{N}_x}$ having the Dirichlet distribution specified in \eqref{en.Dir}. For a given realization of $(\omega_{x,y})_{y\in \mathcal{N}_x}$ and $n\ge 1$, we sample a random vector $\xi_{n}(x)=(\xi_n(x,y))_{y\in\mathcal{N}_x}$ such that $(\xi_{n}(x))_{n\ge 1}$ are i.i.d. copies of a multinomial random vector with one trial and probabilities $(\omega_{x,y})_{y\in \mathcal{N}_x}$. Set
+for each $y\in \mathcal{N}_x$. Assume that $(\mathcal{U}_x)_{x\in V}$ are independent. By Theorem 2.4.2 in \cite{RRW_Renlund}, for each $x\in V$, we can construct the P\'{o}lya urn $\mathcal{U}_x$ as follows. We first sample a random vector $(\omega_{x,y})_{y\in \mathcal{N}_x}$ having the Dirichlet distribution specified in \eqref{en.Dir}. For a given realisation of $(\omega_{x,y})_{y\in \mathcal{N}_x}$ and $n\ge 1$, we sample a random vector $\xi_{n}(x)=(\xi_n(x,y))_{y\in\mathcal{N}_x}$ such that $(\xi_{n}(x))_{n\ge 1}$ are i.i.d. copies of a multinomial random vector with one trial and probabilities $(\omega_{x,y})_{y\in \mathcal{N}_x}$. Set
 $$U_n(x,y) = U_0(x,y) + 2\delta(x) \sum_{j=1}^n \xi_j({x,y})\quad\text{for }y\in\mathcal{N}_x.$$
 We notice that for each $y\in \mathcal{N}_x$, $\xi_n({x,y})=1$ if the colour associated to vertex $y$ is drawn at time $n$, and  $\xi_n({x,y})=0$ otherwise. 
 
@@ -1592,9 +1606,8 @@ By Corollary \ref{cor:main}, the walk with conductances $(c_2(e))_{e\in E}$ is a
 For each  $s\in \mathbb C$ and a sequence $(a_n)_{n\in\N}\subset \mathbb C$, the formal function 
 $\zeta(s)=\sum_{n=1}^{\infty}\frac{a_n}{n^s}$
 is called a \textbf{Dirichlet series}. Let $L=\sum_{k=1}^{\infty}a_{k}$ if it is finite, otherwise set $L=0$.
-The limit $$\sigma =\limsup_{n\to \infty }\frac {\log |\sum_{k=1}^{n}a_{k}-L|}{\log n}.
-$$ is called
-the \textbf{abscissa of convergence} of $\zeta(s)$.
+The limit $$\sigma =\limsup_{n\to \infty }\frac {\log |\sum_{k=1}^{n}a_{k}-L|}{\log n}
+$$ is called the \textbf{abscissa of convergence} of $\zeta(s)$.
 \begin{lemma}[Hardy and Riesz, Theorem 7 in \cite{HR1914}]
     \label{abscissa}
     The Dirichlet series $\zeta(s)$ converges for ${\rm Re}(s)>\sigma$ and diverges for ${\rm Re}(s)<\sigma$.
@@ -1690,610 +1703,12 @@ $$
 $$
 \end{proof}
 
+\section*{Acknowledgements}
+The authors would like to thank Maximilian Nitzschner for his valuable comments and feedback, which helped improve the quality of the manuscript. The authors were partially supported by the Australian Research Council under grant ARC DP230102209.
+
 \bibliography{refs}  
 \bibliographystyle{amsplain}
 \end{document}
 
 
-\begin{comment}
-\begin{proof}
- Since $\int_0^1 e^{(\,t-\gamma(t)\,)\log n}\rmd t\le  e^{-\inf_{t\in [0,1]}(\gamma(t)-t)\log(n)}$, we have
-\begin{align}\label{psi.bound1}
-    \Psi_n(\gamma)\ge \inf_{t\in [0,1]}(\gamma(t)-t) -\frac{\log\log(n)}{\log(n)}.
-\end{align}
- Fix a compact set in $K\subset C([0,1])$. By the Arzelà–Ascoli theorem, $K$ is uniformly equicontinuous. Thus for each $\eps>0$, there exists $\delta>0$ such that 
-if $|s-t|\le\delta,\ \gamma\in K$ then
-$|\gamma(s)-\gamma(t)|\le \eps$. Fix $\gamma\in K$, choose $t_\gamma\in[0,1]$ such that
-$$t_\gamma-\gamma(t_\gamma)\ge -\inf_{t\in[0,1]}(\gamma(t)-t)-\eps.$$
-Then for $t\in[t_\gamma-\delta,t_\gamma+\delta]\cap[0,1]$, we have
-$$t-\gamma(t)
-\ge
-t_\gamma-\delta-\gamma(t_\gamma)-\eps
-\ge
--\inf_{t\in[0,1]}(\gamma(t)-t)-2\eps-\delta.$$
-Therefore, 
-$$\int_{0}^1e^{(t-\gamma(t))\log(n)} \rmd t \ge 2\delta e^{ -\big(\inf_{t\in[0,1]}(\gamma(t)-t)+2\eps+\delta\big)\log(n)}.$$
-Hence 
-\begin{align}\label{psi.bound2}
-    \Psi_n(\gamma)\le \inf_{t\in[0,1]}(\gamma(t)-t)+2\eps+\delta -\frac{\log(2\delta \log(n))}{\log(n)}
-\end{align}
-Combine \eqref{psi.bound1}-\eqref{psi.bound2} and using the fact that $\eps$ can be abitrarily small, we have
-$$\lim_{n\to\infty} \sup_{\gamma\in K} \big| \Psi_n(\gamma)-\inf_{t\in[0,1]}(\gamma(t)-t)\big|=0.$$
-\end{proof}
-\end{comment}
-\begin{comment}
-    For $\gamma\in\mathcal{AC}[0,1]$ with $\gamma(0)=0$,  let $$\Upsilon(\gamma)
-:= -\log\int_0^1 e^{-\gamma(t)}\,dt - \int_0^1 \varphi^*(\gamma'(t))\rmd t.$$
-
-\textbf{Lower bound}: 
-For each $x\ge 0$, define $\gamma_x(t)=x t$. We have $\gamma'_x(t)=x$ and thus
-$$\Upsilon(\gamma_x)
-= \int_0^1 e^{-x t}\rmd t - \int_0^1 \varphi^*(x)\rmd t
-= -\log\frac{1-e^{-x}}{x} - \varphi^*(x),$$
-with the convention $\frac{1-e^{-x}}{x}=1$ at $x=0$. Hence 
-$$\sup_{\substack{\gamma\in \mathcal{AC}[0,1]\\ \gamma(0)=0}} \Upsilon(\gamma)
-\;\ge\;\sup_{x\ge 0}\left\{-\log\frac{1-e^{-x}}{x}-\varphi^*(x)\right\}.$$
-
-\textbf{Upper bound}: 
-We use the Gibbs variational formula:
-$$\log\!\int_0^1 e^{\gamma(t)}\rmd t =
-\sup_{\rho}\Bigl\{\int_0^1 \gamma(t)\rho(t)\rmd t-\int_0^1 \rho(t)\log \rho(t)\rmd t\Bigr\},$$
-where the supremum is taken over all probability densities $\rho$ on $[0,1]$. Taking integration by parts, we obtain that for any probability density $\rho$ on $[0,1]$,
-\begin{equation}\label{Gibbs.inq}
-    \begin{aligned}-\log\int_0^1 e^{-\gamma(t)}\rmd t
-& \le \int_0^1 \gamma(t)\rho(t)\rmd t+\int_0^1 \rho(t)\log\rho(t) \rmd t
-\\
-&=\int_0^1 \gamma'(t)\Big(\int_{t}^1 \rho(s)\rmd s\Big)\rmd t + \int_0^1  \rho(t)\log\rho(t) \rmd t.\end{aligned}
-\end{equation}
-Using Fenchel–Young inequality $y\,z-\varphi^*(y)\le\varphi(z)$, we notice that 
-\begin{equation}\label{Fenchel.inq}
-    \int_0^1 \gamma'(t)\Big( \int_{t}^1 \rho(s)\rmd s \Big)\rmd t-\int_0^1 \varphi^*(\gamma'(t))\rmd s
-\;\le\;\int_0^1 \varphi\Big(\int_{t}^1 \rho(s)\rmd s\Big)\rmd t.
-\end{equation}
-Combining \eqref{Gibbs.inq} and \eqref{Fenchel.inq}, we obtain
-$$\sup_{\gamma\in\mathcal{AC},\,\gamma(0)=0}\Upsilon(\gamma)
-\le \inf_{\rho}\Big[ \int_0^1 \varphi\Big(\int_{t}^1 \rho(s)\rmd s\Big)\rmd t+\int_0^1 \rho(t)\log\rho(t)\rmd t\Big],$$
-where the infimum is taken over all probability densities $\rho$ on $[0,1]$.
-
-%\textcolor{blue}{We use Euler–Lagrange equation to to infer that the optimal density $\rho$ satisfies the following:\\ Let $w(t):=\int_t^1 \rho(s)\rmd s$ with $t\in[0,1]$. Then $w$ satisfies the ODE $$w'(t)=-(\varphi(w(t))+x)\ \le 0,\quad w(0)=1,\ w(1)=0, \quad  \int_0^1 w'(t)\frac{\rmd t}{\varphi(w(t))+x}=1.$$ It turns out that $w(t)$ is in term of the Langevin function. We then use the Fenchel's duality theorem to complete the lemma.}
-Choose $\rho_0(t)\equiv 1$, we have
-$$w_0(t)=\int_t^1 \rho_0(s)\rmd s=1-t.$$
-It follows that 
-\begin{equation}\label{Var.ub2}
-\sup_{\gamma\in\mathcal{AC},\,\gamma(0)=0}\Upsilon(\gamma)
-\ \le \inf_{x\in [1/2,1] }\varphi(x).
-\end{equation}
-For each $x>0$, choosing
-$\rho_x(t)=\frac{2x\,e^{-2x t}}{1-e^{-2x}}$, we have $$
-w_x(t)=\int_t^1 \rho_x(s)\rmd s=\frac{1-e^{-2x(1-t)}}{1-e^{-2x}} \quad \text{and} \quad
-\int_0^1 w_x(t)\rmd t=\frac{1-L(x)}{2},$$
-where $L(x)=\coth x-\frac{1}{x}$ is the Langevin function. It follows that
-\begin{equation}\label{Var.ub1}
-    \begin{aligned}
-\sup_{\gamma\in\mathcal{AC},\,\gamma(0)=0}\Upsilon(\gamma)
-& \le
-\inf_{u>0}\left[
-\varphi\!\Big(\tfrac{1-L(u)}{2}\Big)
-+\log\frac{u}{\sinh u}+u\,L(u)
-\right]\\
-& = \inf_{0<x<1/2}\left[\varphi(x)+\log\frac{u(x)}{\sinh u(x)}+u(x)\,(1-2x)\right],
-\end{aligned}
-\end{equation}
-where $u(x)=L^{-1}(1-2x)$.
-Combining \eqref{Var.ub2} and \eqref{Var.ub1}, we obtain 
-$$\sup_{\gamma\in\mathcal{AC},\,\gamma(0)=0}\Upsilon(\gamma) \le \min \Big\{ \inf_{0<x<1/2}\Big[\varphi(x)+\log\frac{u(x)}{\sinh u(x)}+u(x)\,(1-2x)\Big], \inf_{x\in [1/2,1] }\varphi(x)\Big\}.$$
-Using Fenchel's duality theorem, we note that the right-hand side is exactly equal to $p$. This completes the proof of the lemma.
-\end{comment}
-\begin{comment}
-\begin{lemma}\label{lem:fd}
-Fix $0=t_0<t_1<\dots<t_m\le1$.
-For $x=(x_1,\dots,x_m)\in\mathbb R^m$, set $x_0=0$ and
-$$I_{t_1,\dots,t_m}(x_1,\dots,x_m)=\sum_{j=1}^m(t_j-t_{j-1})\varphi^*\left(\frac{x_j-x_{j-1}}{t_j-t_{j-1}}\right).$$
-For every compact set $C\subset\mathbb R^m$, we have
-$$\limsup_{n\to\infty}\frac1{\log n}\log\mathbb P\big((W_n(t_1),\dots,W_n(t_m))\in C\big)\le-\inf_{x\in C}I_{t_1,\dots,t_m}(x_1,\dots,x_m).$$
-Furthermore, for every open set $G\subset\mathbb R^m$ and every $x=(x_1,\dots,x_m)\in G$ such that
-$$\frac{x_j-x_{j-1}}{t_j-t_{j-1}}=\varphi'(\eta_j),\quad 1\le j\le m,$$
-for some $\eta_1,\dots,\eta_m\in(0,1)$, we have
-$$\liminf_{n\to\infty}\frac1{\log n}\log\mathbb P\big((W_n(t_1),\dots,W_n(t_m))\in G\big)\ge-I_{t_1,\dots,t_m}(x_1,\dots,x_m).$$
-\end{lemma}
-\begin{proof}
-We first prove that 
-for any $\theta=(\theta_1,\dots,\theta_m)\in\R^m$,
-\begin{align}\label{multi.mgf}
-    \Lambda_n(\theta) := \frac{1}{\log n}\log\mathbb{E}\Bigl[\exp\Bigl(\sum_{j=1}^m\theta_j S_{\lfloor n^{t_j}\rfloor}\Bigr)\Bigr]
-\to \Lambda(\theta) := \sum_{j=1}^m (t_j-t_{j-1})\,\varphi\!\left(\sum_{k=j}^m\theta_k\right) \quad\text{as }n\to\infty.
-\end{align}
- Indeed, let $N_0:=0$,
-   $N_j:=\lfloor n^{t_j}\rfloor$ and
-$\eta_j:=\sum_{k=j}^m\theta_k$ for $1\le j\le m.$
-Using the fact that $\sum_{j=1}^m \theta_j S_{N_j}
-=
-\sum_{j=1}^m \eta_j\bigl(S_{N_j}-S_{N_{j-1}}\bigr)$
-and $(S_{N_j}-S_{N_{j-1}})_{j}$ are independent, we have
-\begin{align*}
-  \Lambda_n(\theta) & =  \log\mathbb E\exp\!\left(\sum_{j=1}^m \theta_j S_{N_j}\right) =
-\sum_{j=1}^m
-\log\mathbb E\exp\!\left(\eta_j\bigl(S_{N_j}-S_{N_{j-1}}\bigr)\right)=\sum_{j=1}^m \sum_{\ell=N_{j-1}+1}^{N_j}
-\log\mathbb E[e^{\eta_jY_\ell}]\\
-& 
-=
-\sum_{j=1}^m
-\varphi(\eta_j)\,
-\frac1{\log n}\sum_{\ell=N_{j-1}+1}^{N_j}\frac1\ell
-+
-\frac1{\log n}
-\sum_{j=1}^m\sum_{\ell=N_{j-1}+1}^{N_j} r_\ell(\eta_j).
-\end{align*}
-The remainder term tends to $0$ as
-$$\left|
-\sum_{j=1}^m\sum_{\ell=N_{j-1}+1}^{N_j} r_\ell(\eta_j)
-\right|
-\le
-\sum_{\ell=1}^\infty R_\ell<\infty.$$
-We also have
-$$\sum_{\ell=N_{j-1}+1}^{N_j}\frac1\ell
-=
-\log\frac{N_j}{N_{j-1}}+O(1)
-=
-(t_j-t_{j-1})\log n+O(1),$$
-and thus $\frac1{\log n}\sum_{\ell=N_{j-1}+1}^{N_j}\frac1\ell
-\to
-t_j-t_{j-1}$ as $n\to\infty$. This verifies \eqref{multi.mgf}.
-Hence, by the multivariate G\"artner-Ellis theorem, $\left(W_n(t_1),\dots,W_n(t_m)\right)$ satisfies an LDP with speed $\log(n)$ with the rate function equal to the Legendre transform of $\Lambda(\theta)$:
-\begin{align*}
- I_{t_1,\dots,t_m}(x)&= \sup_{\theta\in \R^m}\Big[\sum_{j=1}^m \theta_j x_j - \Lambda(\theta)\Big]
-=
-\sum_{j=1}^m
-\sup_{\eta_j\in\mathbb R}
-\left[
-\eta_j(x_j-x_{j-1})
--
-(t_j-t_{j-1})\varphi(\eta_j)
-\right]\\
-& = \sum_{j=1}^m
-(t_j-t_{j-1})
-\sup_{\eta_j\in\mathbb R}
-\left[
-\eta_j\frac{x_j-x_{j-1}}{t_j-t_{j-1}}
--
-\varphi(\eta_j)
-\right] =\sum_{j=1}^m
-(t_j-t_{j-1})\,
-\varphi^*\!\left(\frac{x_j-x_{j-1}}{t_j-t_{j-1}}\right).
-\end{align*}
-\end{proof}
-\begin{lemma}\label{lem:tight}
-The sequence $(W_n)$ is exponentially tight in $D[0,1]$ with speed $\log n$.
-\end{lemma}
-\begin{proof}
-Let $T_{k,n}:=\frac{\log k}{\log n}$ for $1\le k\le n$. Define the linear interpolation
-$\widehat W_n\in C([0,1])$ with 
-$$
-\widehat W_n(T_{k,n})= W_n(T_{k,n})=\frac{S_k}{\log n},
-\quad \text{ for }1\le k\le n,
-$$
-and $\widehat W_n$ is affine on each interval $[T_{k,n},T_{k+1,n}]$. We first show the exponential equivalence between $W_n$ and $\widehat W_n$, i.e.
-\begin{align}\label{exp.equiv}
-    \limsup_{n\to\infty}\frac1{\log n}
-\log\mathbb P\!\left(\| W_n-\widehat W_n\|_\infty>\varepsilon\right)
-=-\infty.
-\end{align}
-Indeed, for $t\in [T_{k,n},T_{k+1,n}]$, the path $\widehat W_n(t)$ lies between
-$S_k/\log n$ and $S_{k+1}/\log n$, while $W_n(t)$ is equal to $S_k/\log n$ except possibly
-at the right endpoint. Hence
-$$
-\|W_n-\widehat W_n\|_\infty
-\le
-\max_{1\le j\le n}\frac{|Y_j|}{\log n}.
-$$
-Thus
-$$
-\mathbb P\!\left(\| W_n-\widehat W_n\|_\infty>\varepsilon\right)
-\le
-\sum_{j=1}^n \mathbb P(|Y_j|>\varepsilon\log n).
-$$
-Fix $\lambda>0$. By Chernoff's bound and \eqref{eq:mgf},
-$$
-\mathbb P(Y_j>\varepsilon\log n)
-\le
-n^{-\lambda\varepsilon}\mathbb E[e^{\lambda Y_j}]
-=
-\exp\left(
--\lambda\varepsilon\log n+\frac{\varphi(\lambda)}{j}+r_j(\lambda)
-\right)
-\le
-C_\lambda n^{-\lambda\varepsilon}.
-$$
-Similarly,
-$$
-\mathbb P(-Y_j>\varepsilon\log n)\le C_\lambda n^{-\lambda\varepsilon}.
-$$
-Therefore
-$$
-\mathbb P\!\left(\| W_n-\widehat W_n\|_\infty>\varepsilon\right)
-\le
-C_\lambda n^{1-\lambda\varepsilon}.
-$$
-It follows that
-$$
-\limsup_{n\to\infty}\frac1{\log n}
-\log\mathbb P\!\left(\| W_n-\widehat W_n\|_\infty>\varepsilon\right)
-\le
-1-\lambda\varepsilon.
-$$
-Letting $\lambda\to\infty$ proves \eqref{exp.equiv}.
-Hence, to complete the proof, it is sufficient to prove that $\widehat{W}_n$ is exponentially
-tight in $C([0,1])$ with speed $\log n$. Denote by
-$$
-\omega(f,\delta):=\sup_{|s-t|\le\delta}|f(s)-f(t)|
-$$
-the modulus of continuity. By the Arzela--Ascoli theorem, it is enough to show that
-\begin{align}\label{inq.W.tail1}
-   \lim_{M\to\infty}\limsup_{n\to\infty}\frac1{\log n}
-\log\mathbb P\!\left(\|\widehat W_n\|_\infty>M\right)
-&=-\infty,\\ \label{inq.W.tail2}
-  \lim_{\delta\downarrow0}\limsup_{n\to\infty}\frac1{\log n}
-\log\mathbb P\!\left(\omega(\widehat W_n,\delta)>\eta\right)
-&=-\infty
-\end{align}
-for each $\eta>0$.
-We first prove \eqref{inq.W.tail1}. Since $\widehat W_n$ is the linear interpolation of
-the values $S_k/\log n$,
-$$
-\|\widehat W_n\|_\infty
-\le
-\max_{1\le k\le n}\frac{|S_k|}{\log n}.
-$$
-Hence, for every $\lambda>0$,
-$$
-\mathbb P(\|\widehat W_n\|_\infty>M)
-\le
-\sum_{k=1}^n \mathbb P(S_k>M\log n)
-+
-\sum_{k=1}^n \mathbb P(-S_k>M\log n).
-$$
-By \eqref{eq:mgf},
-$$
-\log\mathbb E[e^{tS_k}]
-=
-\sum_{j=1}^k\left(\frac{\varphi(t)}{j}+r_j(t)\right)
-=
-\varphi(t)\log k+O(1),
-$$
-for every fixed $t\in\mathbb R$. Thus
-$$
-\mathbb E[e^{tS_k}]\le C_t k^{\varphi(t)}.
-$$
-Therefore
-$$
-\sum_{k=1}^n \mathbb P(S_k>M\log n)
-\le
-C_\lambda n^{-\lambda M}\sum_{k=1}^n k^{\varphi(\lambda)}
-\le
-C_\lambda n^{1+\max\{\varphi(\lambda),0\}-\lambda M}.
-$$
-Similarly,
-$$
-\sum_{k=1}^n \mathbb P(-S_k>M\log n)
-\le
-C_\lambda n^{1+\max\{\varphi(-\lambda),0\}-\lambda M}.
-$$
-Consequently,
-$$
-\limsup_{n\to\infty}\frac1{\log n}
-\log\mathbb P(\|\widehat W_n\|_\infty>M)
-\le
-1+\max\{\varphi(\lambda),\varphi(-\lambda),0\}-\lambda M.
-$$
-For fixed $\lambda>0$, the right-hand side tends to $-\infty$ as $M\to\infty$. This proves
-\eqref{inq.W.tail1}.
-We next prove \eqref{inq.W.tail2}. Fix $\eta>0$ and $\delta\in(0,1/4)$. Let
-$r_\delta:=\lceil 1/\delta\rceil$. If $\omega(\widehat W_n,\delta)>\eta$, then there exists
-$0\le r\le r_\delta$ such that the oscillation of $\widehat W_n$ on
-$
-I_r:=[r\delta,(r+2)\delta]\cap[0,1]
-$
-is larger than $\eta$. Since $\widehat W_n$ is affine between the points $T_{k,n}$, the
-maximum oscillation on $I_r$ is attained at interpolation points. Hence
-$$
-\mathbb P(\omega(\widehat W_n,\delta)>\eta)
-\le
-\sum_{r=0}^{r_\delta}
-\mathbb P\!\left(
-\max_{A_{r,n}\le i\le j\le B_{r,n}} |S_j-S_i|>\eta\log n
-\right),
-$$
-where
-$$
-A_{r,n}:=\max\{1,\lfloor n^{r\delta}\rfloor\},
-\quad
-B_{r,n}:=\min\{n,\lceil n^{(r+2)\delta}\rceil\}.
-$$
-For fixed $r$, if
-$$
-\max_{A_{r,n}\le i\le j\le B_{r,n}} |S_j-S_i|>\eta\log n,
-$$
-then
-$$
-\max_{A_{r,n}\le \ell\le B_{r,n}} |S_\ell-S_{A_{r,n}}|>\frac{\eta}{2}\log n.
-$$
-We estimate the positive and negative parts separately. Fix $\lambda>0$. Define, for
-$A_{r,n}\le \ell\le B_{r,n}$,
-$$
-M_\ell:=
-\exp\left(
-\lambda(S_\ell-S_{A_{r,n}})
--
-\sum_{j=A_{r,n}+1}^{\ell}\log\mathbb E[e^{\lambda Y_j}]
-\right).
-$$
-Then $(M_\ell)$ is a nonnegative martingale. Moreover,
-$$
-\sum_{j=A_{r,n}+1}^{\ell}\log\mathbb E[e^{\lambda Y_j}]
-\le
-\varphi(\lambda)\sum_{j=A_{r,n}+1}^{B_{r,n}}\frac1j
-+
-\sum_{j=A_{r,n}+1}^{B_{r,n}}R_j
-\le
-2\delta\max\{\varphi(\lambda),0\}\log n+O(1),
-$$
-uniformly in $r$ and $\ell$. Therefore, by Doob's maximal inequality,
-$$
-\mathbb P\!\left(
-\max_{A_{r,n}\le \ell\le B_{r,n}}(S_\ell-S_{A_{r,n}})
->
-\frac{\eta}{2}\log n
-\right)
-\le
-C_\lambda n^{-\lambda\eta/2+2\delta\max\{\varphi(\lambda),0\}}.
-$$
-The same argument with $-\lambda$ gives
-$$
-\mathbb P\!\left(
-\max_{A_{r,n}\le \ell\le B_{r,n}}-(S_\ell-S_{A_{r,n}})
->
-\frac{\eta}{2}\log n
-\right)
-\le
-C_\lambda n^{-\lambda\eta/2+2\delta\max\{\varphi(-\lambda),0\}}.
-$$
-Since $r_\delta$ does not depend on $n$, it follows that
-$$
-\limsup_{n\to\infty}\frac1{\log n}
-\log\mathbb P(\omega(\widehat W_n,\delta)>\eta)
-\le
--\frac{\lambda\eta}{2}
-+
-2\delta\max\{\varphi(\lambda),\varphi(-\lambda),0\}.
-$$
-Letting $\delta\downarrow0$ gives
-$$
-\lim_{\delta\downarrow0}\limsup_{n\to\infty}\frac1{\log n}
-\log\mathbb P(\omega(\widehat W_n,\delta)>\eta)
-\le
--\frac{\lambda\eta}{2}.
-$$
-Since $\lambda>0$ is arbitrary, letting $\lambda\to\infty$ proves \eqref{inq.W.tail2}.
-By \eqref{inq.W.tail1}, \eqref{inq.W.tail2}, and the Arzela--Ascoli theorem, the sequence
-$(\widehat W_n)$ is exponentially tight in $C([0,1])$ with speed $\log n$. Finally, by the
-exponential equivalence \eqref{exp.equiv}, the sequence $(W_n)$ is exponentially tight in
-$D[0,1]$ with speed $\log n$.
-\end{proof}
-Combining the above lemmas, we obtain the following sample path LDP:
-\begin{theorem}\label{thm:Wn}
-The sequence $(W_n)$ satisfies a large deviation principle on $D[0,1]$ with speed $\log n$ and good rate function
-\begin{align}\label{func.LDP_rate}
-    I(\gamma) = \begin{cases}
-\displaystyle\int_0^1 \varphi^*(\gamma'(t))\rmd t & \text{if }\gamma\in \mathcal{AC}[0,1],\ \gamma(0)=0,\\[4mm]
-+\infty & \text{otherwise},
-\end{cases}
-\end{align}
-where $\varphi^*(y)=\sup_{t\in\R}\{ty-\varphi(t)\}$ is the convex conjugate of $\varphi$.
-\end{theorem}
-\begin{proof}
-Having established the LDP for all finite‑dimensional distributions and exponential tightness, the Dawson–Gärtner projective limit theorem (see Theorem 4.6.1 in \cite{DZ1998}, p. 162) guarantees that $(W_n)$ satisfies an LDP on $D[0,1]$ with speed $\log n$ and a good rate function $I(\gamma)$ given by the projective limit of the finite‑dimensional rate functions:
-\[
-I(\gamma) = \sup_{m\in\N}\; \sup_{0<t_1<\dots<t_m\le 1} I_{t_1,\dots,t_m}(\gamma(t_1),\dots,\gamma(t_m)).
-\]
-Following the same lines as in the proof of Theorem 5.1.2 in \cite{DZ1998}, we obtain \eqref{func.LDP_rate}.
-\end{proof}
-\end{comment}   
-\begin{comment}
-    
-The following result is an extension of the Varadhan's lemma (see Theorem 4.3.1 in \cite{DZ1998}, p. 137). 
-
-\begin{lemma}\label{lem:Vadh.ext}
-Let $X_n$ satisfy an LDP on a Polish space $\mathcal X$ with speed $a_n\to\infty$ and good rate function $I$. Let $F:\mathcal X\to\R$ be continuous, and let $G_n:\mathcal X\to\R$ be measurable functions such that:
-\begin{itemize}
-    \item[(i)] for every $L<\infty$,
-    $$
-    \sup_{x:\, I(x)\le L}|G_n(x)-F(x)|\to 0 \quad\text{as }n\to\infty;
-    $$
-    \item[(ii)] there exist a measurable function $H:\mathcal X\to[0,\infty)$ and $y>1$ such that
-    $$
-    G_n(x)\le H(x)\quad\text{for all }x\in\mathcal X,\; n\ge1\quad \text{and} \quad
-    \limsup_{n\to\infty}\frac1{a_n}\log \mathbb E\big[e^{y a_n H(X_n)}\big]<\infty.$$
-\end{itemize}
-Then
-$$
-\lim_{n\to\infty}\frac1{a_n}\log \mathbb E\big[e^{a_n G_n(X_n)}\big]
-=
-\sup_{x\in\mathcal X}\{F(x)-I(x)\}.
-$$    
-\end{lemma}
-
-\begin{proof}
-       Set
-$$
-M:=\sup_{x\in\mathcal X}\{F(x)-I(x)\}.
-$$
-
-We first prove the lower bound. Fix $x_0\in\mathcal X$ with $I(x_0)<\infty$, and let
-$\varepsilon>0$. By continuity of $F$, there exists an open neighbourhood $U$ of $x_0$ such that
-$$
-F(x)\ge F(x_0)-\varepsilon
-\quad \text{for all }x\in U.
-$$
-Choose $L>I(x_0)+2\varepsilon$, and set
-$$
-K_L:=\{x\in\mathcal X:I(x)\le L\}.
-$$
-Since $I$ is good, $K_L$ is compact. By assumption (i), for all sufficiently large $n$,
-$$
-\sup_{x\in K_L}|G_n(x)-F(x)|\le \varepsilon.
-$$
-Hence, for all sufficiently large $n$ and all $x\in U\cap K_L$,
-$$
-G_n(x)\ge F(x)-\varepsilon\ge F(x_0)-2\varepsilon.
-$$
-Therefore
-\begin{align}\label{eq:Vadh.ext.lower1}
-\mathbb E[e^{a_nG_n(X_n)}]
-&\ge
-\mathbb E[e^{a_nG_n(X_n)}\mathbf 1_{\{X_n\in U\cap K_L\}}] \ge
-e^{a_n(F(x_0)-2\varepsilon)}\mathbb P(X_n\in U\cap K_L).
-\end{align}
-
-We claim that
-\begin{equation}\label{eq:Vadh.ext.lower.prob}
-\liminf_{n\to\infty}\frac1{a_n}\log \mathbb P(X_n\in U\cap K_L)
-\ge -I(x_0).
-\end{equation}
-Indeed, by the LDP lower bound for the open set $U$,
-$$
-\liminf_{n\to\infty}\frac1{a_n}\log\mathbb P(X_n\in U)
-\ge -\inf_{x\in U}I(x)\ge -I(x_0).
-$$
-Moreover, since $K_L^c\subset \{I\ge L\}$ and $\{I\ge L\}$ is closed, the LDP upper bound gives
-$$
-\limsup_{n\to\infty}\frac1{a_n}\log\mathbb P(X_n\notin K_L)
-\le -L.
-$$
-Since $L>I(x_0)+2\varepsilon$, the last probability is exponentially smaller than
-$\mathbb P(X_n\in U)$ at the scale relevant to $I(x_0)$. Hence \eqref{eq:Vadh.ext.lower.prob}
-follows.
-
-Using \eqref{eq:Vadh.ext.lower.prob} in \eqref{eq:Vadh.ext.lower1}, we obtain
-$$
-\liminf_{n\to\infty}\frac1{a_n}
-\log\mathbb E[e^{a_nG_n(X_n)}]
-\ge
-F(x_0)-I(x_0)-2\varepsilon.
-$$
-Letting $\varepsilon\downarrow0$ and then taking the supremum over all $x_0$ with
-$I(x_0)<\infty$, we get
-\begin{equation}\label{eq:Vadh.ext.lower}
-\liminf_{n\to\infty}\frac1{a_n}
-\log\mathbb E[e^{a_nG_n(X_n)}]
-\ge M.
-\end{equation}
-
-We next prove the upper bound. Fix $L>0$ and let
-$$
-K_L:=\{x\in\mathcal X:I(x)\le L\}, \quad \delta_{n,L}:=\sup_{x\in K_L}|G_n(x)-F(x)|.
-$$
-By assumption (i), 
-we have $\delta_{n,L}\to0$. Therefore
-\begin{align}\label{eq:Vadh.ext.compact1}
-\mathbb E[e^{a_nG_n(X_n)}\mathbf 1_{\{X_n\in K_L\}}]
-&\le
-e^{a_n\delta_{n,L}}
-\mathbb E[e^{a_nF(X_n)}\mathbf 1_{\{X_n\in K_L\}}].
-\end{align}
-Since $F$ is continuous and $K_L$ is compact, by the upper bound in Varadhan's lemma
-(see Theorem 4.3.1 in \cite{DZ1998}), we notice that
-\begin{equation}\label{eq:Vadh.ext.compact2}
-\limsup_{n\to\infty}\frac1{a_n}\log
-\mathbb E[e^{a_nG_n(X_n)}\mathbf 1_{\{X_n\in K_L\}}]
-\le
-\sup_{x\in K_L}\{F(x)-I(x)\}.
-\end{equation}
-
-It remains to estimate the contribution from $K_L^c$. Let $z>1$ be such that
-$
-\frac1y+\frac1z=1.
-$
-By assumption (ii) and Holder's inequality,
-\begin{align}\label{eq:Vadh.ext.tail1}
-\mathbb E[e^{a_nG_n(X_n)}\mathbf 1_{\{X_n\notin K_L\}}]
-&\le
-\mathbb E[e^{a_nH(X_n)}\mathbf 1_{\{X_n\notin K_L\}}] \le
-\mathbb E[e^{y a_nH(X_n)}]^{1/y}
-\mathbb P(X_n\notin K_L)^{1/z}.
-\end{align}
-Set
-$$
-\Lambda_y:=
-\limsup_{n\to\infty}\frac1{a_n}
-\log \mathbb E[e^{y a_nH(X_n)}]<\infty.
-$$
-Since $K_L^c\subset \{I\ge L\}$ and $\{I\ge L\}$ is closed, the LDP upper bound gives
-$$
-\limsup_{n\to\infty}\frac1{a_n}\log\mathbb P(X_n\notin K_L)\le -L.
-$$
-Therefore, it follows from \eqref{eq:Vadh.ext.tail1} that
-\begin{equation}\label{eq:Vadh.ext.tail2}
-\limsup_{n\to\infty}\frac1{a_n}\log
-\mathbb E[e^{a_nG_n(X_n)}\mathbf 1_{\{X_n\notin K_L\}}]
-\le
-\frac{\Lambda_y}{y}-\frac{L}{z}.
-\end{equation}
-
-Combining \eqref{eq:Vadh.ext.compact2} and \eqref{eq:Vadh.ext.tail2}, we obtain
-\begin{align}\label{eq:Vadh.ext.upperL}
-\limsup_{n\to\infty}\frac1{a_n}\log
-\mathbb E[e^{a_nG_n(X_n)}]
-\le
-\max\left\{
-\sup_{x\in K_L}\{F(x)-I(x)\},
-\frac{\Lambda_y}{y}-\frac{L}{z}
-\right\}.
-\end{align}
-Letting $L\to\infty$, the second term on the right-hand side tends to $-\infty$, while
-$$
-\sup_{x\in K_L}\{F(x)-I(x)\}\uparrow
-\sup_{x\in\mathcal X}\{F(x)-I(x)\}=M.
-$$
-Thus
-\begin{equation}\label{eq:Vadh.ext.upper}
-\limsup_{n\to\infty}\frac1{a_n}\log
-\mathbb E[e^{a_nG_n(X_n)}]
-\le M.
-\end{equation}
-
-Combining \eqref{eq:Vadh.ext.lower} and \eqref{eq:Vadh.ext.upper}, we obtain the result of the lemma.     
-\end{proof}
-\begin{proof}[Proof of Proposition \ref{kappa.lem}]
-Recall from \eqref{eq:kappa} that $\kappa_n^{-1} = \sum_{k=1}^{n-1} e^{-S_k}$. Using \eqref{eq:Wn},
-\begin{align}
-\sum_{k=1}^{n-1} e^{-S_k} &= \log n \int_0^1 e^{-S_{\lfloor n^t\rfloor}}\rmd t = \log n\int_0^1 e^{-\log n\,W_n(t)}\rmd t. \label{eq:sumint}
-\end{align}
-Then $\kappa_n
-=
-\exp\!\Big(
-(\log n)\Psi_n(W_n)
-\Big)
-$
-where we recall that the functional $\Psi_n$ is given by \eqref{eq:Psi}.
-%\begin{equation} \Psi(\gamma) = \log\int_0^1 e^{-\gamma(t)}\,dt. \end{equation}
-%Then \eqref{eq:sumint} becomes $\sum_{k=1}^n e^{-S_k} = n\, e^{\Psi(W_n)\log n}$, and hence
-%\begin{equation}\label{eq:kappaexp}\kappa_n = n^{-1} e^{-\Psi(W_n)\log n}.
-%\end{equation}
-Therefore,
-\begin{equation}\label{eq:Ek}
-\mathbb{E}[\kappa_n] = \mathbb{E}\bigl[e^{\Psi_n(W_n)\log n}\bigr].
-\end{equation}
-The functional $F(\gamma):=\inf_{t\in [0,1]}(\gamma(t)-t)$ is continuous with respect to the supremum norm. Furthermore, by Lemma \ref{lem:Psi.lim}, $\Psi_n$ converges to $F$ uniformly. Moreover, 
-$\Psi_n(\gamma)\le H(\gamma):=\|\gamma\|_\infty$ and for any $y>0$, we have
-$$ \limsup_{n\to\infty}\frac{1}{\log n} \log\E[e^{y \log n \|W_n\|_{\infty} } ]\le \max\{0, 1+\varphi(y), 1+\varphi(-y) \} $$
-Applying Lemma~\ref{lem:Vadh.ext} to functionals ${\Psi}_n$ and $F$, we obtain
-\begin{equation}\label{eq:varadhan}
-\lim_{n\to\infty}\frac1{\log n}\log\mathbb{E}\bigl[e^{\Psi_n(W_n)\log n}\bigr]  = \sup_{\gamma\in \mathcal{AC}[0,1],\,\gamma(0)=0}\bigl\{ F(\gamma) - I(\gamma) \bigr\}.
-\end{equation}
-Then from \eqref{eq:varadhan} and Lemma \ref{var.prob}, we obtain
-\[
-\mathbb{E}\bigl[e^{\Psi_n(W_n)\log n}\bigr] = n^{p+o(1)}.
-\]
-Substituting into \eqref{eq:Ek}, we obtain \eqref{kappa.order}, which completes the proof.
-\end{proof}
-\end{comment}
+ 
